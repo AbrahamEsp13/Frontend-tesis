@@ -48,6 +48,15 @@ export const entregarIntento = (id, { respuestas, tiempoSegundos }) =>
     body: { respuestas, tiempo_segundos: tiempoSegundos },
   });
 
+/** Estudiante: sus intentos (más reciente primero), con nombre y materia del examen. */
+export const misIntentos = async () => {
+  const resultado = await request('/api/intentos/mios');
+  return resultado?.data || [];
+};
+
+/** Revisión de un intento entregado. Devuelve { intento, examen } (examen con clave y retroalimentación). */
+export const revisarIntento = (intentoId) => request(`/api/intentos/${intentoId}`);
+
 /**
  * Docente: intentos de los estudiantes en uno de sus cuestionarios.
  * Devuelve { intentos, clases }: `clases` son las clases a las que está asignado y cada

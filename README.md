@@ -53,6 +53,9 @@ npm run dev        # http://localhost:5173
 | `/app/historial` | Docente | Exámenes propios: editar, publicar, compartir, exportar. |
 | `/app/resultados/:id` | Docente | Calificaciones y estadísticas de un examen. |
 | `/app/clases` | Docente | Clases, códigos de acceso y exámenes asignados. |
+| `/app/resultados/:id/intento/:intentoId` | Docente | Revisión del intento de un estudiante. |
 | `/app/evaluaciones` | Estudiante | Unirse a clases y ver las evaluaciones disponibles. |
+| `/app/mis-resultados` | Estudiante | Calificaciones propias por evaluación. |
+| `/app/mis-resultados/:intentoId` | Estudiante | Revisión de un intento: respuestas, clave y retroalimentación. |
 | `/app/examen/:id` | Ambos | Vista previa/edición (docente) o intento (estudiante). |
 | `/app/perfil`, `/app/configuracion` | Ambos | Perfil, tema, preferencias IA, contraseña y cuenta. |

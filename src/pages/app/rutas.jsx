@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
 import { Navigate, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useSesion } from '../../context/sesion';
-import { RUTAS, rutaInicio, rutaResultados } from '../../rutas';
+import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente } from '../../rutas';
 import { useResultados } from '../../hooks/useResultados';
 import { useClases } from '../../hooks/useClases';
+import { useMisResultados, useRevisionIntento } from '../../hooks/useMisResultados';
 import { exportarExamen } from '../../utils/exportarExamen';
 
 import VistaDashboard from '../../components/dashboard/VistaDashboard';
@@ -14,6 +15,8 @@ import VistaExamen from '../../components/dashboard/VistaExamen';
 import VistaConfiguracion from '../../components/dashboard/VistaConfiguracion';
 import VistaResultados from '../../components/dashboard/VistaResultados';
 import VistaClases from '../../components/dashboard/VistaClases';
+import VistaMisResultados from '../../components/dashboard/VistaMisResultados';
+import VistaRevisionIntento from '../../components/dashboard/VistaRevisionIntento';
 
 // Cada ruta es un envoltorio delgado: toma lo que necesita del layout (useOutletContext)
 // y renderiza la vista correspondiente. La lógica vive en los hooks del layout.
@@ -103,7 +106,29 @@ export function RutaResultados() {
     return <Navigate to={RUTAS.historial} replace />; // no existe o es de otro docente
   }
 
-  return <VistaResultados examen={examen} {...resultados} volver={() => navigate(RUTAS.historial)} />;
+  return (
+    <VistaResultados
+      examen={examen}
+      {...resultados}
+      volver={() => navigate(RUTAS.historial)}
+      revisarIntento={(intentoId) => navigate(rutaRevisionDocente(examen.id, intentoId))}
+    />
+  );
+}
+
+/** Docente: revisión del intento de un estudiante (desde Resultados). */
+export function RutaRevisionDocente() {
+  const { id, intentoId } = useParams();
+  const navigate = useNavigate();
+  const { revision, error } = useRevisionIntento(intentoId);
+  return (
+    <VistaRevisionIntento
+      revision={revision}
+      error={error}
+      volver={() => navigate(rutaResultados(id))}
+      textoVolver="Resultados del examen"
+    />
+  );
 }
 
 export function RutaClases() {
@@ -118,6 +143,8 @@ export function RutaMisEvaluaciones() {
   const { setModalConfirmarInicio, notificar } = useOutletContext();
   const historial = useCargarHistorial();
   const clases = useClases({ notificar });
+  const { porExamen } = useMisResultados();
+  const navigate = useNavigate();
   // Al unirse o salir de una clase cambian las evaluaciones visibles
   const conRecarga = (accion) => async (valor) => {
     const ok = await accion(valor);
@@ -132,7 +159,38 @@ export function RutaMisEvaluaciones() {
       cargandoClases={clases.cargando}
       unirse={conRecarga(clases.unirse)}
       salir={conRecarga(clases.salir)}
+      misResultados={porExamen}
+      verMisResultados={() => navigate(RUTAS.mis_resultados)}
       intentarIniciarExamen={(registro) => setModalConfirmarInicio({ abierto: true, registro })}
+    />
+  );
+}
+
+export function RutaMisResultados() {
+  const navigate = useNavigate();
+  const { porExamen, cargando, error } = useMisResultados();
+  return (
+    <VistaMisResultados
+      porExamen={porExamen}
+      cargando={cargando}
+      error={error}
+      revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))}
+      irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)}
+    />
+  );
+}
+
+/** Estudiante: revisión de uno de sus intentos. */
+export function RutaRevisionPropia() {
+  const { intentoId } = useParams();
+  const navigate = useNavigate();
+  const { revision, error } = useRevisionIntento(intentoId);
+  return (
+    <VistaRevisionIntento
+      revision={revision}
+      error={error}
+      volver={() => navigate(RUTAS.mis_resultados)}
+      textoVolver="Mis Resultados"
     />
   );
 }
@@ -170,7 +228,9 @@ export function RutaExamen() {
     ? {
         ...examen,
         preguntas_json: examen.preguntas_json.map((p, i) => ({
-          ...p, respuesta_correcta: resultado.respuestas_correctas[i],
+          ...p,
+          respuesta_correcta: resultado.respuestas_correctas[i],
+          justificacion_pedagogica: resultado.justificaciones?.[i] ?? p.justificacion_pedagogica,
         })),
       }
     : examen;

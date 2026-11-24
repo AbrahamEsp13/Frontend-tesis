@@ -269,12 +269,13 @@ function VistaExamen({
             </div>
 
             {/* RETROALIMENTACIÓN / JUSTIFICACIÓN */}
-            {(modoEdicion || (examenTerminado && rol !== 'estudiante')) && (
+            {(modoEdicion || (examenTerminado && pregunta.justificacion_pedagogica)) && (
               <div className="mt-6 pl-14">
                 <div className="bg-yellow-50 rounded-xl p-5 border border-yellow-100">
                   <h4 className="flex items-center gap-2 font-bold text-yellow-800 mb-2">
                     <span className="material-symbols-outlined text-[20px]">lightbulb</span> 
-                    {modoEdicion ? 'Retroalimentación Pedagógica (Visible al evaluar):' : 'Justificación de la IA:'}
+                    {modoEdicion ? 'Retroalimentación Pedagógica (la ve el estudiante al entregar):'
+                      : rol === 'estudiante' ? 'Retroalimentación:' : 'Justificación de la IA:'}
                   </h4>
                   {modoEdicion ? (
                     <textarea 

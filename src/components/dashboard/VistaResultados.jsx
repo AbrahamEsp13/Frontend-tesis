@@ -23,7 +23,7 @@ function Indicador({ icono, valor, etiqueta, detalle }) {
   );
 }
 
-function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando, error, recargar, volver }) {
+function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando, error, recargar, volver, revisarIntento }) {
   const [filtroClase, setFiltroClase] = useState(TODAS_LAS_CLASES);
   // Si la clase elegida ya no está asignada (p. ej. tras "Actualizar"), se vuelve a "todas"
   const filtro = [TODAS_LAS_CLASES, SIN_CLASE].includes(filtroClase) || clases.some((c) => String(c.id) === filtroClase)
@@ -154,6 +154,7 @@ function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando,
                                 <li key={i.id}>
                                   {formatearFecha(i.fecha)} — <span className={`font-bold ${colorCalificacion(i.calificacion)}`}>{i.calificacion.toFixed(1)}</span>
                                   {' '}({i.puntos_obtenidos}/{i.puntos_totales} pts, {formatearTiempo(i.tiempo_segundos)})
+                                  {' '}<button onClick={() => revisarIntento(i.id)} className="text-blue-600 dark:text-blue-400 font-bold bg-transparent border-none cursor-pointer outline-none hover:underline p-0">Revisar</button>
                                 </li>
                               ))}
                             </ul>
@@ -163,7 +164,12 @@ function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando,
                       <td className="py-3 pr-4 text-center text-gray-700 dark:text-gray-300">{e.intentos.length}</td>
                       <td className={`py-3 pr-4 text-center text-lg font-black ${colorCalificacion(e.mejor.calificacion)}`}>{e.mejor.calificacion.toFixed(1)}</td>
                       <td className={`py-3 pr-4 text-center font-bold ${colorCalificacion(e.ultimo.calificacion)}`}>{e.ultimo.calificacion.toFixed(1)}</td>
-                      <td className="py-3 text-gray-500 dark:text-gray-400">{formatearFecha(e.ultimo.fecha)}</td>
+                      <td className="py-3 text-gray-500 dark:text-gray-400">
+                        {formatearFecha(e.ultimo.fecha)}
+                        <button onClick={() => revisarIntento(e.ultimo.id)} className="flex items-center gap-1 mt-1 text-xs text-blue-600 dark:text-blue-400 font-bold bg-transparent border-none cursor-pointer outline-none hover:underline p-0">
+                          <span className="material-symbols-outlined text-[16px]">visibility</span> Revisar último
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

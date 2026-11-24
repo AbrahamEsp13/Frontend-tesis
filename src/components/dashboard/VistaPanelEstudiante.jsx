@@ -28,8 +28,9 @@ function UnirseAClase({ unirse }) {
   );
 }
 
-function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarIniciarExamen, clases, cargandoClases, unirse, salir }) {
+function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarIniciarExamen, clases, cargandoClases, unirse, salir, misResultados = [], verMisResultados }) {
   const [confirmarSalida, setConfirmarSalida] = useState(null);
+  const resultadoDe = (examenId) => misResultados.find((g) => g.cuestionarioId === examenId);
 
   return (
     <div>
@@ -91,9 +92,21 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
               </span>
             </div>
             {registro.clases?.length > 0 && (
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-5 flex items-center gap-1">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1">
                 <span className="material-symbols-outlined text-[18px]">school</span> {registro.clases.join(', ')}
               </p>
+            )}
+            {resultadoDe(registro.id) && (
+              <div className="flex flex-wrap items-center gap-3 mb-5 text-sm bg-gray-50 dark:bg-gray-900/40 border border-gray-100 dark:border-gray-700 rounded-xl px-4 py-2.5">
+                <span className="material-symbols-outlined text-[18px] text-gray-400">grading</span>
+                <span className="text-gray-600 dark:text-gray-300">
+                  Tu mejor calificación: <strong className={resultadoDe(registro.id).mejor.calificacion >= 6 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{resultadoDe(registro.id).mejor.calificacion.toFixed(1)}</strong>
+                  {' '}· {resultadoDe(registro.id).intentos.length} {resultadoDe(registro.id).intentos.length === 1 ? 'intento' : 'intentos'}
+                </span>
+                <button onClick={verMisResultados} className="ml-auto text-blue-600 dark:text-blue-400 font-bold bg-transparent border-none cursor-pointer outline-none hover:underline">
+                  Ver resultados
+                </button>
+              </div>
             )}
             <button onClick={() => intentarIniciarExamen(registro)} className="w-full py-4 bg-green-600 hover:bg-green-700 text-white border-none rounded-xl cursor-pointer font-bold text-xl shadow-md transition-colors flex justify-center items-center gap-2 outline-none">
               <span className="material-symbols-outlined text-2xl">play_circle</span> Iniciar Evaluación

@@ -48,6 +48,31 @@ export function resumenPorEstudiante(intentos) {
     .sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
 }
 
+/**
+ * Intentos de UN estudiante agrupados por examen ("Mis resultados").
+ * Llegan del más reciente al más antiguo; los grupos siguen el orden del último intento.
+ * Cada grupo: { cuestionarioId, nombre, materia, intentos, ultimo, mejor }.
+ */
+export function agruparPorExamen(intentos) {
+  const grupos = new Map();
+  for (const intento of intentos) {
+    if (!grupos.has(intento.cuestionario_id)) {
+      grupos.set(intento.cuestionario_id, {
+        cuestionarioId: intento.cuestionario_id,
+        nombre: intento.nombre_examen,
+        materia: intento.materia,
+        intentos: [],
+      });
+    }
+    grupos.get(intento.cuestionario_id).intentos.push(intento);
+  }
+  return [...grupos.values()].map((grupo) => ({
+    ...grupo,
+    ultimo: grupo.intentos[0],
+    mejor: grupo.intentos.reduce((m, i) => (i.calificacion > m.calificacion ? i : m)),
+  }));
+}
+
 /** Indicadores generales. Promedio y aprobados usan el MEJOR intento de cada estudiante. */
 export function resumenGeneral(intentos, estudiantes) {
   const mejores = estudiantes.map((e) => e.mejor.calificacion);

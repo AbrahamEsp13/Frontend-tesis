@@ -25,9 +25,14 @@ function Sidebar({ rol, vista, setVista, modoExamenActivo, creditos }) {
             </button>
           </>
         ) : (
-          <button onClick={() => setVista('panel_estudiante')} className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all cursor-pointer border-none text-left outline-none ${vista === 'panel_estudiante' ? 'bg-white text-blue-700 shadow-sm font-bold' : 'bg-transparent text-gray-600 hover:bg-gray-200'}`}>
-            <span className="material-symbols-outlined">school</span> Mis Evaluaciones
-          </button>
+          <>
+            <button onClick={() => setVista('panel_estudiante')} className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all cursor-pointer border-none text-left outline-none ${vista === 'panel_estudiante' ? 'bg-white text-blue-700 shadow-sm font-bold' : 'bg-transparent text-gray-600 hover:bg-gray-200'}`}>
+              <span className="material-symbols-outlined">school</span> Mis Evaluaciones
+            </button>
+            <button onClick={() => setVista('mis_resultados')} className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all cursor-pointer border-none text-left outline-none ${vista === 'mis_resultados' ? 'bg-white text-blue-700 shadow-sm font-bold' : 'bg-transparent text-gray-600 hover:bg-gray-200'}`}>
+              <span className="material-symbols-outlined">grading</span> Mis Resultados
+            </button>
+          </>
         )}
       </div>
 

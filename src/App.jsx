@@ -8,6 +8,7 @@ import {
   InicioSegunRol, SoloRol,
   RutaComunidad, RutaCrearExamen, RutaHistorial, RutaClases,
   RutaMisEvaluaciones, RutaConfiguracion, RutaExamen, RutaResultados,
+  RutaMisResultados, RutaRevisionPropia, RutaRevisionDocente,
 } from './pages/app/rutas';
 
 // createBrowserRouter (en lugar de <BrowserRouter>) habilita useBlocker,
@@ -31,10 +32,13 @@ const router = createBrowserRouter([
       { path: 'nuevo', element: <SoloRol rol="docente"><RutaCrearExamen /></SoloRol> },
       { path: 'historial', element: <SoloRol rol="docente"><RutaHistorial /></SoloRol> },
       { path: 'resultados/:id', element: <SoloRol rol="docente"><RutaResultados /></SoloRol> },
+      { path: 'resultados/:id/intento/:intentoId', element: <SoloRol rol="docente"><RutaRevisionDocente /></SoloRol> },
       { path: 'clases', element: <SoloRol rol="docente"><RutaClases /></SoloRol> },
 
       // Estudiante
       { path: 'evaluaciones', element: <SoloRol rol="estudiante"><RutaMisEvaluaciones /></SoloRol> },
+      { path: 'mis-resultados', element: <SoloRol rol="estudiante"><RutaMisResultados /></SoloRol> },
+      { path: 'mis-resultados/:intentoId', element: <SoloRol rol="estudiante"><RutaRevisionPropia /></SoloRol> },
 
       // Ambos roles
       { path: 'perfil', element: <VistaPerfil /> },
