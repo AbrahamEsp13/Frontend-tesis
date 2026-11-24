@@ -147,10 +147,14 @@ function AppLayout() {
     setModalConfirmarEntrega(true);
   };
 
-  const confirmarEntregaExamen = () => {
-    intento.entregar();
+  const confirmarEntregaExamen = async () => {
     setModalConfirmarEntrega(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      await intento.entregar(examenActivo.id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      notificar('No se pudo entregar', `${err.message} Tus respuestas siguen aquí: intenta entregar de nuevo.`, 'error');
+    }
   };
 
   const confirmarReinicio = () => {
@@ -170,7 +174,7 @@ function AppLayout() {
 
   // Lo que cada ruta necesita del layout (se lee con useOutletContext)
   const contextoRutas = {
-    setVista, historial, editor, intento, generador, modoExamenActivo,
+    setVista, notificar, cerrarSesion, historial, editor, intento, generador, modoExamenActivo,
     abrirExamen, salirDelExamen, clonarDesdeComunidad, intentarEntregarEvaluacion,
     setModalPublicar, setModalConfirmarEliminar, setModalConfirmarEliminarPregunta,
     setModalAlertaEdicion, setModalConfirmarInicio, setModalConfirmarReinicio,
@@ -229,7 +233,7 @@ function AppLayout() {
         onConfirmar={confirmarPublicacion}
         onCancelar={() => setModalPublicar({ abierto: false, id: null })}
       >
-        Una vez publicado, este cuestionario será visible para tus estudiantes y <strong className="text-gray-700">no podrá ser editado</strong> mientras esté en vivo.
+        Una vez publicado, este cuestionario será visible para los estudiantes de las <strong className="text-gray-700">clases a las que lo asignes</strong> (en la sección Clases) y <strong className="text-gray-700">no podrá ser editado</strong> mientras esté en vivo.
       </Dialogo>
 
       <Dialogo
@@ -306,7 +310,7 @@ function AppLayout() {
         onConfirmar={confirmarReinicio}
         onCancelar={() => setModalConfirmarReinicio(false)}
       >
-        Se borrarán tus resultados actuales y empezarás desde cero.
+        Tu intento anterior queda registrado y empezarás uno nuevo desde cero.
       </Dialogo>
 
       {/* ========================================== */}

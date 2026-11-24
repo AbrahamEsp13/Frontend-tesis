@@ -1,6 +1,118 @@
 import React, { useState, useEffect } from 'react';
+import Dialogo from '../ui/Dialogo';
+import * as apiUsuarios from '../../api/usuarios';
 
-function VistaConfiguracion({ usuario }) {
+const MIN_PASSWORD = 8;
+const campoPassword = 'w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-blue-500 dark:text-white';
+
+function CambiarPassword({ usuario, notificar }) {
+  const [actual, setActual] = useState('');
+  const [nueva, setNueva] = useState('');
+  const [confirmacion, setConfirmacion] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  const error =
+    nueva && nueva.length < MIN_PASSWORD ? `La nueva contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`
+    : confirmacion && nueva !== confirmacion ? 'Las contraseñas no coinciden.'
+    : null;
+  const listo = actual && nueva && confirmacion && !error;
+
+  const enviar = async (e) => {
+    e.preventDefault();
+    if (!listo) return;
+    setEnviando(true);
+    try {
+      await apiUsuarios.cambiarPassword(usuario.id, { actual, nueva });
+      setActual(''); setNueva(''); setConfirmacion('');
+      notificar('Contraseña actualizada', 'Usa tu nueva contraseña la próxima vez que inicies sesión.', 'exito');
+    } catch (err) {
+      notificar('No se pudo cambiar la contraseña', err.message, 'error');
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <form onSubmit={enviar} className="space-y-5 max-w-md">
+      <div>
+        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Contraseña actual</label>
+        <input type="password" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} className={campoPassword} />
+      </div>
+      <div>
+        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nueva contraseña</label>
+        <input type="password" autoComplete="new-password" placeholder={`Mínimo ${MIN_PASSWORD} caracteres`} value={nueva} onChange={(e) => setNueva(e.target.value)} className={campoPassword} />
+      </div>
+      <div>
+        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Confirmar nueva contraseña</label>
+        <input type="password" autoComplete="new-password" value={confirmacion} onChange={(e) => setConfirmacion(e.target.value)} className={campoPassword} />
+      </div>
+      {error && <p className="text-sm text-red-600 dark:text-red-400 font-medium">{error}</p>}
+      <button type="submit" disabled={!listo || enviando} className="px-6 py-3 bg-gray-800 hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 text-white font-bold rounded-xl transition-colors cursor-pointer outline-none border-none disabled:opacity-50 disabled:cursor-not-allowed">
+        {enviando ? 'Actualizando...' : 'Actualizar Contraseña'}
+      </button>
+    </form>
+  );
+}
+
+function EliminarCuenta({ usuario, notificar, alEliminar }) {
+  const [abierto, setAbierto] = useState(false);
+  const [password, setPassword] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  const cerrar = () => { setAbierto(false); setPassword(''); };
+
+  const eliminar = async () => {
+    if (!password || enviando) return;
+    setEnviando(true);
+    try {
+      await apiUsuarios.eliminarCuenta(usuario.id, password);
+      cerrar();
+      alEliminar();
+    } catch (err) {
+      notificar('No se pudo eliminar la cuenta', err.message, 'error');
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const queSeBorra = usuario?.rol === 'docente'
+    ? 'tus exámenes, las calificaciones de tus estudiantes en ellos y tus clases'
+    : 'tus calificaciones y tu inscripción en clases';
+
+  return (
+    <div className="mt-12 pt-8 border-t border-red-100 dark:border-red-900/30">
+      <h4 className="font-bold text-red-600 dark:text-red-400 mb-2">Zona de Peligro</h4>
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Se borrarán tu cuenta y {queSeBorra}. No hay vuelta atrás.</p>
+      <button onClick={() => setAbierto(true)} className="px-6 py-3 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-red-600 dark:text-red-400 font-bold rounded-xl transition-colors cursor-pointer border border-red-200 dark:border-red-800/50 outline-none">
+        Eliminar cuenta permanentemente
+      </button>
+
+      <Dialogo
+        abierto={abierto}
+        icono="delete_forever"
+        color="red"
+        ancho="md"
+        titulo="¿Eliminar tu cuenta?"
+        textoConfirmar={enviando ? 'Eliminando...' : 'Sí, eliminar mi cuenta'}
+        onConfirmar={eliminar}
+        onCancelar={cerrar}
+      >
+        <span className="block mb-4">Se borrarán tu cuenta y {queSeBorra}. <strong className="text-gray-700">No se puede deshacer.</strong></span>
+        <input
+          type="password"
+          autoComplete="current-password"
+          placeholder="Escribe tu contraseña para confirmar"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') eliminar(); }}
+          className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-red-500 text-gray-900"
+        />
+      </Dialogo>
+    </div>
+  );
+}
+
+function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
   const [pestanaActiva, setPestanaActiva] = useState('apariencia');
   // Al cargar, revisamos si el usuario ya tenía el modo oscuro activado
   const [modoOscuro, setModoOscuro] = useState(() =>
@@ -119,27 +231,8 @@ function VistaConfiguracion({ usuario }) {
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Seguridad de la Cuenta</h3>
               <p className="text-gray-500 dark:text-gray-400 mb-8">Administra tus credenciales y datos personales.</p>
               
-              <div className="space-y-6 max-w-md">
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Contraseña Actual</label>
-                  <input type="password" placeholder="••••••••" className="w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none dark:text-white" />
-                </div>
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nueva Contraseña</label>
-                  <input type="password" placeholder="Mínimo 8 caracteres" className="w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none dark:text-white" />
-                </div>
-                <button className="px-6 py-3 bg-gray-800 hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 text-white font-bold rounded-xl transition-colors cursor-pointer outline-none border-none">
-                  Actualizar Contraseña
-                </button>
-              </div>
-
-              <div className="mt-12 pt-8 border-t border-red-100 dark:border-red-900/30">
-                <h4 className="font-bold text-red-600 dark:text-red-400 mb-2">Zona de Peligro</h4>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Una vez que elimines tu cuenta, no hay vuelta atrás.</p>
-                <button className="px-6 py-3 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-red-600 dark:text-red-400 font-bold rounded-xl transition-colors cursor-pointer border border-red-200 dark:border-red-800/50 outline-none">
-                  Eliminar cuenta permanentemente
-                </button>
-              </div>
+              <CambiarPassword usuario={usuario} notificar={notificar} />
+              <EliminarCuenta usuario={usuario} notificar={notificar} alEliminar={alEliminarCuenta} />
             </div>
           )}
 

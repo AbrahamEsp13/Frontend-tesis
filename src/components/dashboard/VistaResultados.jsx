@@ -1,0 +1,219 @@
+import React, { useMemo, useState } from 'react';
+import {
+  APROBATORIA, TODAS_LAS_CLASES, SIN_CLASE, filtrarPorClase,
+  resumenPorEstudiante, resumenGeneral, estadisticasPorPregunta,
+  formatearTiempo, formatearFecha, exportarResultadosCSV,
+} from '../../utils/estadisticas';
+
+const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
+
+const colorCalificacion = (c) => (c >= APROBATORIA ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400');
+
+const colorAcierto = (p) => (p >= 70 ? 'bg-green-500' : p >= 40 ? 'bg-yellow-400' : 'bg-red-500');
+
+function Indicador({ icono, valor, etiqueta, detalle }) {
+  return (
+    <div className={`${tarjeta} p-5`}>
+      <div className="flex items-center gap-2 text-gray-400 dark:text-gray-500 text-xs font-bold uppercase tracking-wider mb-2">
+        <span className="material-symbols-outlined text-[18px]">{icono}</span> {etiqueta}
+      </div>
+      <div className="text-3xl font-black text-gray-900 dark:text-white">{valor}</div>
+      {detalle && <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">{detalle}</div>}
+    </div>
+  );
+}
+
+function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando, error, recargar, volver }) {
+  const [filtroClase, setFiltroClase] = useState(TODAS_LAS_CLASES);
+  // Si la clase elegida ya no está asignada (p. ej. tras "Actualizar"), se vuelve a "todas"
+  const filtro = [TODAS_LAS_CLASES, SIN_CLASE].includes(filtroClase) || clases.some((c) => String(c.id) === filtroClase)
+    ? filtroClase : TODAS_LAS_CLASES;
+  const hayIntentosSinClase = todosLosIntentos.some((i) => !i.clase_ids?.length);
+  const intentos = useMemo(() => filtrarPorClase(todosLosIntentos, filtro), [todosLosIntentos, filtro]);
+  const nombreFiltro = filtro === TODAS_LAS_CLASES ? null
+    : filtro === SIN_CLASE ? 'Sin clase' : clases.find((c) => String(c.id) === filtro)?.nombre;
+
+  const estudiantes = useMemo(() => resumenPorEstudiante(intentos), [intentos]);
+  const resumen = useMemo(() => resumenGeneral(intentos, estudiantes), [intentos, estudiantes]);
+  const porPregunta = useMemo(
+    () => estadisticasPorPregunta(examen.preguntas_json || [], intentos),
+    [examen, intentos],
+  );
+
+  return (
+    <div>
+      {/* CABECERA */}
+      <div className={`${tarjeta} flex flex-wrap justify-between items-center gap-4 mb-8 p-6`}>
+        <div>
+          <button onClick={volver} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-blue-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-2">
+            <span className="material-symbols-outlined text-[18px]">arrow_back</span> Historial
+          </button>
+          <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-1">
+            Resultados: {examen.nombre_examen || 'Examen sin título'}
+          </h2>
+          <p className="text-gray-500 dark:text-gray-400">
+            {examen.materia || 'Materia General'} · {(examen.preguntas_json || []).length} preguntas ·{' '}
+            {examen.publicado ? 'Publicado' : 'Borrador (los estudiantes no lo ven)'}
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <button onClick={recargar} disabled={cargando} className="flex items-center gap-2 py-3 px-5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl cursor-pointer font-bold text-sm outline-none disabled:opacity-50">
+            <span className={`material-symbols-outlined text-[19px] ${cargando ? 'animate-spin' : ''}`}>sync</span> Actualizar
+          </button>
+          <button onClick={() => exportarResultadosCSV(examen, intentos, nombreFiltro)} disabled={!intentos.length} className="flex items-center gap-2 py-3 px-5 bg-blue-600 hover:bg-blue-700 text-white border-none rounded-xl cursor-pointer font-bold text-sm outline-none shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+            <span className="material-symbols-outlined text-[19px]">download</span> Exportar CSV
+          </button>
+        </div>
+      </div>
+
+      {/* FILTRO POR CLASE */}
+      {(clases.length > 0 || hayIntentosSinClase) && todosLosIntentos.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 mb-6">
+          <span className="text-sm font-bold text-gray-500 dark:text-gray-400 mr-1 flex items-center gap-1">
+            <span className="material-symbols-outlined text-[18px]">filter_list</span> Clase:
+          </span>
+          {[
+            { valor: TODAS_LAS_CLASES, nombre: 'Todas' },
+            ...clases.map((c) => ({ valor: String(c.id), nombre: c.nombre })),
+            ...(hayIntentosSinClase ? [{ valor: SIN_CLASE, nombre: 'Sin clase' }] : []),
+          ].map((opcion) => (
+            <button
+              key={opcion.valor}
+              onClick={() => setFiltroClase(opcion.valor)}
+              className={`px-4 py-1.5 rounded-full text-sm font-bold border cursor-pointer outline-none transition-colors ${filtro === opcion.valor ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:border-blue-400'}`}
+            >
+              {opcion.nombre}
+            </button>
+          ))}
+          {filtro === SIN_CLASE && (
+            <span className="text-xs text-gray-500 dark:text-gray-400 w-full mt-1">Estudiantes que ya no pertenecen a ninguna clase con este examen asignado.</span>
+          )}
+        </div>
+      )}
+
+      {cargando && !todosLosIntentos.length ? (
+        <div className={`${tarjeta} flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20`}>
+          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando resultados...
+        </div>
+      ) : error ? (
+        <div className={`${tarjeta} p-10 text-center text-red-600 dark:text-red-400 font-bold`}>{error}</div>
+      ) : !intentos.length ? (
+        <div className={`${tarjeta} flex flex-col items-center text-center p-16`}>
+          <span className="material-symbols-outlined text-6xl text-gray-300 dark:text-gray-600 mb-4">hourglass_empty</span>
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Aún no hay entregas</h3>
+          <p className="text-gray-500 dark:text-gray-400 max-w-md">
+            {nombreFiltro
+              ? `Nadie de «${nombreFiltro}» ha entregado esta evaluación todavía.`
+              : examen.publicado
+              ? 'Cuando tus estudiantes entreguen esta evaluación, verás aquí sus calificaciones.'
+              : 'Publica esta evaluación desde tu Historial para que tus estudiantes puedan responderla.'}
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* INDICADORES */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <Indicador icono="group" etiqueta="Estudiantes" valor={resumen.totalEstudiantes} detalle={`${resumen.totalIntentos} intentos en total`} />
+            <Indicador icono="grade" etiqueta="Promedio" valor={resumen.promedio.toFixed(1)} detalle="Mejor intento de cada estudiante" />
+            <Indicador
+              icono="verified"
+              etiqueta="Aprobados"
+              valor={`${Math.round((resumen.aprobados / resumen.totalEstudiantes) * 100)}%`}
+              detalle={`${resumen.aprobados} de ${resumen.totalEstudiantes} con ${APROBATORIA} o más`}
+            />
+            <Indicador icono="timer" etiqueta="Tiempo promedio" valor={formatearTiempo(resumen.tiempoPromedio)} detalle="Por intento" />
+          </div>
+
+          {/* POR ESTUDIANTE */}
+          <div className={`${tarjeta} p-6 mb-8`}>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <span className="material-symbols-outlined text-blue-500">person</span> Calificaciones por estudiante
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 border-b border-gray-100 dark:border-gray-700">
+                  <tr>
+                    <th className="py-3 pr-4">Estudiante</th>
+                    <th className="py-3 pr-4 text-center">Intentos</th>
+                    <th className="py-3 pr-4 text-center">Mejor</th>
+                    <th className="py-3 pr-4 text-center">Último</th>
+                    <th className="py-3">Última entrega</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {estudiantes.map((e) => (
+                    <tr key={e.estudianteId} className="border-b border-gray-50 dark:border-gray-700/50 align-top">
+                      <td className="py-3 pr-4">
+                        <div className="font-bold text-gray-900 dark:text-white">{e.nombre}</div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400">{e.correo}</div>
+                        {e.intentos.length > 1 && (
+                          <details className="mt-2 text-xs text-gray-600 dark:text-gray-300">
+                            <summary className="cursor-pointer text-blue-600 dark:text-blue-400 font-bold">Ver todos los intentos</summary>
+                            <ul className="mt-2 space-y-1">
+                              {e.intentos.map((i) => (
+                                <li key={i.id}>
+                                  {formatearFecha(i.fecha)} — <span className={`font-bold ${colorCalificacion(i.calificacion)}`}>{i.calificacion.toFixed(1)}</span>
+                                  {' '}({i.puntos_obtenidos}/{i.puntos_totales} pts, {formatearTiempo(i.tiempo_segundos)})
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
+                      </td>
+                      <td className="py-3 pr-4 text-center text-gray-700 dark:text-gray-300">{e.intentos.length}</td>
+                      <td className={`py-3 pr-4 text-center text-lg font-black ${colorCalificacion(e.mejor.calificacion)}`}>{e.mejor.calificacion.toFixed(1)}</td>
+                      <td className={`py-3 pr-4 text-center font-bold ${colorCalificacion(e.ultimo.calificacion)}`}>{e.ultimo.calificacion.toFixed(1)}</td>
+                      <td className="py-3 text-gray-500 dark:text-gray-400">{formatearFecha(e.ultimo.fecha)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* POR PREGUNTA */}
+          <div className={`${tarjeta} p-6`}>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
+              <span className="material-symbols-outlined text-blue-500">bar_chart</span> Desempeño por pregunta
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Porcentaje de acierto sobre todos los intentos. Las preguntas con menos aciertos pueden indicar temas por reforzar.</p>
+            <div className="space-y-5">
+              {(examen.preguntas_json || []).map((pregunta, indice) => {
+                const est = porPregunta[indice];
+                return (
+                  <div key={indice} className="border border-gray-100 dark:border-gray-700 rounded-2xl p-5">
+                    <div className="flex justify-between gap-4 mb-3">
+                      <p className="font-bold text-gray-900 dark:text-white">
+                        <span className="text-blue-600 dark:text-blue-400 mr-2">{indice + 1}.</span>{pregunta.pregunta}
+                      </p>
+                      <span className="text-2xl font-black text-gray-900 dark:text-white whitespace-nowrap">
+                        {est.porcentaje == null ? '—' : `${est.porcentaje}%`}
+                      </span>
+                    </div>
+                    <div className="h-2.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden mb-3">
+                      <div className={`h-full ${colorAcierto(est.porcentaje ?? 0)}`} style={{ width: `${est.porcentaje ?? 0}%` }} />
+                    </div>
+                    <div className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
+                      <div>
+                        <span className="text-green-600 dark:text-green-400 font-bold">✓ Correcta:</span> {pregunta.respuesta_correcta}
+                        <span className="text-gray-400"> · {est.aciertos} de {est.respondidas}</span>
+                      </div>
+                      {est.distractor && (
+                        <div>
+                          <span className="text-red-600 dark:text-red-400 font-bold">✗ Error más común:</span> {est.distractor.opcion}
+                          <span className="text-gray-400"> · {est.distractor.veces} {est.distractor.veces === 1 ? 'vez' : 'veces'}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default VistaResultados;

@@ -9,7 +9,8 @@ function VistaHistorialDocente({
   despublicarCuestionario,
   abrirModalPublicar,
   eliminarExamen,
-  compartirEnComunidad
+  compartirEnComunidad,
+  verResultados
 }) {
   return (
     <div>
@@ -61,6 +62,9 @@ function VistaHistorialDocente({
             </button>
             <button onClick={() => exportarExamen(registro)} className="flex items-center gap-2 py-2.5 px-4.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:border-gray-400 dark:hover:border-gray-500 rounded-lg cursor-pointer font-bold transition-colors shadow-sm text-sm outline-none">
               <span className="material-symbols-outlined text-[19px]">download</span> Exportar
+            </button>
+            <button onClick={() => verResultados(registro.id)} className="flex items-center gap-2 py-2.5 px-4.5 bg-white dark:bg-gray-800 border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg cursor-pointer font-bold transition-colors shadow-sm text-sm outline-none">
+              <span className="material-symbols-outlined text-[19px]">monitoring</span> Resultados
             </button>
             
             <div className="flex-1"></div> 

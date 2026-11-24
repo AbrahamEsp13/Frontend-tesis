@@ -7,7 +7,7 @@ import VistaPerfil from './components/dashboard/VistaPerfil';
 import {
   InicioSegunRol, SoloRol,
   RutaComunidad, RutaCrearExamen, RutaHistorial, RutaClases,
-  RutaMisEvaluaciones, RutaConfiguracion, RutaExamen,
+  RutaMisEvaluaciones, RutaConfiguracion, RutaExamen, RutaResultados,
 } from './pages/app/rutas';
 
 // createBrowserRouter (en lugar de <BrowserRouter>) habilita useBlocker,
@@ -30,6 +30,7 @@ const router = createBrowserRouter([
       { path: 'comunidad', element: <SoloRol rol="docente"><RutaComunidad /></SoloRol> },
       { path: 'nuevo', element: <SoloRol rol="docente"><RutaCrearExamen /></SoloRol> },
       { path: 'historial', element: <SoloRol rol="docente"><RutaHistorial /></SoloRol> },
+      { path: 'resultados/:id', element: <SoloRol rol="docente"><RutaResultados /></SoloRol> },
       { path: 'clases', element: <SoloRol rol="docente"><RutaClases /></SoloRol> },
 
       // Estudiante

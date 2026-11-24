@@ -37,6 +37,26 @@ export const compartirCuestionario = (id) =>
 export const eliminarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}`, { method: 'DELETE' });
 
+/**
+ * Estudiante: entrega sus respuestas. El backend califica y guarda el intento.
+ * Devuelve { intento, respuestas_correctas }.
+ */
+export const entregarIntento = (id, { respuestas, tiempoSegundos }) =>
+  request(`/api/cuestionarios/${id}/intentos`, {
+    method: 'POST',
+    body: { respuestas, tiempo_segundos: tiempoSegundos },
+  });
+
+/**
+ * Docente: intentos de los estudiantes en uno de sus cuestionarios.
+ * Devuelve { intentos, clases }: `clases` son las clases a las que está asignado y cada
+ * intento trae `clase_ids` (las de esas clases en las que el estudiante está inscrito).
+ */
+export const listarIntentos = async (id) => {
+  const resultado = await request(`/api/cuestionarios/${id}/intentos`);
+  return { intentos: resultado?.data || [], clases: resultado?.clases || [] };
+};
+
 /** La copia queda a nombre del docente del token. */
 export const clonarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}/clonar`, { method: 'POST' });

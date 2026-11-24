@@ -9,6 +9,7 @@ import * as api from '../api/cuestionarios';
 export function useHistorial({ usuarioId, notificar }) {
   const [lista, setLista] = useState([]);
   const [cargando, setCargando] = useState(false);
+  const [cargado, setCargado] = useState(false); // true tras la primera carga (con éxito o no)
 
   const cargar = useCallback(async () => {
     if (!usuarioId) return;
@@ -19,6 +20,7 @@ export function useHistorial({ usuarioId, notificar }) {
       setLista([]);
     } finally {
       setCargando(false);
+      setCargado(true);
     }
   }, [usuarioId]); // se recarga si cambia el usuario en sesión
 
@@ -57,7 +59,7 @@ export function useHistorial({ usuarioId, notificar }) {
     tituloError: 'Error al clonar',
   });
 
-  return { lista, cargando, cargar, publicar, despublicar, eliminar, compartir, clonar };
+  return { lista, cargando, cargado, cargar, publicar, despublicar, eliminar, compartir, clonar };
 }
 
 export default useHistorial;

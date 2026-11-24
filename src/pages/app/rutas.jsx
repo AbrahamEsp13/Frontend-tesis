@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
-import { Navigate, useOutletContext, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useSesion } from '../../context/sesion';
-import { rutaInicio } from '../../rutas';
-import { calcularCalificacion } from '../../utils/calificar';
+import { RUTAS, rutaInicio, rutaResultados } from '../../rutas';
+import { useResultados } from '../../hooks/useResultados';
+import { useClases } from '../../hooks/useClases';
 import { exportarExamen } from '../../utils/exportarExamen';
 
 import VistaDashboard from '../../components/dashboard/VistaDashboard';
@@ -11,6 +12,8 @@ import VistaHistorialDocente from '../../components/dashboard/VistaHistorialDoce
 import VistaPanelEstudiante from '../../components/dashboard/VistaPanelEstudiante';
 import VistaExamen from '../../components/dashboard/VistaExamen';
 import VistaConfiguracion from '../../components/dashboard/VistaConfiguracion';
+import VistaResultados from '../../components/dashboard/VistaResultados';
+import VistaClases from '../../components/dashboard/VistaClases';
 
 // Cada ruta es un envoltorio delgado: toma lo que necesita del layout (useOutletContext)
 // y renderiza la vista correspondiente. La lógica vive en los hooks del layout.
@@ -64,8 +67,10 @@ export function RutaCrearExamen() {
 export function RutaHistorial() {
   const { setVista, abrirExamen, setModalPublicar, setModalConfirmarEliminar } = useOutletContext();
   const historial = useCargarHistorial();
+  const navigate = useNavigate();
   return (
     <VistaHistorialDocente
+      verResultados={(id) => navigate(rutaResultados(id))}
       listaHistorial={historial.lista}
       cargandoHistorial={historial.cargando}
       setVista={setVista}
@@ -79,25 +84,54 @@ export function RutaHistorial() {
   );
 }
 
+/** Resultados de un examen: el examen sale del historial (trae la clave) y los intentos del backend. */
+export function RutaResultados() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const historial = useCargarHistorial();
+  const resultados = useResultados(id);
+  const examen = historial.lista.find((registro) => String(registro.id) === id);
+
+  if (!examen) {
+    if (historial.cargando || !historial.cargado) {
+      return (
+        <div className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
+          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando...
+        </div>
+      );
+    }
+    return <Navigate to={RUTAS.historial} replace />; // no existe o es de otro docente
+  }
+
+  return <VistaResultados examen={examen} {...resultados} volver={() => navigate(RUTAS.historial)} />;
+}
+
 export function RutaClases() {
-  return (
-    <div className="flex flex-col items-center justify-center pt-32 text-center bg-white p-16 rounded-3xl border border-gray-100 shadow-sm">
-      <span className="material-symbols-outlined text-7xl text-gray-300 mb-5 animate-pulse">construction</span>
-      <h2 className="text-3xl font-extrabold text-gray-900 mb-2">Sección en proceso</h2>
-      <p className="text-gray-500 max-w-md">La gestión y creación de grupos llegará en las próximas actualizaciones de QuizAI.</p>
-    </div>
-  );
+  const { notificar } = useOutletContext();
+  const historial = useCargarHistorial(); // los exámenes del docente, para asignarlos
+  return <VistaClases examenes={historial.lista} notificar={notificar} />;
 }
 
 // ---------- Estudiante ----------
 
 export function RutaMisEvaluaciones() {
-  const { setModalConfirmarInicio } = useOutletContext();
+  const { setModalConfirmarInicio, notificar } = useOutletContext();
   const historial = useCargarHistorial();
+  const clases = useClases({ notificar });
+  // Al unirse o salir de una clase cambian las evaluaciones visibles
+  const conRecarga = (accion) => async (valor) => {
+    const ok = await accion(valor);
+    if (ok) historial.cargar();
+    return ok;
+  };
   return (
     <VistaPanelEstudiante
       listaHistorial={historial.lista}
       cargandoHistorial={historial.cargando}
+      clases={clases.clases}
+      cargandoClases={clases.cargando}
+      unirse={conRecarga(clases.unirse)}
+      salir={conRecarga(clases.salir)}
       intentarIniciarExamen={(registro) => setModalConfirmarInicio({ abierto: true, registro })}
     />
   );
@@ -107,7 +141,8 @@ export function RutaMisEvaluaciones() {
 
 export function RutaConfiguracion() {
   const { usuario } = useSesion();
-  return <VistaConfiguracion usuario={usuario} />;
+  const { notificar, cerrarSesion } = useOutletContext();
+  return <VistaConfiguracion usuario={usuario} notificar={notificar} alEliminarCuenta={cerrarSesion} />;
 }
 
 /**
@@ -128,15 +163,31 @@ export function RutaExamen() {
     return <Navigate to={rutaInicio(rol)} replace />;
   }
 
+  // El estudiante recibe el examen sin la clave; al entregar, el backend la devuelve
+  // y se agrega a las preguntas para marcar aciertos y errores.
+  const { resultado } = intento;
+  const examenMostrado = resultado
+    ? {
+        ...examen,
+        preguntas_json: examen.preguntas_json.map((p, i) => ({
+          ...p, respuesta_correcta: resultado.respuestas_correctas[i],
+        })),
+      }
+    : examen;
+
   return (
     <VistaExamen
       rol={rol}
-      examenActivo={examen}
+      examenActivo={examenMostrado}
       modoEdicion={editor.modoEdicion}
       setModoEdicion={editor.setModoEdicion}
       setModalAlertaEdicion={setModalAlertaEdicion}
       examenTerminado={intento.terminado}
-      calcularCalificacion={() => calcularCalificacion(examen.preguntas_json, intento.respuestas)}
+      calcularCalificacion={() => ({
+        obtenido: resultado.intento.puntos_obtenidos,
+        total: resultado.intento.puntos_totales,
+      })}
+      entregando={intento.enviando}
       respuestasUsuario={intento.respuestas}
       eliminarPregunta={(index) => setModalConfirmarEliminarPregunta({ abierto: true, index })}
       actualizarPregunta={editor.actualizarPregunta}

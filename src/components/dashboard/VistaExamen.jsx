@@ -18,7 +18,8 @@ function VistaExamen({
   intentarEntregarEvaluacion,
   salirDelExamen,
   modoExamenActivo,
-  reiniciarExamen
+  reiniciarExamen,
+  entregando = false
 }) {
 
   // --- LÓGICA DEL CRONÓMETRO ---
@@ -301,8 +302,8 @@ function VistaExamen({
       {/* BOTÓN DE ENTREGAR PARA ESTUDIANTE */}
       {modoExamenActivo && !examenTerminado && (
         <div className="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 p-4 shadow-[0_-10px_30px_rgba(0,0,0,0.05)] z-50 flex justify-center">
-          <button onClick={intentarEntregarEvaluacion} className="w-full max-w-md py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-2xl transition-colors shadow-lg shadow-green-500/30 text-lg outline-none cursor-pointer">
-            Entregar Evaluación
+          <button onClick={intentarEntregarEvaluacion} disabled={entregando} className="w-full max-w-md py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-2xl transition-colors shadow-lg shadow-green-500/30 text-lg outline-none cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+            {entregando ? 'Calificando...' : 'Entregar Evaluación'}
           </button>
         </div>
       )}

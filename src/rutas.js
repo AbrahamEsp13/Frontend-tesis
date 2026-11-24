@@ -11,6 +11,7 @@ export const RUTAS = {
 };
 
 export const rutaExamen = (id) => `/app/examen/${id}`;
+export const rutaResultados = (id) => `/app/resultados/${id}`;
 
 /** Pantalla inicial de cada rol. */
 export const rutaInicio = (rol) => (rol === 'docente' ? RUTAS.dashboard : RUTAS.panel_estudiante);
@@ -19,5 +20,6 @@ export const rutaInicio = (rol) => (rol === 'docente' ? RUTAS.dashboard : RUTAS.
 export function vistaDesdeRuta(pathname) {
   const ruta = pathname.replace(/\/+$/, '');
   if (ruta.startsWith('/app/examen/')) return 'examen';
+  if (ruta.startsWith('/app/resultados/')) return 'historial'; // se resalta "Historial" en el menú
   return Object.keys(RUTAS).find((vista) => RUTAS[vista] === ruta) ?? null;
 }
