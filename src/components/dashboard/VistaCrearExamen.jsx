@@ -1,9 +1,11 @@
 import React from 'react';
+import { COMPLEJIDADES } from '../../utils/complejidad';
 
-function VistaCrearExamen({ 
-  nombreExamen, setNombreExamen, 
-  materia, setMateria, 
-  numPreguntas, setNumPreguntas, 
+function VistaCrearExamen({
+  nombreExamen, setNombreExamen,
+  materia, setMateria,
+  numPreguntas, setNumPreguntas,
+  complejidad, setComplejidad,
   archivo, setArchivo, 
   generarCuestionario, 
   cargando,
@@ -126,6 +128,33 @@ function VistaCrearExamen({
                 Recomendado: 5 a 15 reactivos para mayor precisión.
               </p>
             </div>
+          </div>
+
+          {/* FILA 2.5: Nivel de complejidad */}
+          <div>
+            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nivel de complejidad:</label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Nivel de complejidad">
+              {COMPLEJIDADES.map((nivel) => {
+                const activo = complejidad === nivel.valor;
+                return (
+                  <button
+                    key={nivel.valor}
+                    type="button"
+                    role="radio"
+                    aria-checked={activo}
+                    disabled={cargando}
+                    onClick={() => setComplejidad(nivel.valor)}
+                    className={`text-left p-4 rounded-2xl border-2 transition-all cursor-pointer outline-none ${activo ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600'}`}
+                  >
+                    <div className={`flex items-center gap-2 font-bold ${activo ? 'text-blue-700 dark:text-blue-300' : 'text-gray-800 dark:text-gray-200'}`}>
+                      <span className="material-symbols-outlined text-[20px]">{nivel.icono}</span> {nivel.nombre}
+                    </div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-snug">{nivel.descripcion}</p>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">Tu nivel predeterminado se cambia en Configuración → Preferencias IA.</p>
           </div>
 
           {/* FILA 3: Drag & Drop PDF */}

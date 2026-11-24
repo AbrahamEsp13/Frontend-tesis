@@ -1,6 +1,72 @@
 import React, { useState, useEffect } from 'react';
 import Dialogo from '../ui/Dialogo';
 import * as apiUsuarios from '../../api/usuarios';
+import { useSesion } from '../../context/sesion';
+import { COMPLEJIDADES, COMPLEJIDAD_PREDETERMINADA } from '../../utils/complejidad';
+
+function PreferenciasIA({ usuario, notificar }) {
+  const { actualizarUsuario } = useSesion();
+  const guardada = usuario?.complejidad_preferida ?? COMPLEJIDAD_PREDETERMINADA;
+  const [elegida, setElegida] = useState(guardada);
+  const [enviando, setEnviando] = useState(false);
+
+  const guardar = async () => {
+    setEnviando(true);
+    try {
+      const { complejidad_preferida } = await apiUsuarios.guardarPreferencias(usuario.id, { complejidadPreferida: elegida });
+      actualizarUsuario({ complejidad_preferida });
+      notificar('Preferencias guardadas', 'Se usarán como valor inicial la próxima vez que generes un examen.', 'exito');
+    } catch (err) {
+      notificar('No se pudieron guardar las preferencias', err.message, 'error');
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">Nivel de complejidad predeterminado</label>
+        <div className="space-y-3" role="radiogroup" aria-label="Nivel de complejidad predeterminado">
+          {COMPLEJIDADES.map((nivel) => {
+            const activo = elegida === nivel.valor;
+            return (
+              <button
+                key={nivel.valor}
+                type="button"
+                role="radio"
+                aria-checked={activo}
+                onClick={() => setElegida(nivel.valor)}
+                className={`w-full flex items-start gap-4 text-left p-4 rounded-2xl border-2 cursor-pointer outline-none transition-colors ${activo ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 hover:border-gray-300'}`}
+              >
+                <span className={`material-symbols-outlined mt-0.5 ${activo ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}`}>{nivel.icono}</span>
+                <span className="flex-1">
+                  <span className="block font-bold text-gray-900 dark:text-white">
+                    {nivel.nombre} {nivel.valor === COMPLEJIDAD_PREDETERMINADA && <span className="text-xs font-medium text-gray-400">(recomendado)</span>}
+                  </span>
+                  <span className="block text-sm text-gray-500 dark:text-gray-400">{nivel.descripcion}</span>
+                  <span className="block text-xs text-gray-400 dark:text-gray-500 mt-1">Taxonomía de Bloom: {nivel.bloom}</span>
+                </span>
+                {activo && <span className="material-symbols-outlined text-blue-600 dark:text-blue-400">check_circle</span>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800 flex items-start gap-3">
+        <span className="material-symbols-outlined text-blue-600 dark:text-blue-400 mt-0.5">info</span>
+        <p className="text-sm text-blue-800 dark:text-blue-300">
+          Este nivel aparecerá seleccionado al crear un examen. Puedes cambiarlo para un examen en particular sin modificar tu preferencia.
+        </p>
+      </div>
+
+      <button onClick={guardar} disabled={enviando || elegida === guardada} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors cursor-pointer outline-none border-none disabled:opacity-50 disabled:cursor-not-allowed">
+        {enviando ? 'Guardando...' : elegida === guardada ? 'Guardado' : 'Guardar preferencias'}
+      </button>
+    </div>
+  );
+}
 
 const MIN_PASSWORD = 8;
 const campoPassword = 'w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-blue-500 dark:text-white';
@@ -205,23 +271,7 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Ajustes del Generador IA</h3>
               <p className="text-gray-500 dark:text-gray-400 mb-8">Configura los parámetros predeterminados para tus cuestionarios.</p>
               
-              <div className="space-y-6">
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nivel de complejidad preferido</label>
-                  <select className="w-full p-4 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none dark:text-white cursor-pointer">
-                    <option>Equilibrado (Recomendado)</option>
-                    <option>Básico (Conceptos y memorización)</option>
-                    <option>Avanzado (Análisis crítico y síntesis)</option>
-                  </select>
-                </div>
-                
-                <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800 flex items-start gap-3">
-                  <span className="material-symbols-outlined text-blue-600 dark:text-blue-400 mt-0.5">info</span>
-                  <p className="text-sm text-blue-800 dark:text-blue-300">
-                    Estos ajustes se aplicarán automáticamente la próxima vez que subas un PDF. (Funcionalidad en desarrollo para conectar con el backend).
-                  </p>
-                </div>
-              </div>
+              <PreferenciasIA usuario={usuario} notificar={notificar} />
             </div>
           )}
 

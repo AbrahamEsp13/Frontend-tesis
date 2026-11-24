@@ -4,6 +4,13 @@ import { request } from './cliente';
 export const obtenerCreditos = (usuarioId) =>
   request(`/api/usuarios/${usuarioId}/creditos`);
 
+/** Docente: complejidad predeterminada del generador IA. Devuelve { complejidad_preferida }. */
+export const guardarPreferencias = (usuarioId, { complejidadPreferida }) =>
+  request(`/api/usuarios/${usuarioId}/preferencias`, {
+    method: 'PUT',
+    body: { complejidad_preferida: complejidadPreferida },
+  });
+
 export const cambiarPassword = (usuarioId, { actual, nueva }) =>
   request(`/api/usuarios/${usuarioId}/password`, {
     method: 'PUT',

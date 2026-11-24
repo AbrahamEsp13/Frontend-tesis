@@ -13,8 +13,9 @@ export const listarComunidad = async () => {
   return resultado?.data || [];
 };
 
-export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, materia }) => {
+export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, materia, complejidad }) => {
   const formData = new FormData();
+  if (complejidad) formData.append('complejidad', complejidad);
   formData.append('nombre_examen', nombreExamen);
   formData.append('materia', materia);
   formData.append('archivo', archivo);

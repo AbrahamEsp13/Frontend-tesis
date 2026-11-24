@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import * as api from '../api/cuestionarios';
 import { useSesion } from '../context/sesion';
+import { COMPLEJIDAD_PREDETERMINADA } from '../utils/complejidad';
 
 /**
  * Formulario "Crear examen" y la llamada a la IA.
  * Devuelve las mismas props que espera <VistaCrearExamen> (excepto `creditos`).
  */
 export function useGenerador({ notificar, onGenerado }) {
-  const { creditos, actualizarUsuario, refrescarCreditos } = useSesion();
+  const { usuario, creditos, actualizarUsuario, refrescarCreditos } = useSesion();
+
+  // null = usar la preferencia guardada en Configuración (si cambia allá, el formulario la sigue)
+  const [complejidadElegida, setComplejidad] = useState(null);
+  const complejidad = complejidadElegida ?? usuario?.complejidad_preferida ?? COMPLEJIDAD_PREDETERMINADA;
 
   const [nombreExamen, setNombreExamen] = useState('');
   const [materia, setMateria] = useState('');
@@ -32,7 +37,7 @@ export function useGenerador({ notificar, onGenerado }) {
     setCargando(true);
     try {
       // Si el backend responde con error (p. ej. créditos agotados), api lanza su 'detail'
-      const resultado = await api.generarCuestionario({ archivo, numPreguntas, nombreExamen, materia });
+      const resultado = await api.generarCuestionario({ archivo, numPreguntas, nombreExamen, materia, complejidad });
 
       notificar('¡Cuestionario Generado!', 'La IA ha procesado el PDF. Ve a tu historial para revisarlo y publicarlo.', 'exito');
 
@@ -42,6 +47,7 @@ export function useGenerador({ notificar, onGenerado }) {
       setNombreExamen('');
       setMateria('');
       setArchivo(null);
+      setComplejidad(null);
       onGenerado?.();
     } catch (err) {
       // 403 = créditos agotados: sincronizamos el saldo para que el formulario se bloquee
@@ -57,6 +63,7 @@ export function useGenerador({ notificar, onGenerado }) {
     nombreExamen, setNombreExamen,
     materia, setMateria,
     numPreguntas, setNumPreguntas,
+    complejidad, setComplejidad,
     archivo, setArchivo,
     cargando,
     generarCuestionario,
