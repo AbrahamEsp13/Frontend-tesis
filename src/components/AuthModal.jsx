@@ -42,7 +42,7 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                 await registrarUsuario({ nombre, correo, password, rol });
 
                 // Reemplazamos el alert con nuestro feedback verde
-                setFeedback({ tipo: 'exito', texto: "🎉 ¡Cuenta creada! Ya puedes iniciar sesión." });
+                setFeedback({ tipo: 'exito', texto: "¡Cuenta creada! Ya puedes iniciar sesión." });
                 
                 setPassword('');
                 
@@ -54,7 +54,7 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
             }
         } catch (error) {
             // Reemplazamos el alert de error con nuestro feedback rojo
-            setFeedback({ tipo: 'error', texto: "❌ " + error.message });
+            setFeedback({ tipo: 'error', texto: error.message });
         }
     };
 
@@ -167,7 +167,9 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                 </div>
                                 <input 
                                     type="password" 
-                                    placeholder="••••••••" 
+                                    placeholder={isLogin ? "••••••••" : "Mínimo 8 caracteres"}
+                                    autoComplete={isLogin ? "current-password" : "new-password"}
+                                    minLength={isLogin ? undefined : 8}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     required

@@ -22,7 +22,7 @@ function VistaHistorialDocente({
           <p className="text-gray-500 dark:text-gray-400">Administra tus evaluaciones, edítalas y publícalas a tus estudiantes.</p>
         </div>
         <button onClick={() => setVista('nuevo')} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-7 rounded-2xl shadow-lg shadow-blue-500/30 transition-all cursor-pointer flex items-center gap-2 border-none outline-none text-base">
-          ✨ Crear Nuevo
+          <span className="material-symbols-outlined">add</span> Crear Nuevo
         </button>
       </div>
 

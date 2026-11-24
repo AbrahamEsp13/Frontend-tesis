@@ -33,7 +33,7 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
 
   return (
     <div>
-      <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">🎓 Evaluaciones Disponibles</h2>
+      <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">Evaluaciones Disponibles</h2>
       <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-xl">A continuación encontrarás las evaluaciones que tus docentes publicaron en tus clases. Selecciona una para comenzar. ¡Mucho éxito!</p>
 
       {/* MIS CLASES */}

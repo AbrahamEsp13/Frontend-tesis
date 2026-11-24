@@ -195,12 +195,12 @@ function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando,
                     </div>
                     <div className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
                       <div>
-                        <span className="text-green-600 dark:text-green-400 font-bold">✓ Correcta:</span> {pregunta.respuesta_correcta}
+                        <span className="inline-flex items-center gap-1 align-middle text-green-600 dark:text-green-400 font-bold"><span className="material-symbols-outlined text-[16px]">check_circle</span> Correcta:</span> {pregunta.respuesta_correcta}
                         <span className="text-gray-400"> · {est.aciertos} de {est.respondidas}</span>
                       </div>
                       {est.distractor && (
                         <div>
-                          <span className="text-red-600 dark:text-red-400 font-bold">✗ Error más común:</span> {est.distractor.opcion}
+                          <span className="inline-flex items-center gap-1 align-middle text-red-600 dark:text-red-400 font-bold"><span className="material-symbols-outlined text-[16px]">cancel</span> Error más común:</span> {est.distractor.opcion}
                           <span className="text-gray-400"> · {est.distractor.veces} {est.distractor.veces === 1 ? 'vez' : 'veces'}</span>
                         </div>
                       )}

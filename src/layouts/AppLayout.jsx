@@ -263,11 +263,11 @@ function AppLayout() {
         onCancelar={() => setModalConfirmarInicio({ abierto: false, registro: null })}
       >
         <p className="text-gray-600 text-base mb-3">Has seleccionado el examen:</p>
-        <div className="bg-blue-50 border border-blue-100 text-blue-800 font-bold p-4 rounded-xl text-lg mb-8">
-          📄 {modalConfirmarInicio.registro?.nombre_examen || modalConfirmarInicio.registro?.nombre_documento}
+        <div className="bg-blue-50 border border-blue-100 text-blue-800 font-bold p-4 rounded-xl text-lg mb-8 flex items-center justify-center gap-2">
+          <span className="material-symbols-outlined">description</span> {modalConfirmarInicio.registro?.nombre_examen || modalConfirmarInicio.registro?.nombre_documento}
         </div>
-        <p className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
-          ⚠️ Asegúrate de tener una conexión estable y tiempo suficiente. Una vez iniciado, el intento se registrará y no podrás pausarlo.
+        <p className="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex items-start gap-2 text-left">
+          <span className="material-symbols-outlined text-yellow-600 text-[20px]">info</span> Asegúrate de tener una conexión estable y tiempo suficiente. Una vez iniciado, el intento se registrará y no podrás pausarlo.
         </p>
       </Dialogo>
 
