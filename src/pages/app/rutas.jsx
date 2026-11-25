@@ -8,7 +8,9 @@ import { useMisResultados, useRevisionIntento } from '../../hooks/useMisResultad
 import { exportarExamen } from '../../utils/exportarExamen';
 import { reportarPregunta } from '../../api/cuestionarios';
 
-import VistaDashboard from '../../components/dashboard/VistaDashboard';
+import VistaComunidad from '../../components/dashboard/VistaComunidad';
+import VistaInicioDocente from '../../components/dashboard/VistaInicioDocente';
+import { useResumenDocente } from '../../hooks/useResumenDocente';
 import VistaCrearExamen from '../../components/dashboard/VistaCrearExamen';
 import VistaHistorialDocente from '../../components/dashboard/VistaHistorialDocente';
 import VistaPanelEstudiante from '../../components/dashboard/VistaPanelEstudiante';
@@ -55,10 +57,41 @@ function useCargarHistorial() {
 
 // ---------- Docente ----------
 
+/** Inicio del docente: entregas recientes, pendientes y clases. */
+export function RutaInicioDocente() {
+  const { abrirExamen, setModalPublicar } = useOutletContext();
+  const { usuario, creditos } = useSesion();
+  const navigate = useNavigate();
+  useRefrescarCreditos();
+  const historial = useCargarHistorial();
+  // Al publicar desde aquí cambia el historial: el resumen se vuelve a pedir
+  const { resumen, error } = useResumenDocente(historial.lista);
+
+  const abrirBorrador = (id) => {
+    const registro = historial.lista.find((r) => r.id === id);
+    if (registro) abrirExamen(registro);
+    else navigate(RUTAS.historial);
+  };
+
+  return (
+    <VistaInicioDocente
+      nombre={usuario?.nombre}
+      creditos={creditos}
+      resumen={resumen}
+      error={error}
+      ir={(vista) => navigate(RUTAS[vista])}
+      verResultados={(id) => navigate(rutaResultados(id))}
+      revisarIntento={(examenId, intentoId) => navigate(rutaRevisionDocente(examenId, intentoId))}
+      abrirBorrador={abrirBorrador}
+      publicar={(id) => setModalPublicar({ abierto: true, id })}
+    />
+  );
+}
+
 export function RutaComunidad() {
   const { clonarDesdeComunidad } = useOutletContext();
   useRefrescarCreditos();
-  return <VistaDashboard clonarCuestionario={clonarDesdeComunidad} />;
+  return <VistaComunidad clonarCuestionario={clonarDesdeComunidad} />;
 }
 
 export function RutaCrearExamen() {

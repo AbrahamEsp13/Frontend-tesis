@@ -11,8 +11,8 @@ function Sidebar({ rol, vista, setVista, modoExamenActivo, creditos }) {
       <div className="flex flex-col gap-1 mt-4">
         {rol === 'docente' ? (
           <>
-            <button onClick={() => setVista('dashboard')} className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all cursor-pointer border-none text-left outline-none ${vista === 'dashboard' ? 'bg-white text-blue-700 shadow-sm font-bold' : 'bg-transparent text-gray-600 hover:bg-gray-200'}`}>
-              <span className="material-symbols-outlined">dashboard</span> Dashboard
+            <button onClick={() => setVista('inicio')} className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all cursor-pointer border-none text-left outline-none ${vista === 'inicio' ? 'bg-white text-blue-700 shadow-sm font-bold' : 'bg-transparent text-gray-600 hover:bg-gray-200'}`}>
+              <span className="material-symbols-outlined">home</span> Inicio
             </button>
             <button onClick={() => setVista('nuevo')} className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all cursor-pointer border-none text-left outline-none ${vista === 'nuevo' ? 'bg-white text-blue-700 shadow-sm font-bold' : 'bg-transparent text-gray-600 hover:bg-gray-200'}`}>
               <span className="material-symbols-outlined">add_circle</span> Crear Cuestionario
@@ -22,6 +22,9 @@ function Sidebar({ rol, vista, setVista, modoExamenActivo, creditos }) {
             </button>
             <button onClick={() => setVista('clases')} className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all cursor-pointer border-none text-left outline-none ${vista === 'clases' ? 'bg-white text-blue-700 shadow-sm font-bold' : 'bg-transparent text-gray-600 hover:bg-gray-200'}`}>
               <span className="material-symbols-outlined">school</span> Clases
+            </button>
+            <button onClick={() => setVista('comunidad')} className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all cursor-pointer border-none text-left outline-none ${vista === 'comunidad' ? 'bg-white text-blue-700 shadow-sm font-bold' : 'bg-transparent text-gray-600 hover:bg-gray-200'}`}>
+              <span className="material-symbols-outlined">groups</span> Comunidad
             </button>
           </>
         ) : (

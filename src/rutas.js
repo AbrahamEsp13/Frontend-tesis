@@ -1,7 +1,8 @@
 // Rutas de la sección privada (/app).
 // Las claves son los nombres de "vista" que usan Navbar, Sidebar y VistaHistorialDocente.
 export const RUTAS = {
-  dashboard: '/app/comunidad',
+  inicio: '/app/inicio',
+  comunidad: '/app/comunidad',
   nuevo: '/app/nuevo',
   historial: '/app/historial',
   clases: '/app/clases',
@@ -18,7 +19,7 @@ export const rutaRevisionPropia = (intentoId) => `/app/mis-resultados/${intentoI
 export const rutaRevisionDocente = (examenId, intentoId) => `/app/resultados/${examenId}/intento/${intentoId}`;
 
 /** Pantalla inicial de cada rol. */
-export const rutaInicio = (rol) => (rol === 'docente' ? RUTAS.dashboard : RUTAS.panel_estudiante);
+export const rutaInicio = (rol) => (rol === 'docente' ? RUTAS.inicio : RUTAS.panel_estudiante);
 
 /** Nombre de la vista actual a partir de la URL (null si no corresponde a ninguna). */
 export function vistaDesdeRuta(pathname) {

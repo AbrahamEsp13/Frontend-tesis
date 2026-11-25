@@ -6,7 +6,7 @@ import SesionProvider from './context/SesionProvider';
 import VistaPerfil from './components/dashboard/VistaPerfil';
 import {
   InicioSegunRol, SoloRol,
-  RutaComunidad, RutaCrearExamen, RutaHistorial, RutaClases,
+  RutaInicioDocente, RutaComunidad, RutaCrearExamen, RutaHistorial, RutaClases,
   RutaMisEvaluaciones, RutaConfiguracion, RutaExamen, RutaResultados,
   RutaMisResultados, RutaRevisionPropia, RutaRevisionDocente,
 } from './pages/app/rutas';
@@ -28,6 +28,7 @@ const router = createBrowserRouter([
       { index: true, element: <InicioSegunRol /> },
 
       // Docente
+      { path: 'inicio', element: <SoloRol rol="docente"><RutaInicioDocente /></SoloRol> },
       { path: 'comunidad', element: <SoloRol rol="docente"><RutaComunidad /></SoloRol> },
       { path: 'nuevo', element: <SoloRol rol="docente"><RutaCrearExamen /></SoloRol> },
       { path: 'historial', element: <SoloRol rol="docente"><RutaHistorial /></SoloRol> },

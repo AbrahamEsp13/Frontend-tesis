@@ -1,7 +1,8 @@
 import { listarComunidad } from '../../api/cuestionarios';
 import React, { useState, useEffect } from 'react';
 
-function VistaDashboard({ clonarCuestionario }) {
+/** Comunidad: exámenes que otros docentes compartieron, para clonarlos. */
+function VistaComunidad({ clonarCuestionario }) {
   const [busqueda, setBusqueda] = useState('');
   const [cuestionariosComunidad, setCuestionariosComunidad] = useState([]);
   const [cargandoComunidad, setCargandoComunidad] = useState(false);
@@ -141,4 +142,4 @@ function VistaDashboard({ clonarCuestionario }) {
   );
 }
 
-export default VistaDashboard;
+export default VistaComunidad;

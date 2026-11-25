@@ -16,7 +16,7 @@ function Navbar({
       <div className="flex items-center gap-8">
         <span 
           className={`text-2xl font-extrabold text-blue-700 tracking-tight cursor-pointer ${modoExamenActivo ? 'select-none' : ''}`}
-          onClick={modoExamenActivo ? intentarSalirExamen : () => setVista(rol === 'docente' ? 'dashboard' : 'panel_estudiante')}
+          onClick={modoExamenActivo ? intentarSalirExamen : () => setVista(rol === 'docente' ? 'inicio' : 'panel_estudiante')}
         >
           QuizAI
         </span>
