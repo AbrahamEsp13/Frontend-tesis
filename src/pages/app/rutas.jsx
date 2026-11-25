@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react';
-import { Navigate, useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useSesion } from '../../context/sesion';
 import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente } from '../../rutas';
 import { useResultados } from '../../hooks/useResultados';
 import { useClases } from '../../hooks/useClases';
 import { useMisResultados, useRevisionIntento } from '../../hooks/useMisResultados';
 import { exportarExamen } from '../../utils/exportarExamen';
+import { reportarPregunta } from '../../api/cuestionarios';
 
 import VistaDashboard from '../../components/dashboard/VistaDashboard';
 import VistaCrearExamen from '../../components/dashboard/VistaCrearExamen';
@@ -91,6 +92,7 @@ export function RutaHistorial() {
 export function RutaResultados() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { abrirExamen } = useOutletContext();
   const historial = useCargarHistorial();
   const resultados = useResultados(id);
   const examen = historial.lista.find((registro) => String(registro.id) === id);
@@ -112,6 +114,7 @@ export function RutaResultados() {
       {...resultados}
       volver={() => navigate(RUTAS.historial)}
       revisarIntento={(intentoId) => navigate(rutaRevisionDocente(examen.id, intentoId))}
+      editarPregunta={(indice) => abrirExamen(examen, { pregunta: indice, editar: true })}
     />
   );
 }
@@ -191,6 +194,7 @@ export function RutaRevisionPropia() {
       error={error}
       volver={() => navigate(RUTAS.mis_resultados)}
       textoVolver="Mis Resultados"
+      reportar={reportarPregunta}
     />
   );
 }
@@ -210,6 +214,7 @@ export function RutaConfiguracion() {
 export function RutaExamen() {
   const { id } = useParams();
   const { rol } = useSesion();
+  const preguntaInicial = useLocation().state?.pregunta ?? null;
   const {
     editor, intento, modoExamenActivo,
     setModalAlertaEdicion, setModalConfirmarEliminarPregunta, setModalConfirmarReinicio,
@@ -262,6 +267,7 @@ export function RutaExamen() {
       salirDelExamen={salirDelExamen}
       modoExamenActivo={modoExamenActivo}
       reiniciarExamen={() => setModalConfirmarReinicio(true)}
+      preguntaInicial={preguntaInicial}
     />
   );
 }

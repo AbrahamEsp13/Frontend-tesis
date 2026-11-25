@@ -137,6 +137,45 @@ export function estadisticasPorPregunta(preguntas, intentos) {
 export const hayFalsaSeguridad = (est) =>
   est.erroresSeguros >= 2 && est.erroresSeguros / est.respondidas >= 0.3;
 
+/** Mínimo de estudiantes para calcular la discriminación (dos grupos de al menos 2). */
+export const MIN_ESTUDIANTES_DISCRIMINACION = 6;
+/** Mínimo de respuestas para considerar "muerta" una opción que nadie eligió. */
+export const MIN_RESPUESTAS_DISTRACTOR = 5;
+
+/**
+ * Análisis de calidad de cada pregunta, con el MEJOR intento de cada estudiante:
+ * - discriminacion: % de acierto del tercio con mejores calificaciones menos el del tercio
+ *   con peores (de -1 a 1). Negativo = los mejores la fallan más que los demás: suele indicar
+ *   una pregunta ambigua o con la clave equivocada. null si hay pocos estudiantes.
+ * - pocoDiscriminante: discriminacion < 0.
+ * - distractoresMuertos: opciones incorrectas que nadie eligió (con suficientes respuestas).
+ */
+export function analisisDePreguntas(preguntas, estudiantes) {
+  const mejores = estudiantes.map((e) => e.mejor).sort((a, b) => b.calificacion - a.calificacion);
+  const tercio = Math.floor(mejores.length / 3);
+  const calcular = mejores.length >= MIN_ESTUDIANTES_DISCRIMINACION && tercio >= 2;
+  const superior = mejores.slice(0, tercio);
+  const inferior = mejores.slice(mejores.length - tercio);
+
+  return preguntas.map((pregunta, indice) => {
+    const clave = String(indice);
+    const tasa = (grupo) =>
+      grupo.filter((i) => i.respuestas?.[clave] === pregunta.respuesta_correcta).length / grupo.length;
+    const discriminacion = calcular ? tasa(superior) - tasa(inferior) : null;
+
+    const elegidas = mejores.map((i) => i.respuestas?.[clave]).filter((r) => r !== undefined);
+    const distractoresMuertos = elegidas.length >= MIN_RESPUESTAS_DISTRACTOR
+      ? pregunta.opciones.filter((op) => op !== pregunta.respuesta_correcta && !elegidas.includes(op))
+      : [];
+
+    return {
+      discriminacion,
+      pocoDiscriminante: discriminacion !== null && discriminacion < 0,
+      distractoresMuertos,
+    };
+  });
+}
+
 /** Errores marcados como "seguro" en un intento. */
 export const erroresConSeguridad = (preguntas, intento) =>
   preguntas.filter((p, i) => {

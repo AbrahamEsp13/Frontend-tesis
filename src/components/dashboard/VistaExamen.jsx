@@ -23,7 +23,8 @@ function VistaExamen({
   salirDelExamen,
   modoExamenActivo,
   reiniciarExamen,
-  entregando = false
+  entregando = false,
+  preguntaInicial = null, // índice al que se desplaza al abrir (p. ej. "Editar esta pregunta")
 }) {
 
   // --- LÓGICA DEL CRONÓMETRO ---
@@ -39,6 +40,11 @@ function VistaExamen({
       setTiempoSegundos(0);
     }
   }
+
+  useEffect(() => {
+    if (preguntaInicial == null) return;
+    document.getElementById(`pregunta-${preguntaInicial}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [preguntaInicial]);
 
   // Ejecutar el reloj solo si es estudiante, está en el examen y no ha terminado
   useEffect(() => {
@@ -158,7 +164,7 @@ function VistaExamen({
       {/* LISTA DE PREGUNTAS */}
       <div className="space-y-6 pb-20">
         {examenActivo.preguntas_json.map((pregunta, index) => (
-          <div key={index} className={`bg-white rounded-3xl p-8 border ${examenTerminado ? (respuestasUsuario[index] === pregunta.respuesta_correcta ? 'border-green-200 shadow-sm' : 'border-red-200 shadow-sm') : 'border-gray-100 shadow-sm'}`}>
+          <div key={index} id={`pregunta-${index}`} className={`scroll-mt-24 bg-white rounded-3xl p-8 border ${examenTerminado ? (respuestasUsuario[index] === pregunta.respuesta_correcta ? 'border-green-200 shadow-sm' : 'border-red-200 shadow-sm') : 'border-gray-100 shadow-sm'}`}>
             
             <div className="flex justify-between items-start mb-6 gap-4">
               <div className="flex gap-4 w-full">

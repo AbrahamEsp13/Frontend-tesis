@@ -3,11 +3,15 @@ import { APROBATORIA, formatearFecha, formatearTiempo, erroresConSeguridad } fro
 import { puntosDePregunta } from '../../utils/calificar';
 import FuenteDocumento from '../ui/FuenteDocumento';
 import { EtiquetaSeguridad } from '../ui/SeguridadRespuesta';
+import ReportarPregunta from './ReportarPregunta';
 
 const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
 
-/** Revisión de solo lectura de un intento entregado: respuestas elegidas, clave y retroalimentación. */
-function VistaRevisionIntento({ revision, error, volver, textoVolver }) {
+/**
+ * Revisión de solo lectura de un intento entregado: respuestas elegidas, clave y retroalimentación.
+ * `reportar(intentoId, { pregunta, motivo, comentario })`: solo el estudiante (muestra "Reportar pregunta").
+ */
+function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar }) {
   if (error) {
     return (
       <div className={`${tarjeta} p-10 text-center`}>
@@ -119,6 +123,14 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver }) {
                 </div>
               )}
               <FuenteDocumento fuente={pregunta.fuente} fallo={!acerto} className="mt-3" />
+              {reportar && (
+                <div className="mt-3">
+                  <ReportarPregunta
+                    yaReportada={revision.preguntas_reportadas?.includes(indice)}
+                    enviar={(datos) => reportar(intento.id, { pregunta: indice, ...datos })}
+                  />
+                </div>
+              )}
             </div>
           );
         })}

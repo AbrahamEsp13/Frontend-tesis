@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as api from '../api/cuestionarios';
 
-/** Intentos de los estudiantes en un cuestionario del docente, y las clases a las que está asignado. */
+/** Intentos de los estudiantes en un cuestionario del docente, las clases a las que está asignado y los reportes de preguntas. */
 export function useResultados(cuestionarioId) {
   const [intentos, setIntentos] = useState([]);
   const [clases, setClases] = useState([]);
+  const [reportes, setReportes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
@@ -15,9 +16,11 @@ export function useResultados(cuestionarioId) {
       const resultado = await api.listarIntentos(cuestionarioId);
       setIntentos(resultado.intentos);
       setClases(resultado.clases);
+      setReportes(resultado.reportes);
     } catch (err) {
       setIntentos([]);
       setClases([]);
+      setReportes([]);
       setError(err.message);
     } finally {
       setCargando(false);
@@ -26,7 +29,18 @@ export function useResultados(cuestionarioId) {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  return { intentos, clases, cargando, error, recargar: cargar };
+  /** Quita el reporte de la lista; devuelve el mensaje de error o null. */
+  const descartarReporte = async (reporteId) => {
+    try {
+      await api.descartarReporte(cuestionarioId, reporteId);
+      setReportes((lista) => lista.filter((r) => r.id !== reporteId));
+      return null;
+    } catch (err) {
+      return err.message;
+    }
+  };
+
+  return { intentos, clases, reportes, cargando, error, recargar: cargar, descartarReporte };
 }
 
 export default useResultados;

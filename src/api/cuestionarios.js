@@ -69,13 +69,22 @@ export const revisarIntento = (intentoId) => request(`/api/intentos/${intentoId}
 
 /**
  * Docente: intentos de los estudiantes en uno de sus cuestionarios.
- * Devuelve { intentos, clases }: `clases` son las clases a las que está asignado y cada
+ * Devuelve { intentos, clases, reportes }: `clases` son las clases a las que está asignado y cada
  * intento trae `clase_ids` (las de esas clases en las que el estudiante está inscrito).
+ * `reportes` son las preguntas que los estudiantes marcaron como problemáticas.
  */
 export const listarIntentos = async (id) => {
   const resultado = await request(`/api/cuestionarios/${id}/intentos`);
-  return { intentos: resultado?.data || [], clases: resultado?.clases || [] };
+  return { intentos: resultado?.data || [], clases: resultado?.clases || [], reportes: resultado?.reportes || [] };
 };
+
+/** Estudiante: reporta una pregunta de un intento propio. motivo: ver utils/reportes.js. */
+export const reportarPregunta = (intentoId, { pregunta, motivo, comentario }) =>
+  request(`/api/intentos/${intentoId}/reportes`, { method: 'POST', body: { pregunta, motivo, comentario } });
+
+/** Docente: descarta un reporte de una pregunta de su examen. */
+export const descartarReporte = (cuestionarioId, reporteId) =>
+  request(`/api/cuestionarios/${cuestionarioId}/reportes/${reporteId}`, { method: 'DELETE' });
 
 /** La copia queda a nombre del docente del token. */
 export const clonarCuestionario = (id) =>

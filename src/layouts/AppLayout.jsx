@@ -99,11 +99,17 @@ function AppLayout() {
   };
 
   // --- ABRIR Y CERRAR UN EXAMEN ---
-  const abrirExamen = (registro) => {
+  /**
+   * Abre un examen. Opciones (docente, p. ej. desde Resultados):
+   * - pregunta: índice al que se desplaza la vista;
+   * - editar: entra directo al modo edición si el examen no está publicado.
+   */
+  const abrirExamen = (registro, { pregunta = null, editar = false } = {}) => {
     saliendoDelExamen.current = false;
     editor.abrir(registro);
+    if (editar && !registro.publicado) editor.setModoEdicion(true);
     intento.reiniciar();
-    navigate(rutaExamen(registro.id));
+    navigate(rutaExamen(registro.id), { state: pregunta == null ? null : { pregunta } });
   };
 
   const confirmarInicioExamen = () => {

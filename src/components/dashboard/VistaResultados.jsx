@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
   APROBATORIA, TODAS_LAS_CLASES, SIN_CLASE, filtrarPorClase,
-  resumenPorEstudiante, resumenGeneral, estadisticasPorPregunta, hayFalsaSeguridad,
+  resumenPorEstudiante, resumenGeneral, estadisticasPorPregunta, hayFalsaSeguridad, analisisDePreguntas,
   formatearTiempo, formatearFecha, exportarResultadosCSV,
 } from '../../utils/estadisticas';
+import { textoMotivo } from '../../utils/reportes';
 
 const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
 
@@ -23,7 +24,70 @@ function Indicador({ icono, valor, etiqueta, detalle }) {
   );
 }
 
-function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando, error, recargar, volver, revisarIntento }) {
+function Insignia({ icono, color, children, title }) {
+  const colores = {
+    rojo: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800/50',
+    ambar: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800/50',
+    gris: 'bg-gray-50 text-gray-600 border-gray-200 dark:bg-gray-700/50 dark:text-gray-300 dark:border-gray-600',
+  };
+  return (
+    <span title={title} className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border ${colores[color]}`}>
+      <span className="material-symbols-outlined text-[15px]">{icono}</span> {children}
+    </span>
+  );
+}
+
+/** Reportes de los estudiantes sobre una pregunta, con la opción de descartarlos. */
+function ListaReportes({ reportes, textoActual, descartar }) {
+  const [descartando, setDescartando] = useState(null);
+  const [error, setError] = useState('');
+
+  const quitar = async (id) => {
+    setDescartando(id);
+    setError('');
+    const mensaje = await descartar(id);
+    if (mensaje) setError(mensaje);
+    setDescartando(null);
+  };
+
+  return (
+    <div className="mt-4 rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/60 dark:bg-amber-900/10 p-4">
+      <h4 className="flex items-center gap-1.5 text-sm font-bold text-amber-800 dark:text-amber-300 mb-2">
+        <span className="material-symbols-outlined text-[18px]">flag</span> Reportes de estudiantes
+      </h4>
+      <ul className="space-y-3">
+        {reportes.map((r) => (
+          <li key={r.id} className="flex items-start gap-3 text-sm">
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-gray-800 dark:text-gray-100">{textoMotivo(r.motivo)}</p>
+              {r.comentario && <p className="text-gray-600 dark:text-gray-300 whitespace-pre-line">"{r.comentario}"</p>}
+              <p className="text-xs text-gray-400 dark:text-gray-500">{r.nombre_estudiante} · {formatearFecha(r.fecha)}</p>
+              {r.texto_pregunta !== textoActual && (
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  La pregunta cambió desde este reporte. Decía: <em>{r.texto_pregunta}</em>
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => quitar(r.id)}
+              disabled={descartando === r.id}
+              className="text-xs font-bold text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 bg-transparent border-none cursor-pointer outline-none p-0 disabled:opacity-50"
+            >
+              {descartando === r.id ? 'Descartando...' : 'Descartar'}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400 mt-2">{error}</p>}
+    </div>
+  );
+}
+
+function VistaResultados({
+  examen, intentos: todosLosIntentos, clases, reportes = [], cargando, error, recargar, volver,
+  revisarIntento, descartarReporte, editarPregunta,
+}) {
   const [filtroClase, setFiltroClase] = useState(TODAS_LAS_CLASES);
   // Si la clase elegida ya no está asignada (p. ej. tras "Actualizar"), se vuelve a "todas"
   const filtro = [TODAS_LAS_CLASES, SIN_CLASE].includes(filtroClase) || clases.some((c) => String(c.id) === filtroClase)
@@ -39,6 +103,17 @@ function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando,
     () => estadisticasPorPregunta(examen.preguntas_json || [], intentos),
     [examen, intentos],
   );
+  const analisis = useMemo(
+    () => analisisDePreguntas(examen.preguntas_json || [], estudiantes),
+    [examen, estudiantes],
+  );
+  const reportesPorPregunta = useMemo(() => {
+    const mapa = new Map();
+    for (const r of reportes) mapa.set(r.pregunta, [...(mapa.get(r.pregunta) || []), r]);
+    return mapa;
+  }, [reportes]);
+  const porRevisar = (examen.preguntas_json || []).filter((_, i) =>
+    analisis[i].pocoDiscriminante || analisis[i].distractoresMuertos.length > 0 || reportesPorPregunta.has(i)).length;
 
   return (
     <div>
@@ -182,12 +257,39 @@ function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando,
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
               <span className="material-symbols-outlined text-blue-500">bar_chart</span> Desempeño por pregunta
             </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Porcentaje de acierto sobre todos los intentos. Las preguntas con menos aciertos pueden indicar temas por reforzar. Un error "con seguridad" (el estudiante marcó que estaba seguro) suele indicar un concepto mal aprendido; uno "adivinando", falta de estudio.</p>
-            <div className="space-y-5">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">Porcentaje de acierto sobre todos los intentos. Las preguntas con menos aciertos pueden indicar temas por reforzar. Un error "con seguridad" (el estudiante marcó que estaba seguro) suele indicar un concepto mal aprendido; uno "adivinando", falta de estudio.</p>
+            {porRevisar > 0 && (
+              <p className="flex items-start gap-2 text-sm text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-lg p-3 mb-3">
+                <span className="material-symbols-outlined text-[18px]">rule</span>
+                <span><strong>{porRevisar === 1 ? '1 pregunta conviene revisarla' : `${porRevisar} preguntas conviene revisarlas`}</strong>: están marcadas abajo como poco discriminantes, con opciones que nadie eligió o reportadas por estudiantes.</span>
+              </p>
+            )}
+            <div className="space-y-5 mt-6">
               {(examen.preguntas_json || []).map((pregunta, indice) => {
                 const est = porPregunta[indice];
+                const calidad = analisis[indice];
+                const reportesPregunta = reportesPorPregunta.get(indice) || [];
                 return (
                   <div key={indice} className="border border-gray-100 dark:border-gray-700 rounded-2xl p-5">
+                    {(calidad.pocoDiscriminante || calidad.distractoresMuertos.length > 0 || reportesPregunta.length > 0) && (
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        {calidad.pocoDiscriminante && (
+                          <Insignia icono="swap_vert" color="rojo" title="Los estudiantes con mejores calificaciones la fallan más que los demás. Suele indicar una pregunta ambigua o con la clave equivocada.">
+                            Poco discriminante
+                          </Insignia>
+                        )}
+                        {calidad.distractoresMuertos.map((opcion) => (
+                          <Insignia key={opcion} icono="block" color="gris" title="Nadie eligió esta opción: no está funcionando como distractor.">
+                            Nadie eligió: {opcion}
+                          </Insignia>
+                        ))}
+                        {reportesPregunta.length > 0 && (
+                          <Insignia icono="flag" color="ambar">
+                            {reportesPregunta.length === 1 ? 'Reportada 1 vez' : `Reportada ${reportesPregunta.length} veces`}
+                          </Insignia>
+                        )}
+                      </div>
+                    )}
                     <div className="flex justify-between gap-4 mb-3">
                       <p className="font-bold text-gray-900 dark:text-white">
                         <span className="text-blue-600 dark:text-blue-400 mr-2">{indice + 1}.</span>{pregunta.pregunta}
@@ -225,6 +327,21 @@ function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando,
                         <span className="material-symbols-outlined text-[18px]">priority_high</span>
                         <span>Tu grupo cree dominar esto y no lo domina: {est.erroresSeguros} de {est.respondidas} respuestas fueron incorrectas y marcadas como seguras. Conviene aclarar el concepto en clase.</span>
                       </p>
+                    )}
+                    {reportesPregunta.length > 0 && (
+                      <ListaReportes reportes={reportesPregunta} textoActual={pregunta.pregunta} descartar={descartarReporte} />
+                    )}
+                    {editarPregunta && (
+                      <div className="flex justify-end mt-3">
+                        <button
+                          type="button"
+                          onClick={() => editarPregunta(indice)}
+                          title={examen.publicado ? 'Para editarla, primero oculta el examen a los alumnos' : undefined}
+                          className="flex items-center gap-1 text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline bg-transparent border-none cursor-pointer outline-none p-0"
+                        >
+                          <span className="material-symbols-outlined text-[18px]">edit</span> Editar esta pregunta
+                        </button>
+                      </div>
                     )}
                   </div>
                 );
