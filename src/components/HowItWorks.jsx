@@ -35,7 +35,7 @@ const HowItWorks = () => {
                                 <span className="text-2xl font-bold text-blue-600">02</span>
                                 <div>
                                     <h4 className="text-xl font-bold text-gray-900 mb-2">Pedagogical Alignment</h4>
-                                    <p className="text-gray-600 leading-relaxed">Questions are mapped to Bloom's Taxonomy, ensuring you're tested on comprehension, not just memorization.</p>
+                                    <p className="text-gray-600 leading-relaxed">Every question comes with a justification taken from your material, at the difficulty level the teacher chooses.</p>
                                 </div>
                             </motion.div>
 

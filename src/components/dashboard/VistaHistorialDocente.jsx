@@ -50,7 +50,7 @@ function VistaHistorialDocente({
               <span className="material-symbols-outlined text-[18px]">category</span> {registro.materia || 'Materia General'}
             </span>
             {buscarComplejidad(registro.complejidad) && (
-              <span className="flex items-center gap-1.5 bg-gray-50 dark:bg-gray-700/50 px-3 py-1 rounded-lg border border-gray-100 dark:border-gray-600 font-medium text-gray-700 dark:text-gray-300" title={buscarComplejidad(registro.complejidad).bloom}>
+              <span className="flex items-center gap-1.5 bg-gray-50 dark:bg-gray-700/50 px-3 py-1 rounded-lg border border-gray-100 dark:border-gray-600 font-medium text-gray-700 dark:text-gray-300" title={buscarComplejidad(registro.complejidad).descripcion}>
                 <span className="material-symbols-outlined text-[18px]">{buscarComplejidad(registro.complejidad).icono}</span> {buscarComplejidad(registro.complejidad).nombre}
               </span>
             )}

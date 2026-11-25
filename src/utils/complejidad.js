@@ -8,21 +8,18 @@ export const COMPLEJIDADES = [
     nombre: 'Básico',
     icono: 'menu_book',
     descripcion: 'Conceptos y memorización: definiciones y datos explícitos del texto.',
-    bloom: 'Recordar · Comprender',
   },
   {
     valor: 'equilibrado',
     nombre: 'Equilibrado',
     icono: 'balance',
-    descripcion: 'Mezcla de memoria, comprensión, aplicación y análisis.',
-    bloom: 'Todos los niveles de Bloom',
+    descripcion: 'Mezcla de conceptos y definiciones con preguntas que piden explicar, aplicar o relacionar ideas.',
   },
   {
     valor: 'avanzado',
     nombre: 'Avanzado',
     icono: 'psychology',
-    descripcion: 'Casos y situaciones que exigen aplicar, analizar y evaluar.',
-    bloom: 'Aplicar · Analizar · Evaluar',
+    descripcion: 'Casos y situaciones que exigen aplicar, comparar y juzgar con base en el texto.',
   },
 ];
 

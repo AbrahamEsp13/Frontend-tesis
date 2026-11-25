@@ -45,7 +45,6 @@ function PreferenciasIA({ usuario, notificar }) {
                     {nivel.nombre} {nivel.valor === COMPLEJIDAD_PREDETERMINADA && <span className="text-xs font-medium text-gray-400">(recomendado)</span>}
                   </span>
                   <span className="block text-sm text-gray-500 dark:text-gray-400">{nivel.descripcion}</span>
-                  <span className="block text-xs text-gray-400 dark:text-gray-500 mt-1">Taxonomía de Bloom: {nivel.bloom}</span>
                 </span>
                 {activo && <span className="material-symbols-outlined text-blue-600 dark:text-blue-400">check_circle</span>}
               </button>
