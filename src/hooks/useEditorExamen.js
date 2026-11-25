@@ -7,6 +7,7 @@ const nuevaPregunta = () => ({
   respuesta_correcta: 'Opción 1',
   justificacion_pedagogica: '...',
   puntuacion: 1,
+  origen: 'manual', // no la generó la IA: no cuenta en la calidad del generador
 });
 
 /**
@@ -51,6 +52,22 @@ export function useEditorExamen({ notificar, onGuardado }) {
 
   const eliminarPregunta = (indice) => cambiarPreguntas((preguntas) => preguntas.filter((_, i) => i !== indice));
 
+  /**
+   * Valora una pregunta generada (se guarda al momento, aunque el examen esté publicado).
+   * Se muestra de inmediato y se revierte si el backend falla.
+   */
+  const valorar = async (indice, util, motivo = null) => {
+    const anterior = examen.preguntas_json[indice]?.valoracion;
+    actualizarPregunta(indice, 'valoracion', util === null ? undefined : { util, motivo: util ? null : motivo });
+    try {
+      await api.valorarPregunta(examen.id, indice, { util, motivo });
+      onGuardado?.();
+    } catch (err) {
+      actualizarPregunta(indice, 'valoracion', anterior);
+      notificar('No se pudo guardar la valoración', err.message, 'error');
+    }
+  };
+
   const guardar = async () => {
     try {
       await api.actualizarPreguntas(examen.id, examen.preguntas_json);
@@ -65,7 +82,7 @@ export function useEditorExamen({ notificar, onGuardado }) {
   return {
     examen, modoEdicion, setModoEdicion,
     abrir, cerrar,
-    actualizarPregunta, actualizarOpcion, agregarPregunta, eliminarPregunta, guardar,
+    actualizarPregunta, actualizarOpcion, agregarPregunta, eliminarPregunta, guardar, valorar,
   };
 }
 

@@ -86,6 +86,13 @@ export const reportarPregunta = (intentoId, { pregunta, motivo, comentario }) =>
 export const descartarReporte = (cuestionarioId, reporteId) =>
   request(`/api/cuestionarios/${cuestionarioId}/reportes/${reporteId}`, { method: 'DELETE' });
 
+/** Docente: valora una pregunta generada (util: true/false, o null para quitar). Devuelve { valoracion }. */
+export const valorarPregunta = (cuestionarioId, indice, { util, motivo = null }) =>
+  request(`/api/cuestionarios/${cuestionarioId}/preguntas/${indice}/valoracion`, { method: 'PUT', body: { util, motivo } });
+
+/** Docente: calidad de las preguntas generadas en sus exámenes ({ total, por_complejidad }). */
+export const estadisticasGenerador = () => request('/api/estadisticas/generador');
+
 /** La copia queda a nombre del docente del token. */
 export const clonarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}/clonar`, { method: 'POST' });

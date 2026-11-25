@@ -3,6 +3,7 @@ import Dialogo from '../ui/Dialogo';
 import * as apiUsuarios from '../../api/usuarios';
 import { useSesion } from '../../context/sesion';
 import { COMPLEJIDADES, COMPLEJIDAD_PREDETERMINADA } from '../../utils/complejidad';
+import CalidadGenerador from './CalidadGenerador';
 
 function PreferenciasIA({ usuario, notificar }) {
   const { actualizarUsuario } = useSesion();
@@ -63,6 +64,8 @@ function PreferenciasIA({ usuario, notificar }) {
       <button onClick={guardar} disabled={enviando || elegida === guardada} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors cursor-pointer outline-none border-none disabled:opacity-50 disabled:cursor-not-allowed">
         {enviando ? 'Guardando...' : elegida === guardada ? 'Guardado' : 'Guardar preferencias'}
       </button>
+
+      <CalidadGenerador />
     </div>
   );
 }

@@ -261,6 +261,7 @@ export function RutaExamen() {
       seleccionarOpcion={intento.seleccionar}
       seguridad={intento.seguridad}
       marcarSeguridad={intento.marcarSeguridad}
+      valorarPregunta={editor.valorar}
       agregarPreguntaVacia={editor.agregarPregunta}
       guardarEdicionEnBackend={editor.guardar}
       intentarEntregarEvaluacion={intentarEntregarEvaluacion}

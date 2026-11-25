@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import FuenteDocumento from '../ui/FuenteDocumento';
 import { SelectorSeguridad, EtiquetaSeguridad } from '../ui/SeguridadRespuesta';
+import ValoracionPregunta from '../ui/ValoracionPregunta';
+import { esGenerada } from '../../utils/valoraciones';
 
 function VistaExamen({
   rol,
@@ -17,6 +19,7 @@ function VistaExamen({
   seleccionarOpcion,
   seguridad = {},
   marcarSeguridad,
+  valorarPregunta, // docente: (índice, util, motivo) => calidad del generador
   agregarPreguntaVacia,
   guardarEdicionEnBackend,
   intentarEntregarEvaluacion,
@@ -277,6 +280,16 @@ function VistaExamen({
                 );
               })}
             </div>
+
+            {/* VALORACIÓN DE LA PREGUNTA GENERADA (docente, en la vista previa) */}
+            {rol === 'docente' && !modoEdicion && !examenTerminado && valorarPregunta && esGenerada(pregunta) && (
+              <div className="mt-4 pl-14">
+                <ValoracionPregunta
+                  valoracion={pregunta.valoracion}
+                  valorar={(util, motivo) => valorarPregunta(index, util, motivo)}
+                />
+              </div>
+            )}
 
             {/* SEGURIDAD DE LA RESPUESTA (solo el estudiante; opcional) */}
             {rol === 'estudiante' && !modoEdicion && marcarSeguridad && (
