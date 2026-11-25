@@ -231,6 +231,7 @@ export function RutaExamen() {
           ...p,
           respuesta_correcta: resultado.respuestas_correctas[i],
           justificacion_pedagogica: resultado.justificaciones?.[i] ?? p.justificacion_pedagogica,
+          fuente: resultado.fuentes?.[i] ?? p.fuente,
         })),
       }
     : examen;

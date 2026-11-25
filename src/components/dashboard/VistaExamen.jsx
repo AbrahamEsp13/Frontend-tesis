@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import FuenteDocumento from '../ui/FuenteDocumento';
 
 function VistaExamen({
   rol,
@@ -287,6 +288,18 @@ function VistaExamen({
                     <p className="text-sm text-yellow-900 leading-relaxed">{pregunta.justificacion_pedagogica}</p>
                   )}
                 </div>
+              </div>
+            )}
+
+            {/* CITA AL DOCUMENTO (de qué parte del PDF salió la pregunta) */}
+            {(modoEdicion || examenTerminado) && pregunta.fuente && (
+              <div className="mt-4 pl-14">
+                <FuenteDocumento
+                  fuente={pregunta.fuente}
+                  fallo={examenTerminado && respuestasUsuario[index] !== pregunta.respuesta_correcta}
+                  onCambiar={modoEdicion ? (fuente) => actualizarPregunta(index, 'fuente', fuente) : undefined}
+                  onQuitar={modoEdicion ? () => actualizarPregunta(index, 'fuente', null) : undefined}
+                />
               </div>
             )}
           </div>

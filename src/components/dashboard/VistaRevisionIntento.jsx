@@ -1,6 +1,7 @@
 import React from 'react';
 import { APROBATORIA, formatearFecha, formatearTiempo } from '../../utils/estadisticas';
 import { puntosDePregunta } from '../../utils/calificar';
+import FuenteDocumento from '../ui/FuenteDocumento';
 
 const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
 
@@ -105,6 +106,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver }) {
                   <p className="text-sm text-yellow-900 dark:text-yellow-200 leading-relaxed">{pregunta.justificacion_pedagogica}</p>
                 </div>
               )}
+              <FuenteDocumento fuente={pregunta.fuente} fallo={!acerto} className="mt-3" />
             </div>
           );
         })}
