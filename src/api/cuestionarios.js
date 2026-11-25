@@ -26,8 +26,18 @@ export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, mater
 export const actualizarPreguntas = (id, preguntas) =>
   request(`/api/cuestionarios/${id}`, { method: 'PUT', body: { preguntas_json: preguntas } });
 
-export const publicarCuestionario = (id) =>
-  request(`/api/cuestionarios/${id}/publicar`, { method: 'PUT' });
+/** Publica y, si se envían `claseIds`, deja el examen asignado exactamente a esas clases. */
+export const publicarCuestionario = (id, claseIds) =>
+  request(`/api/cuestionarios/${id}/publicar`, {
+    method: 'PUT',
+    body: claseIds ? { clases: claseIds } : undefined,
+  });
+
+/** Docente: ids de las clases a las que está asignado el cuestionario. */
+export const clasesDeCuestionario = async (id) => {
+  const resultado = await request(`/api/cuestionarios/${id}/clases`);
+  return resultado?.clases || [];
+};
 
 export const despublicarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}/despublicar`, { method: 'PUT' });

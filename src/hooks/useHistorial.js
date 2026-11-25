@@ -36,7 +36,13 @@ export function useHistorial({ usuarioId, notificar }) {
     }
   };
 
-  const publicar = (id) => ejecutar(() => api.publicarCuestionario(id), {
+  const publicar = (id, claseIds) => ejecutar(() => api.publicarCuestionario(id, claseIds), {
+    exito: claseIds && {
+      titulo: 'Evaluación publicada',
+      mensaje: claseIds.length === 1
+        ? 'Los estudiantes de la clase elegida ya pueden responderla.'
+        : `Los estudiantes de las ${claseIds.length} clases elegidas ya pueden responderla.`,
+    },
     tituloError: 'No se pudo publicar',
   });
 

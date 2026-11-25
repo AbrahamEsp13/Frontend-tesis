@@ -14,6 +14,7 @@ import { todasRespondidas } from '../utils/calificar';
 import Navbar from '../components/layout/Navbar';
 import Sidebar from '../components/layout/Sidebar';
 import Dialogo from '../components/ui/Dialogo';
+import ModalPublicar from '../components/dashboard/ModalPublicar';
 
 /**
  * Estructura de la sección privada (/app): Navbar + Sidebar + modales + <Outlet>.
@@ -75,10 +76,10 @@ function AppLayout() {
   };
 
   // --- HISTORIAL (DOCENTE) ---
-  const confirmarPublicacion = () => {
+  const confirmarPublicacion = (claseIds) => {
     const id = modalPublicar.id;
     setModalPublicar({ abierto: false, id: null });
-    historial.publicar(id);
+    historial.publicar(id, claseIds);
   };
 
   const confirmarEliminacionExamen = () => {
@@ -223,18 +224,13 @@ function AppLayout() {
         Esta pregunta será removida del cuestionario actual.
       </Dialogo>
 
-      <Dialogo
-        abierto={modalPublicar.abierto}
-        icono="rocket_launch"
-        color="blue"
-        ancho="md"
-        titulo="¿Publicar Evaluación?"
-        textoConfirmar="Sí, Publicar"
-        onConfirmar={confirmarPublicacion}
-        onCancelar={() => setModalPublicar({ abierto: false, id: null })}
-      >
-        Una vez publicado, este cuestionario será visible para los estudiantes de las <strong className="text-gray-700">clases a las que lo asignes</strong> (en la sección Clases) y <strong className="text-gray-700">no podrá ser editado</strong> mientras esté en vivo.
-      </Dialogo>
+      {modalPublicar.abierto && (
+        <ModalPublicar
+          cuestionarioId={modalPublicar.id}
+          onPublicar={confirmarPublicacion}
+          onCancelar={() => setModalPublicar({ abierto: false, id: null })}
+        />
+      )}
 
       <Dialogo
         abierto={modalAlertaEdicion}
