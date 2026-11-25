@@ -1,7 +1,8 @@
 import React from 'react';
-import { APROBATORIA, formatearFecha, formatearTiempo } from '../../utils/estadisticas';
+import { APROBATORIA, formatearFecha, formatearTiempo, erroresConSeguridad } from '../../utils/estadisticas';
 import { puntosDePregunta } from '../../utils/calificar';
 import FuenteDocumento from '../ui/FuenteDocumento';
+import { EtiquetaSeguridad } from '../ui/SeguridadRespuesta';
 
 const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
 
@@ -27,6 +28,8 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver }) {
   const preguntas = examen.preguntas_json;
   const aciertos = preguntas.filter((p, i) => intento.respuestas[String(i)] === p.respuesta_correcta).length;
   const aprobado = intento.calificacion >= APROBATORIA;
+  const indicoSeguridad = Object.keys(intento.seguridad || {}).length > 0;
+  const erroresSeguros = erroresConSeguridad(preguntas, intento);
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -53,6 +56,12 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver }) {
               <div className="text-2xl font-bold text-gray-900 dark:text-white mt-2">{formatearTiempo(intento.tiempo_segundos)}</div>
               <div className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1">Tiempo</div>
             </div>
+            {indicoSeguridad && (
+              <div title="Respuestas incorrectas que marcaste como seguras">
+                <div className={`text-2xl font-bold mt-2 ${erroresSeguros ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'}`}>{erroresSeguros}</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1">Errores con seguridad</div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -97,6 +106,9 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver }) {
               {elegida === undefined && (
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">No respondiste esta pregunta.</p>
               )}
+              <div className="mt-3 empty:hidden">
+                <EtiquetaSeguridad valor={intento.seguridad?.[String(indice)]} acerto={acerto} />
+              </div>
 
               {pregunta.justificacion_pedagogica && (
                 <div className="mt-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-4 border border-yellow-100 dark:border-yellow-800/50">

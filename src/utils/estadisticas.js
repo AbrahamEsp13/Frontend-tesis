@@ -88,19 +88,34 @@ export function resumenGeneral(intentos, estudiantes) {
 
 /**
  * Por cada pregunta, sobre TODOS los intentos:
- * { respondidas, aciertos, porcentaje, distractor: { opcion, veces } | null }.
+ * { respondidas, aciertos, porcentaje, distractor: { opcion, veces } | null,
+ *   erroresSeguros, erroresAdivinando, conSeguridad }.
+ * - erroresSeguros: respuestas incorrectas marcadas como "seguro" (concepto mal aprendido).
+ * - erroresAdivinando: respuestas incorrectas marcadas como "adivinando" (falta de estudio).
+ * - conSeguridad: respuestas en las que el estudiante indicó su seguridad (es opcional).
  */
 export function estadisticasPorPregunta(preguntas, intentos) {
   return preguntas.map((pregunta, indice) => {
+    const clave = String(indice);
     const conteo = {};
     let respondidas = 0;
     let aciertos = 0;
+    let erroresSeguros = 0;
+    let erroresAdivinando = 0;
+    let conSeguridad = 0;
     for (const intento of intentos) {
-      const elegida = intento.respuestas?.[String(indice)];
+      const elegida = intento.respuestas?.[clave];
       if (elegida === undefined) continue;
       respondidas += 1;
-      if (elegida === pregunta.respuesta_correcta) aciertos += 1;
-      else conteo[elegida] = (conteo[elegida] || 0) + 1;
+      const seguro = intento.seguridad?.[clave];
+      if (seguro !== undefined) conSeguridad += 1;
+      if (elegida === pregunta.respuesta_correcta) {
+        aciertos += 1;
+      } else {
+        conteo[elegida] = (conteo[elegida] || 0) + 1;
+        if (seguro === true) erroresSeguros += 1;
+        if (seguro === false) erroresAdivinando += 1;
+      }
     }
     const [opcion, veces] = Object.entries(conteo).sort((a, b) => b[1] - a[1])[0] || [];
     return {
@@ -108,9 +123,27 @@ export function estadisticasPorPregunta(preguntas, intentos) {
       aciertos,
       porcentaje: respondidas ? Math.round((aciertos / respondidas) * 100) : null,
       distractor: opcion ? { opcion, veces } : null,
+      erroresSeguros,
+      erroresAdivinando,
+      conSeguridad,
     };
   });
 }
+
+/**
+ * ¿El grupo cree dominar esta pregunta y no la domina?
+ * Al menos 2 errores con seguridad y que sean 30% o más de las respuestas.
+ */
+export const hayFalsaSeguridad = (est) =>
+  est.erroresSeguros >= 2 && est.erroresSeguros / est.respondidas >= 0.3;
+
+/** Errores marcados como "seguro" en un intento. */
+export const erroresConSeguridad = (preguntas, intento) =>
+  preguntas.filter((p, i) => {
+    const clave = String(i);
+    const elegida = intento.respuestas?.[clave];
+    return elegida !== undefined && elegida !== p.respuesta_correcta && intento.seguridad?.[clave] === true;
+  }).length;
 
 export const formatearTiempo = (segundos) => {
   if (segundos == null) return '—';

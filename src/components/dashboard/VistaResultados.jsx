@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   APROBATORIA, TODAS_LAS_CLASES, SIN_CLASE, filtrarPorClase,
-  resumenPorEstudiante, resumenGeneral, estadisticasPorPregunta,
+  resumenPorEstudiante, resumenGeneral, estadisticasPorPregunta, hayFalsaSeguridad,
   formatearTiempo, formatearFecha, exportarResultadosCSV,
 } from '../../utils/estadisticas';
 
@@ -182,7 +182,7 @@ function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando,
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
               <span className="material-symbols-outlined text-blue-500">bar_chart</span> Desempeño por pregunta
             </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Porcentaje de acierto sobre todos los intentos. Las preguntas con menos aciertos pueden indicar temas por reforzar.</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Porcentaje de acierto sobre todos los intentos. Las preguntas con menos aciertos pueden indicar temas por reforzar. Un error "con seguridad" (el estudiante marcó que estaba seguro) suele indicar un concepto mal aprendido; uno "adivinando", falta de estudio.</p>
             <div className="space-y-5">
               {(examen.preguntas_json || []).map((pregunta, indice) => {
                 const est = porPregunta[indice];
@@ -210,7 +210,22 @@ function VistaResultados({ examen, intentos: todosLosIntentos, clases, cargando,
                           <span className="text-gray-400"> · {est.distractor.veces} {est.distractor.veces === 1 ? 'vez' : 'veces'}</span>
                         </div>
                       )}
+                      {est.conSeguridad > 0 && est.respondidas > est.aciertos && (
+                        <div>
+                          <span className="inline-flex items-center gap-1 align-middle font-bold text-gray-700 dark:text-gray-200"><span className="material-symbols-outlined text-[16px]">psychology_alt</span> Errores:</span>
+                          {' '}{est.erroresSeguros} con seguridad · {est.erroresAdivinando} adivinando
+                          {est.respondidas - est.aciertos - est.erroresSeguros - est.erroresAdivinando > 0 && (
+                            <span className="text-gray-400"> · {est.respondidas - est.aciertos - est.erroresSeguros - est.erroresAdivinando} sin indicar</span>
+                          )}
+                        </div>
+                      )}
                     </div>
+                    {hayFalsaSeguridad(est) && (
+                      <p className="mt-3 flex items-start gap-2 text-sm font-bold text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 rounded-lg p-3">
+                        <span className="material-symbols-outlined text-[18px]">priority_high</span>
+                        <span>Tu grupo cree dominar esto y no lo domina: {est.erroresSeguros} de {est.respondidas} respuestas fueron incorrectas y marcadas como seguras. Conviene aclarar el concepto en clase.</span>
+                      </p>
+                    )}
                   </div>
                 );
               })}

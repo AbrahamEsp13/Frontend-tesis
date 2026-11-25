@@ -52,10 +52,10 @@ export const eliminarCuestionario = (id) =>
  * Estudiante: entrega sus respuestas. El backend califica y guarda el intento.
  * Devuelve { intento, respuestas_correctas }.
  */
-export const entregarIntento = (id, { respuestas, tiempoSegundos }) =>
+export const entregarIntento = (id, { respuestas, tiempoSegundos, seguridad = {} }) =>
   request(`/api/cuestionarios/${id}/intentos`, {
     method: 'POST',
-    body: { respuestas, tiempo_segundos: tiempoSegundos },
+    body: { respuestas, tiempo_segundos: tiempoSegundos, seguridad },
   });
 
 /** Estudiante: sus intentos (más reciente primero), con nombre y materia del examen. */

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import FuenteDocumento from '../ui/FuenteDocumento';
+import { SelectorSeguridad, EtiquetaSeguridad } from '../ui/SeguridadRespuesta';
 
 function VistaExamen({
   rol,
@@ -14,6 +15,8 @@ function VistaExamen({
   actualizarPregunta,
   actualizarOpcion,
   seleccionarOpcion,
+  seguridad = {},
+  marcarSeguridad,
   agregarPreguntaVacia,
   guardarEdicionEnBackend,
   intentarEntregarEvaluacion,
@@ -268,6 +271,17 @@ function VistaExamen({
                 );
               })}
             </div>
+
+            {/* SEGURIDAD DE LA RESPUESTA (solo el estudiante; opcional) */}
+            {rol === 'estudiante' && !modoEdicion && marcarSeguridad && (
+              <div className="mt-4 pl-14">
+                {examenTerminado ? (
+                  <EtiquetaSeguridad valor={seguridad[index]} acerto={respuestasUsuario[index] === pregunta.respuesta_correcta} />
+                ) : (
+                  <SelectorSeguridad valor={seguridad[index]} onCambiar={(valor) => marcarSeguridad(index, valor)} deshabilitado={entregando} />
+                )}
+              </div>
+            )}
 
             {/* RETROALIMENTACIÓN / JUSTIFICACIÓN */}
             {(modoEdicion || (examenTerminado && pregunta.justificacion_pedagogica)) && (
