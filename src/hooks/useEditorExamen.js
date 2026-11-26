@@ -59,7 +59,8 @@ export function useEditorExamen({ notificar, onGuardado }) {
     const anterior = examen.preguntas_json[indice]?.valoracion;
     actualizarPregunta(indice, 'valoracion', util === null ? undefined : { util, motivo: util ? null : motivo });
     try {
-      await api.valorarPregunta(examen.id, indice, { util, motivo });
+      // Por id de pregunta: si hay cambios sin guardar (preguntas borradas o movidas), la posición no coincide con la guardada
+      await api.valorarPregunta(examen.id, examen.preguntas_json[indice]?.id ?? indice, { util, motivo });
       onGuardado?.();
     } catch (err) {
       actualizarPregunta(indice, 'valoracion', anterior);

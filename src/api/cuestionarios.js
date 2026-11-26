@@ -147,9 +147,12 @@ export const regenerarPregunta = (cuestionarioId, pregunta, { motivo = null, ind
     },
   });
 
-/** Docente: valora una pregunta generada (util: true/false, o null para quitar). Devuelve { valoracion }. */
-export const valorarPregunta = (cuestionarioId, indice, { util, motivo = null }) =>
-  request(`/api/cuestionarios/${cuestionarioId}/preguntas/${indice}/valoracion`, { method: 'PUT', body: { util, motivo } });
+/**
+ * Docente: valora una pregunta generada (util: true/false, o null para quitar). Devuelve { valoracion }.
+ * `referencia`: el id de la pregunta ("pr_...") o, si aún no tiene, su posición.
+ */
+export const valorarPregunta = (cuestionarioId, referencia, { util, motivo = null }) =>
+  request(`/api/cuestionarios/${cuestionarioId}/preguntas/${encodeURIComponent(referencia)}/valoracion`, { method: 'PUT', body: { util, motivo } });
 
 /** Docente: calidad de las preguntas generadas en sus exámenes ({ total, por_complejidad }). */
 export const estadisticasGenerador = () => request('/api/estadisticas/generador');
