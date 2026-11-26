@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Dialogo from '../ui/Dialogo';
 import * as apiUsuarios from '../../api/usuarios';
 import { useSesion } from '../../context/sesion';
 import { COMPLEJIDADES, COMPLEJIDAD_PREDETERMINADA } from '../../utils/complejidad';
 import CalidadGenerador from './CalidadGenerador';
+import { guardarTema } from '../../utils/tema';
 
 function PreferenciasIA({ usuario, notificar }) {
   const { actualizarUsuario } = useSesion();
@@ -165,7 +166,7 @@ function EliminarCuenta({ usuario, notificar, alEliminar }) {
         onConfirmar={eliminar}
         onCancelar={cerrar}
       >
-        <span className="block mb-4">Se borrarán tu cuenta y {queSeBorra}. <strong className="text-gray-700">No se puede deshacer.</strong></span>
+        <span className="block mb-4">Se borrarán tu cuenta y {queSeBorra}. <strong className="text-gray-700 dark:text-gray-200">No se puede deshacer.</strong></span>
         <input
           type="password"
           autoComplete="current-password"
@@ -173,7 +174,7 @@ function EliminarCuenta({ usuario, notificar, alEliminar }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') eliminar(); }}
-          className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-red-500 text-gray-900"
+          className="w-full p-3 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-red-500 text-gray-900 dark:text-white"
         />
       </Dialogo>
     </div>
@@ -182,20 +183,12 @@ function EliminarCuenta({ usuario, notificar, alEliminar }) {
 
 function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
   const [pestanaActiva, setPestanaActiva] = useState('apariencia');
-  // Al cargar, revisamos si el usuario ya tenía el modo oscuro activado
-  const [modoOscuro, setModoOscuro] = useState(() =>
-    localStorage.getItem('temaQuizAI') === 'dark' || document.documentElement.classList.contains('dark')
-  );
+  // El tema se aplica al arrancar la app (main.jsx); aquí solo se cambia
+  const [modoOscuro, setModoOscuro] = useState(() => document.documentElement.classList.contains('dark'));
 
-  // Mantiene la clase 'dark' del <html> sincronizada con el estado
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', modoOscuro);
-  }, [modoOscuro]);
-
-  // Función mágica que cambia el tema
   const alternarTema = () => {
     const nuevoModo = !modoOscuro;
-    localStorage.setItem('temaQuizAI', nuevoModo ? 'dark' : 'light');
+    guardarTema(nuevoModo);
     setModoOscuro(nuevoModo);
   };
 

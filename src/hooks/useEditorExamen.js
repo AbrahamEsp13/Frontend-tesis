@@ -48,6 +48,10 @@ export function useEditorExamen({ notificar, onGuardado }) {
       };
     }));
 
+  /** Cambia la pregunta por la que propuso la IA (4.3). Es otra pregunta: no hereda ids ni valoración. */
+  const reemplazarPregunta = (indice, nueva) =>
+    cambiarPreguntas((preguntas) => preguntas.map((p, i) => (i === indice ? { ...nueva } : p)));
+
   const agregarPregunta = () => cambiarPreguntas((preguntas) => [...preguntas, nuevaPregunta()]);
 
   const eliminarPregunta = (indice) => cambiarPreguntas((preguntas) => preguntas.filter((_, i) => i !== indice));
@@ -70,7 +74,9 @@ export function useEditorExamen({ notificar, onGuardado }) {
 
   const guardar = async () => {
     try {
-      await api.actualizarPreguntas(examen.id, examen.preguntas_json);
+      const { preguntas_json: guardadas } = await api.actualizarPreguntas(examen.id, examen.preguntas_json);
+      // El backend asigna ids a las opciones nuevas (4.6): se adoptan para que un segundo guardado no los cambie
+      if (Array.isArray(guardadas)) setExamen((ex) => ({ ...ex, preguntas_json: guardadas }));
       notificar('¡Cambios Guardados!', 'El examen se ha actualizado correctamente.', 'exito');
       setModoEdicion(false);
       onGuardado?.();
@@ -82,7 +88,7 @@ export function useEditorExamen({ notificar, onGuardado }) {
   return {
     examen, modoEdicion, setModoEdicion,
     abrir, cerrar,
-    actualizarPregunta, actualizarOpcion, agregarPregunta, eliminarPregunta, guardar, valorar,
+    actualizarPregunta, actualizarOpcion, reemplazarPregunta, agregarPregunta, eliminarPregunta, guardar, valorar,
   };
 }
 

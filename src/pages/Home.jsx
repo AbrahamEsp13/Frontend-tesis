@@ -20,9 +20,9 @@ const Home = () => {
         <div className="min-h-screen bg-white font-sans overflow-x-hidden relative">
             <Navbar onOpenAuth={openModal} />
             <main>
-                <Hero />
+                <Hero onComenzar={() => openModal('signup')} />
                 <Features />
-                <HowItWorks />
+                <HowItWorks onComenzar={() => openModal('signup')} />
             </main>
             <Footer />
             <AuthModal

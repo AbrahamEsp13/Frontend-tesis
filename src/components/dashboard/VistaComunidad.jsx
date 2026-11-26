@@ -74,7 +74,7 @@ function VistaComunidad({ clonarCuestionario }) {
       {/* --- SECCIÓN DE RESULTADOS / DESTACADOS --- */}
       <div>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2 m-0">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2 m-0">
             <span className="material-symbols-outlined text-yellow-500 text-3xl">star</span>
             {busqueda ? 'Resultados de Búsqueda' : 'Cuestionarios Disponibles'}
           </h2>

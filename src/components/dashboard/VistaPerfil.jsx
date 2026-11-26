@@ -95,7 +95,7 @@ function VistaPerfil() {
 
   return (
     <div className="max-w-4xl mx-auto mt-8">
-      <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
         
         {/* Cabecera / Banner */}
         <div className="h-40 bg-gradient-to-r from-blue-600 to-indigo-700 relative">
@@ -130,7 +130,7 @@ function VistaPerfil() {
 
                   {/* Menú Desplegable de Avatares */}
                   {mostrarAvatares && (
-                    <div className="absolute top-36 left-0 bg-white p-4 rounded-2xl shadow-xl border border-gray-100 w-72 z-50 animate-fade-in">
+                    <div className="absolute top-36 left-0 bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 w-72 max-w-[calc(100vw-3rem)] z-50 animate-fade-in">
                       <p className="text-xs font-bold text-gray-500 mb-3 text-center uppercase tracking-wider">Elige un avatar</p>
                       <div className="grid grid-cols-4 gap-3">
                         {avataresPredefinidos.map((url, index) => (
@@ -139,7 +139,7 @@ function VistaPerfil() {
                             src={url} 
                             alt={`Avatar ${index}`} 
                             onClick={() => seleccionarAvatar(url)}
-                            className="w-12 h-12 rounded-full cursor-pointer hover:scale-110 hover:ring-2 hover:ring-blue-500 transition-all bg-gray-50 p-1 border border-gray-100 shadow-sm"
+                            className="w-12 h-12 rounded-full cursor-pointer hover:scale-110 hover:ring-2 hover:ring-blue-500 transition-all bg-gray-50 dark:bg-gray-700 p-1 border border-gray-100 dark:border-gray-600 shadow-sm"
                           />
                         ))}
                       </div>
@@ -150,7 +150,7 @@ function VistaPerfil() {
             </div>
 
             <div className="mb-4">
-              <h2 className="text-3xl font-extrabold text-gray-900">{usuario.nombre}</h2>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white break-words">{usuario.nombre}</h2>
               <p className="text-blue-600 font-bold uppercase tracking-wider text-sm">{usuario.rol === 'docente' ? 'Profesor' : 'Estudiante'}</p>
             </div>
           </div>
@@ -188,59 +188,59 @@ function VistaPerfil() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-6">
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">Nombre Completo</label>
+                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nombre Completo</label>
                 <input 
                   type="text" 
                   value={formData.nombre} 
                   onChange={(e) => setFormData({...formData, nombre: e.target.value})}
                   disabled={!modoEdicion}
-                  className="w-full p-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800"
+                  className="w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800 dark:text-gray-100"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">Correo Institucional / Principal</label>
+                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Correo Institucional / Principal</label>
                 <input 
                   type="email" 
                   value={usuario.correo} 
                   disabled={true} 
-                  className="w-full p-3.5 bg-gray-100 border border-gray-200 rounded-xl outline-none text-gray-500 cursor-not-allowed font-medium"
+                  className="w-full p-3.5 bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl outline-none text-gray-500 dark:text-gray-400 cursor-not-allowed font-medium"
                 />
               </div>
             </div>
 
             <div className="space-y-6">
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">Institución Educativa</label>
+                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Institución Educativa</label>
                 <input 
                   type="text" 
                   value={formData.institucion} 
                   onChange={(e) => setFormData({...formData, institucion: e.target.value})}
                   disabled={!modoEdicion}
                   placeholder="Ej. Facultad de Ingeniería"
-                  className="w-full p-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800"
+                  className="w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800 dark:text-gray-100"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">{usuario.rol === 'docente' ? 'Especialidad / Departamento' : 'Carrera'}</label>
+                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{usuario.rol === 'docente' ? 'Especialidad / Departamento' : 'Carrera'}</label>
                 <input 
                   type="text" 
                   value={formData.especialidad} 
                   onChange={(e) => setFormData({...formData, especialidad: e.target.value})}
                   disabled={!modoEdicion}
                   placeholder="Ej. Ingeniería en Software"
-                  className="w-full p-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800"
+                  className="w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800 dark:text-gray-100"
                 />
               </div>
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-bold text-gray-700 mb-2">Biografía / Acerca de mí</label>
+              <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Biografía / Acerca de mí</label>
               <textarea 
                 value={formData.biografia} 
                 onChange={(e) => setFormData({...formData, biografia: e.target.value})}
                 disabled={!modoEdicion}
                 placeholder="Cuenta un poco sobre ti, tus intereses o tu experiencia académica..."
-                className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed min-h-[120px] resize-none font-medium text-gray-800"
+                className="w-full p-4 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed min-h-[120px] resize-none font-medium text-gray-800 dark:text-gray-100"
               />
             </div>
           </div>

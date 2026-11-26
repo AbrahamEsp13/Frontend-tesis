@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { resumenConfiguracion, textoMotivo } from '../../utils/configuracion';
 
 function UnirseAClase({ unirse }) {
   const [codigo, setCodigo] = useState('');
@@ -96,6 +97,16 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
                 <span className="material-symbols-outlined text-[18px]">school</span> {registro.clases.join(', ')}
               </p>
             )}
+            {/* Condiciones del docente (4.1): cierre, tiempo, intentos, respuestas */}
+            {resumenConfiguracion(registro.configuracion, registro.mi_estado).length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-4">
+                {resumenConfiguracion(registro.configuracion, registro.mi_estado).map((chip) => (
+                  <span key={chip.texto} className="flex items-center gap-1.5 text-sm bg-gray-50 dark:bg-gray-900/40 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1">
+                    <span className="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400" aria-hidden="true">{chip.icono}</span> {chip.texto}
+                  </span>
+                ))}
+              </div>
+            )}
             {resultadoDe(registro.id) && (
               <div className="flex flex-wrap items-center gap-3 mb-5 text-sm bg-gray-50 dark:bg-gray-900/40 border border-gray-100 dark:border-gray-700 rounded-xl px-4 py-2.5">
                 <span className="material-symbols-outlined text-[18px] text-gray-400">grading</span>
@@ -108,9 +119,17 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
                 </button>
               </div>
             )}
-            <button onClick={() => intentarIniciarExamen(registro)} className="w-full py-4 bg-green-600 hover:bg-green-700 text-white border-none rounded-xl cursor-pointer font-bold text-xl shadow-md transition-colors flex justify-center items-center gap-2 outline-none">
-              <span className="material-symbols-outlined text-2xl">play_circle</span> Iniciar Evaluación
-            </button>
+            {registro.mi_estado && !registro.mi_estado.puede_iniciar ? (
+              <p className="w-full py-4 bg-gray-100 dark:bg-gray-900/50 text-gray-500 dark:text-gray-400 rounded-xl font-bold text-lg flex justify-center items-center gap-2 m-0">
+                <span className="material-symbols-outlined text-2xl" aria-hidden="true">{registro.mi_estado.motivo === 'cerrado' ? 'event_busy' : 'block'}</span>
+                {textoMotivo(registro.mi_estado.motivo)}
+              </p>
+            ) : (
+              <button onClick={() => intentarIniciarExamen(registro)} className="w-full py-4 bg-green-600 hover:bg-green-700 text-white border-none rounded-xl cursor-pointer font-bold text-xl shadow-md transition-colors flex justify-center items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-green-300">
+                <span className="material-symbols-outlined text-2xl">{registro.mi_estado?.en_curso ? 'resume' : 'play_circle'}</span>
+                {registro.mi_estado?.en_curso ? 'Retomar Evaluación' : 'Iniciar Evaluación'}
+              </button>
+            )}
           </div>
         ))
       )}

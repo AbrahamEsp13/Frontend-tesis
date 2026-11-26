@@ -35,8 +35,9 @@ function mensajeDeError(datos, status) {
  *   Un 401 con token enviado significa sesión vencida: se avisa a SesionProvider para cerrarla.
  * - Devuelve el JSON de la respuesta (o null si no trae cuerpo).
  */
-export async function request(ruta, { method = 'GET', body, headers = {} } = {}) {
-  const opciones = { method, headers: { ...headers } };
+export async function request(ruta, { method = 'GET', body, headers = {}, keepalive = false } = {}) {
+  // keepalive: la petición termina aunque se cierre o recargue la pestaña (guardar el borrador al salir)
+  const opciones = { method, headers: { ...headers }, keepalive };
 
   const token = obtenerToken();
   if (token) opciones.headers.Authorization = `Bearer ${token}`;

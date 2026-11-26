@@ -33,29 +33,29 @@ function VistaCrearExamen({
         </h2>
         
         <p className="text-gray-500 dark:text-gray-400 text-lg mb-10 leading-relaxed pr-4 transition-colors">
-          Sube tus apuntes, libros de texto o investigaciones en formato PDF. Nuestra IA analizará la estructura y extraerá los conceptos clave para construir una ruta de aprendizaje personalizada.
+          Sube tus apuntes, libros de texto o lecturas en PDF. La IA elige fragmentos de todo el documento y genera preguntas con su retroalimentación y la página de donde salió cada una.
         </p>
         
         <div className="space-y-6">
-          <div className="flex items-center gap-4 bg-blue-50/50 dark:bg-gray-800/50 p-3 rounded-2xl border border-blue-50/0 dark:border-gray-700/50 hover:border-blue-100 dark:hover:border-gray-600 transition-colors w-max pr-6">
+          <div className="flex items-center gap-4 bg-blue-50/50 dark:bg-gray-800/50 p-3 rounded-2xl border border-blue-50/0 dark:border-gray-700/50 hover:border-blue-100 dark:hover:border-gray-600 transition-colors w-fit max-w-full pr-6">
              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 rounded-xl flex items-center justify-center shrink-0 shadow-sm">
                <span className="material-symbols-outlined">check_circle</span>
              </div>
-             <span className="font-bold text-gray-800 dark:text-gray-200">Extracción de temas automática</span>
+             <span className="font-bold text-gray-800 dark:text-gray-200">Preguntas de todo el documento</span>
           </div>
           
-          <div className="flex items-center gap-4 bg-blue-50/50 dark:bg-gray-800/50 p-3 rounded-2xl border border-blue-50/0 dark:border-gray-700/50 hover:border-blue-100 dark:hover:border-gray-600 transition-colors w-max pr-6">
+          <div className="flex items-center gap-4 bg-blue-50/50 dark:bg-gray-800/50 p-3 rounded-2xl border border-blue-50/0 dark:border-gray-700/50 hover:border-blue-100 dark:hover:border-gray-600 transition-colors w-fit max-w-full pr-6">
              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 rounded-xl flex items-center justify-center shrink-0 shadow-sm">
-               <span className="material-symbols-outlined">contact_support</span>
+               <span className="material-symbols-outlined">tune</span>
              </div>
-             <span className="font-bold text-gray-800 dark:text-gray-200">Generación adaptativa de preguntas</span>
+             <span className="font-bold text-gray-800 dark:text-gray-200">Tres niveles de complejidad</span>
           </div>
           
-          <div className="flex items-center gap-4 bg-blue-50/50 dark:bg-gray-800/50 p-3 rounded-2xl border border-blue-50/0 dark:border-gray-700/50 hover:border-blue-100 dark:hover:border-gray-600 transition-colors w-max pr-6">
+          <div className="flex items-center gap-4 bg-blue-50/50 dark:bg-gray-800/50 p-3 rounded-2xl border border-blue-50/0 dark:border-gray-700/50 hover:border-blue-100 dark:hover:border-gray-600 transition-colors w-fit max-w-full pr-6">
              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 rounded-xl flex items-center justify-center shrink-0 shadow-sm">
-               <span className="material-symbols-outlined">auto_awesome</span>
+               <span className="material-symbols-outlined">menu_book</span>
              </div>
-             <span className="font-bold text-gray-800 dark:text-gray-200">Creador de retroalimentación IA</span>
+             <span className="font-bold text-gray-800 dark:text-gray-200">Retroalimentación con cita al documento</span>
           </div>
         </div>
       </div>

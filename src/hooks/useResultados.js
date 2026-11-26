@@ -6,6 +6,7 @@ export function useResultados(cuestionarioId) {
   const [intentos, setIntentos] = useState([]);
   const [clases, setClases] = useState([]);
   const [reportes, setReportes] = useState([]);
+  const [practicas, setPracticas] = useState({});
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
@@ -17,10 +18,12 @@ export function useResultados(cuestionarioId) {
       setIntentos(resultado.intentos);
       setClases(resultado.clases);
       setReportes(resultado.reportes);
+      setPracticas(resultado.practicas);
     } catch (err) {
       setIntentos([]);
       setClases([]);
       setReportes([]);
+      setPracticas({});
       setError(err.message);
     } finally {
       setCargando(false);
@@ -40,7 +43,7 @@ export function useResultados(cuestionarioId) {
     }
   };
 
-  return { intentos, clases, reportes, cargando, error, recargar: cargar, descartarReporte };
+  return { intentos, clases, reportes, practicas, cargando, error, recargar: cargar, descartarReporte };
 }
 
 export default useResultados;

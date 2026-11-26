@@ -9,6 +9,8 @@ import { useEditorExamen } from '../hooks/useEditorExamen';
 import { useIntentoExamen } from '../hooks/useIntentoExamen';
 import { useGenerador } from '../hooks/useGenerador';
 import { todasRespondidas } from '../utils/calificar';
+import { iniciarIntento } from '../api/cuestionarios';
+import { formatearFechaLimite, textoRespuestasOcultas } from '../utils/configuracion';
 
 // --- COMPONENTES ---
 import Navbar from '../components/layout/Navbar';
@@ -21,6 +23,40 @@ import ModalPublicar from '../components/dashboard/ModalPublicar';
  * Mantiene el estado compartido entre rutas (historial, examen abierto, borrador del generador)
  * y lo pasa a cada ruta con el contexto del Outlet (ver pages/app/rutas.jsx).
  */
+/** Antes de iniciar: tiempo, intentos, cierre y cuándo verá las respuestas (4.1). Nada si no hay límites. */
+function CondicionesExamen({ registro }) {
+  const config = registro?.configuracion;
+  const estado = registro?.mi_estado;
+  if (!config) return null;
+  const condiciones = [];
+  if (estado?.en_curso) {
+    condiciones.push({ icono: 'history', texto: 'Ya iniciaste esta evaluación: la retomarás con el tiempo que te queda.' });
+  } else if (config.intentos_maximos) {
+    const restantes = estado?.intentos_restantes ?? config.intentos_maximos;
+    condiciones.push({ icono: 'replay', texto: `Al comenzar usarás 1 de tus ${restantes} ${restantes === 1 ? 'intento restante' : 'intentos restantes'}, aunque no la entregues.` });
+  }
+  if (config.tiempo_limite) {
+    condiciones.push({ icono: 'timer', texto: `Tendrás ${config.tiempo_limite} minutos. Al terminarse el tiempo, se entregará automáticamente.` });
+  }
+  if (config.fecha_limite) {
+    condiciones.push({ icono: 'event', texto: `Cierra el ${formatearFechaLimite(config.fecha_limite)}.` });
+  }
+  if (config.mostrar_respuestas && config.mostrar_respuestas !== 'al_entregar') {
+    condiciones.push({ icono: 'visibility_off', texto: textoRespuestasOcultas(config) });
+  }
+  if (!condiciones.length) return null;
+  return (
+    <ul className="text-left space-y-2 mb-6">
+      {condiciones.map((c) => (
+        <li key={c.icono} className="flex items-start gap-2 text-gray-700 dark:text-gray-200">
+          <span className="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[20px]" aria-hidden="true">{c.icono}</span>
+          <span>{c.texto}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -33,6 +69,8 @@ function AppLayout() {
   const vista = vistaDesdeRuta(location.pathname);
   const setVista = useCallback((nombre) => navigate(RUTAS[nombre]), [navigate]);
   const [menuUsuarioAbierto, setMenuUsuarioAbierto] = useState(false);
+  const [menuMovilAbierto, setMenuMovilAbierto] = useState(false); // menú de secciones en el celular
+  const cerrarMenuMovil = useCallback(() => setMenuMovilAbierto(false), []);
 
   // --- MODALES ---
   const [modalInfo, setModalInfo] = useState({ abierto: false, titulo: '', mensaje: '', tipo: 'exito' });
@@ -103,18 +141,43 @@ function AppLayout() {
    * Abre un examen. Opciones (docente, p. ej. desde Resultados):
    * - pregunta: índice al que se desplaza la vista;
    * - editar: entra directo al modo edición si el examen no está publicado.
+   * - inicio: (estudiante) el inicio que registró el servidor; trae el tiempo que le queda.
    */
-  const abrirExamen = (registro, { pregunta = null, editar = false } = {}) => {
+  const abrirExamen = (registro, { pregunta = null, editar = false, inicio = null } = {}) => {
     saliendoDelExamen.current = false;
     editor.abrir(registro);
     if (editar && !registro.publicado) editor.setModoEdicion(true);
-    intento.reiniciar();
+    intento.reiniciar(inicio, registro.preguntas_json);
     navigate(rutaExamen(registro.id), { state: pregunta == null ? null : { pregunta } });
   };
 
-  const confirmarInicioExamen = () => {
-    abrirExamen(modalConfirmarInicio.registro);
-    setModalConfirmarInicio({ abierto: false, registro: null });
+  // El servidor registra el inicio (4.1): mide el tiempo y consume un intento. Si el estudiante
+  // ya tenía uno en curso (p. ej. recargó la página), lo retoma con el tiempo que le queda.
+  const [iniciando, setIniciando] = useState(false);
+  const confirmarInicioExamen = async () => {
+    const registro = modalConfirmarInicio.registro;
+    setIniciando(true);
+    try {
+      const inicio = await iniciarIntento(registro.id);
+      setModalConfirmarInicio({ abierto: false, registro: null });
+      // El examen de este intento viene del servidor: sin clave y, si se baraja, en su orden (2.6)
+      abrirExamen({ ...registro, preguntas_json: inicio.preguntas_json ?? registro.preguntas_json }, { inicio });
+      if (inicio.reanudado) {
+        notificar(
+          'Retomaste tu evaluación',
+          inicio.borrador
+            ? 'Recuperamos las respuestas que llevabas. Ten en cuenta que el tiempo siguió corriendo mientras no estabas.'
+            : 'Ya la habías iniciado: el tiempo siguió corriendo desde entonces.',
+          'warning',
+        );
+      }
+    } catch (err) {
+      setModalConfirmarInicio({ abierto: false, registro: null });
+      notificar('No puedes iniciar esta evaluación', err.message, 'error');
+      historial.cargar(); // el estado del examen (intentos, cierre) cambió
+    } finally {
+      setIniciando(false);
+    }
   };
 
   // El examen se queda en memoria al salir: la ruta ya no lo muestra y se reemplaza al abrir otro.
@@ -157,17 +220,37 @@ function AppLayout() {
   const confirmarEntregaExamen = async () => {
     setModalConfirmarEntrega(false);
     try {
-      await intento.entregar(examenActivo.id);
+      await intento.entregar(examenActivo);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       notificar('No se pudo entregar', `${err.message} Tus respuestas siguen aquí: intenta entregar de nuevo.`, 'error');
     }
   };
 
-  const confirmarReinicio = () => {
-    intento.reiniciar();
+  // Reintentar es un inicio nuevo: el servidor valida intentos y fecha límite
+  const confirmarReinicio = async () => {
     setModalConfirmarReinicio(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      const inicio = await iniciarIntento(examenActivo.id);
+      const examen = { ...examenActivo, preguntas_json: inicio.preguntas_json ?? examenActivo.preguntas_json };
+      editor.abrir(examen); // un intento nuevo puede traer otro orden (2.6)
+      intento.reiniciar(inicio, examen.preguntas_json);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      notificar('No puedes reintentar', err.message, 'error');
+    }
+  };
+
+  // Se acabó el tiempo: se entrega lo que haya, sin pedir confirmación ni exigir todas las respuestas
+  const entregarPorTiempo = async () => {
+    setModalConfirmarEntrega(false);
+    try {
+      await intento.entregar(examenActivo);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      notificar('Se acabó el tiempo', 'Tu evaluación se entregó automáticamente con las respuestas que tenías.', 'warning');
+    } catch (err) {
+      notificar('No se pudo entregar', `${err.message} Intenta entregar de nuevo.`, 'error');
+    }
   };
 
   // ==========================================
@@ -182,7 +265,7 @@ function AppLayout() {
   // Lo que cada ruta necesita del layout (se lee con useOutletContext)
   const contextoRutas = {
     setVista, notificar, cerrarSesion, historial, editor, intento, generador, modoExamenActivo,
-    abrirExamen, salirDelExamen, clonarDesdeComunidad, intentarEntregarEvaluacion,
+    abrirExamen, salirDelExamen, clonarDesdeComunidad, intentarEntregarEvaluacion, entregarPorTiempo,
     setModalPublicar, setModalConfirmarEliminar, setModalConfirmarEliminarPregunta,
     setModalAlertaEdicion, setModalConfirmarInicio, setModalConfirmarReinicio,
   };
@@ -215,7 +298,7 @@ function AppLayout() {
         onConfirmar={confirmarEliminacionExamen}
         onCancelar={() => setModalConfirmarEliminar({ abierto: false, id: null })}
       >
-        Esta acción borrará el examen para siempre de tu historial. <strong className="text-gray-700">No se puede deshacer.</strong>
+        Esta acción borrará el examen para siempre de tu historial. <strong className="text-gray-700 dark:text-gray-200">No se puede deshacer.</strong>
       </Dialogo>
 
       <Dialogo
@@ -246,7 +329,7 @@ function AppLayout() {
         textoConfirmar="Entendido"
         onConfirmar={() => setModalAlertaEdicion(false)}
       >
-        No puedes editar un cuestionario que ya está publicado. Para hacer cambios, primero debes <strong className="text-gray-700">Ocultarlo</strong> desde tu Historial.
+        No puedes editar un cuestionario que ya está publicado. Para hacer cambios, primero debes <strong className="text-gray-700 dark:text-gray-200">Ocultarlo</strong> desde tu Historial.
       </Dialogo>
 
       {/* ========================================== */}
@@ -260,15 +343,16 @@ function AppLayout() {
         variante="destacado"
         ancho="lg"
         titulo="¿Comenzar Evaluación?"
-        textoConfirmar="Sí, Comenzar"
-        onConfirmar={confirmarInicioExamen}
+        textoConfirmar={iniciando ? 'Iniciando...' : 'Sí, Comenzar'}
+        onConfirmar={iniciando ? undefined : confirmarInicioExamen}
         onCancelar={() => setModalConfirmarInicio({ abierto: false, registro: null })}
       >
-        <p className="text-gray-600 text-base mb-3">Has seleccionado el examen:</p>
-        <div className="bg-blue-50 border border-blue-100 text-blue-800 font-bold p-4 rounded-xl text-lg mb-8 flex items-center justify-center gap-2">
+        <p className="text-gray-600 dark:text-gray-300 text-base mb-3">Has seleccionado el examen:</p>
+        <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800 text-blue-800 dark:text-blue-200 font-bold p-4 rounded-xl text-lg mb-8 flex items-center justify-center gap-2">
           <span className="material-symbols-outlined">description</span> {modalConfirmarInicio.registro?.nombre_examen || modalConfirmarInicio.registro?.nombre_documento}
         </div>
-        <p className="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex items-start gap-2 text-left">
+        <CondicionesExamen registro={modalConfirmarInicio.registro} />
+        <p className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800/50 dark:text-yellow-100 flex items-start gap-2 text-left">
           <span className="material-symbols-outlined text-yellow-600 text-[20px]">info</span> Asegúrate de tener una conexión estable y tiempo suficiente. Una vez iniciado, el intento se registrará y no podrás pausarlo.
         </p>
       </Dialogo>
@@ -283,10 +367,12 @@ function AppLayout() {
         titulo="¡Alto ahí!"
         textoCancelar="No, Volver al Examen"
         onCancelar={cancelarSalida}
-        textoConfirmar="Sí, Salir y Perder Progreso"
+        textoConfirmar="Sí, Salir"
         onConfirmar={confirmarSalida}
       >
-        Si sales ahora, <strong className="text-red-700">tus respuestas no se guardarán</strong> y perderás tu progreso en este intento de evaluación. ¿Estás seguro de que quieres abandonar?
+        Tus respuestas se guardan solas y podrás <strong className="text-gray-800 dark:text-gray-100">retomar la evaluación</strong> desde tus evaluaciones,
+        pero <strong className="text-red-700 dark:text-red-400">no está entregada</strong>
+        {intento.inicio?.segundos_restantes != null ? ' y el tiempo sigue corriendo mientras no estés' : ''}. ¿Quieres salir?
       </Dialogo>
 
       <Dialogo
@@ -300,7 +386,7 @@ function AppLayout() {
         onConfirmar={confirmarEntregaExamen}
         onCancelar={() => setModalConfirmarEntrega(false)}
       >
-        Una vez que entregues, el examen será calificado automáticamente y <strong className="text-gray-700">no podrás cambiar tus respuestas</strong>.
+        Una vez que entregues, el examen será calificado automáticamente y <strong className="text-gray-700 dark:text-gray-200">no podrás cambiar tus respuestas</strong>.
       </Dialogo>
 
       <Dialogo
@@ -327,6 +413,7 @@ function AppLayout() {
         menuUsuarioAbierto={menuUsuarioAbierto}
         setMenuUsuarioAbierto={setMenuUsuarioAbierto}
         cerrarSesion={cerrarSesion}
+        abrirMenuMovil={() => setMenuMovilAbierto(true)}
       />
 
       {/* --- CONTENEDOR PRINCIPAL --- */}
@@ -341,9 +428,11 @@ function AppLayout() {
           setVista={setVista}
           modoExamenActivo={modoExamenActivo}
           creditos={creditos}
+          abiertoMovil={menuMovilAbierto}
+          cerrarMovil={cerrarMenuMovil}
         />
 
-        <main className={`${modoExamenActivo ? 'ml-0 max-w-4xl' : 'ml-0 md:ml-64'} flex-1 overflow-y-auto p-8 bg-[#f8f9fa] dark:bg-gray-900 min-h-[calc(100vh-64px)] transition-all duration-300`}>
+        <main className={`${modoExamenActivo ? 'ml-0 max-w-4xl' : 'ml-0 md:ml-64'} flex-1 overflow-y-auto p-4 sm:p-8 bg-[#f8f9fa] dark:bg-gray-900 min-h-[calc(100vh-64px)] transition-all duration-300`}>
           <div className={`${modoExamenActivo ? 'w-full' : 'max-w-6xl'} mx-auto`}>
             {/* La vista de la ruta actual (ver pages/app/rutas.jsx) */}
             <Outlet context={contextoRutas} />

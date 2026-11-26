@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react';
 import { Navigate, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useSesion } from '../../context/sesion';
-import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente } from '../../rutas';
+import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente, rutaCalificarHojas } from '../../rutas';
+import { usePractica } from '../../hooks/usePractica';
+import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { useResultados } from '../../hooks/useResultados';
 import { useClases } from '../../hooks/useClases';
 import { useMisResultados, useRevisionIntento } from '../../hooks/useMisResultados';
-import { exportarExamen } from '../../utils/exportarExamen';
 import { reportarPregunta } from '../../api/cuestionarios';
 
 import VistaComunidad from '../../components/dashboard/VistaComunidad';
@@ -20,6 +21,10 @@ import VistaResultados from '../../components/dashboard/VistaResultados';
 import VistaClases from '../../components/dashboard/VistaClases';
 import VistaMisResultados from '../../components/dashboard/VistaMisResultados';
 import VistaRevisionIntento from '../../components/dashboard/VistaRevisionIntento';
+import VistaPractica from '../../components/dashboard/VistaPractica';
+import VistaFormatos from '../../components/dashboard/VistaFormatos';
+import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
+import { useFormatos } from '../../hooks/useFormatos';
 
 // Cada ruta es un envoltorio delgado: toma lo que necesita del layout (useOutletContext)
 // y renderiza la vista correspondiente. La lógica vive en los hooks del layout.
@@ -102,7 +107,7 @@ export function RutaCrearExamen() {
 }
 
 export function RutaHistorial() {
-  const { setVista, abrirExamen, setModalPublicar, setModalConfirmarEliminar } = useOutletContext();
+  const { setVista, abrirExamen, setModalPublicar, setModalConfirmarEliminar, notificar } = useOutletContext();
   const historial = useCargarHistorial();
   const navigate = useNavigate();
   return (
@@ -112,11 +117,12 @@ export function RutaHistorial() {
       cargandoHistorial={historial.cargando}
       setVista={setVista}
       iniciarExamen={abrirExamen}
-      exportarExamen={exportarExamen}
       despublicarCuestionario={historial.despublicar}
       abrirModalPublicar={(id) => setModalPublicar({ abierto: true, id })}
       eliminarExamen={(id) => setModalConfirmarEliminar({ abierto: true, id })}
       compartirEnComunidad={historial.compartir}
+      notificar={notificar}
+      alConfigurar={() => historial.cargar()}
     />
   );
 }
@@ -148,6 +154,42 @@ export function RutaResultados() {
       volver={() => navigate(RUTAS.historial)}
       revisarIntento={(intentoId) => navigate(rutaRevisionDocente(examen.id, intentoId))}
       editarPregunta={(indice) => abrirExamen(examen, { pregunta: indice, editar: true })}
+      calificarHojas={() => navigate(rutaCalificarHojas(examen.id))}
+    />
+  );
+}
+
+/** Docente: calificar con foto las hojas de respuestas impresas (el examen, con su clave, sale del historial). */
+export function RutaCalificarHojas() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const historial = useCargarHistorial();
+  const examen = historial.lista.find((registro) => String(registro.id) === id);
+  if (!examen) {
+    if (historial.cargando || !historial.cargado) {
+      return (
+        <div className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
+          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando...
+        </div>
+      );
+    }
+    return <Navigate to={RUTAS.historial} replace />;
+  }
+  return <VistaCalificarHojas examen={examen} volver={() => navigate(rutaResultados(examen.id))} />;
+}
+
+/** Estudiante: práctica adaptativa ("Practicar lo que fallé"). */
+export function RutaPractica() {
+  const { practicaId } = useParams();
+  const navigate = useNavigate();
+  const { datos, error, terminar } = usePractica(practicaId);
+  return (
+    <VistaPractica
+      key={practicaId} // una práctica nueva empieza desde la primera pregunta
+      datos={datos}
+      error={error}
+      terminar={terminar}
+      volver={(intentoId) => navigate(intentoId ? rutaRevisionPropia(intentoId) : RUTAS.mis_resultados)}
     />
   );
 }
@@ -165,6 +207,14 @@ export function RutaRevisionDocente() {
       textoVolver="Resultados del examen"
     />
   );
+}
+
+/** Docente: sus formatos de impresión (encabezados con logos y datos de la escuela). */
+export function RutaFormatos() {
+  const { notificar } = useOutletContext();
+  const { usuario } = useSesion();
+  const formatos = useFormatos();
+  return <VistaFormatos {...formatos} docente={usuario?.nombre ?? ''} notificar={notificar} />;
 }
 
 export function RutaClases() {
@@ -228,6 +278,7 @@ export function RutaRevisionPropia() {
       volver={() => navigate(RUTAS.mis_resultados)}
       textoVolver="Mis Resultados"
       reportar={reportarPregunta}
+      practicar
     />
   );
 }
@@ -248,10 +299,11 @@ export function RutaExamen() {
   const { id } = useParams();
   const { rol } = useSesion();
   const preguntaInicial = useLocation().state?.pregunta ?? null;
+  const navigate = useNavigate();
   const {
     editor, intento, modoExamenActivo,
     setModalAlertaEdicion, setModalConfirmarEliminarPregunta, setModalConfirmarReinicio,
-    intentarEntregarEvaluacion, salirDelExamen,
+    intentarEntregarEvaluacion, salirDelExamen, entregarPorTiempo,
   } = useOutletContext();
 
   const examen = editor.examen;
@@ -262,20 +314,27 @@ export function RutaExamen() {
   // El estudiante recibe el examen sin la clave; al entregar, el backend la devuelve
   // y se agrega a las preguntas para marcar aciertos y errores.
   const { resultado } = intento;
-  const examenMostrado = resultado
+  // Sin respuestas visibles (4.1) el backend no envía la clave: solo se muestra la calificación
+  const correccionVisible = !resultado || resultado.respuestas_visibles !== false;
+  const examenMostrado = resultado && correccionVisible
     ? {
         ...examen,
-        preguntas_json: examen.preguntas_json.map((p, i) => ({
-          ...p,
-          respuesta_correcta: resultado.respuestas_correctas[i],
-          justificacion_pedagogica: resultado.justificaciones?.[i] ?? p.justificacion_pedagogica,
-          fuente: resultado.fuentes?.[i] ?? p.fuente,
-        })),
+        // La corrección viene en el orden original; cada pregunta mostrada sabe su índice original (2.6)
+        preguntas_json: examen.preguntas_json.map((p, i) => {
+          const original = p.indice_original ?? i;
+          return {
+            ...p,
+            respuesta_correcta: resultado.respuestas_correctas[original],
+            justificacion_pedagogica: resultado.justificaciones?.[original] ?? p.justificacion_pedagogica,
+            fuente: resultado.fuentes?.[original] ?? p.fuente,
+          };
+        }),
       }
     : examen;
 
   return (
     <VistaExamen
+      key={intento.inicio?.inicio_id ?? 'examen'} // un inicio nuevo empieza con el reloj en cero
       rol={rol}
       examenActivo={examenMostrado}
       modoEdicion={editor.modoEdicion}
@@ -291,6 +350,7 @@ export function RutaExamen() {
       eliminarPregunta={(index) => setModalConfirmarEliminarPregunta({ abierto: true, index })}
       actualizarPregunta={editor.actualizarPregunta}
       actualizarOpcion={editor.actualizarOpcion}
+      reemplazarPregunta={editor.reemplazarPregunta}
       seleccionarOpcion={intento.seleccionar}
       seguridad={intento.seguridad}
       marcarSeguridad={intento.marcarSeguridad}
@@ -301,6 +361,14 @@ export function RutaExamen() {
       salirDelExamen={salirDelExamen}
       modoExamenActivo={modoExamenActivo}
       reiniciarExamen={() => setModalConfirmarReinicio(true)}
+      revisarIntento={resultado?.intento?.id ? () => navigate(rutaRevisionPropia(resultado.intento.id)) : undefined}
+      intentoId={correccionVisible ? resultado?.intento?.id : undefined}
+      segundosLimite={intento.inicio?.segundos_restantes ?? null}
+      entregarPorTiempo={entregarPorTiempo}
+      correccionVisible={correccionVisible}
+      textoSinCorreccion={textoRespuestasOcultas(resultado?.configuracion)}
+      fueraDeTiempo={!!resultado?.intento?.fuera_de_tiempo}
+      estadoGuardado={intento.estadoGuardado}
       preguntaInicial={preguntaInicial}
     />
   );

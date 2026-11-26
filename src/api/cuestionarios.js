@@ -23,6 +23,7 @@ export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, mater
   return request('/api/generar-cuestionario', { method: 'POST', body: formData });
 };
 
+/** Guarda las preguntas. Devuelve { preguntas_json } con los ids de las opciones asignados por el backend. */
 export const actualizarPreguntas = (id, preguntas) =>
   request(`/api/cuestionarios/${id}`, { method: 'PUT', body: { preguntas_json: preguntas } });
 
@@ -49,13 +50,41 @@ export const eliminarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}`, { method: 'DELETE' });
 
 /**
- * Estudiante: entrega sus respuestas. El backend califica y guarda el intento.
- * Devuelve { intento, respuestas_correctas }.
+ * Estudiante: entrega sus respuestas ({ índice: id de la opción }). El backend califica y guarda el intento.
+ * Devuelve { intento, respuestas_correctas }; `intento.respuestas` vuelve con los textos de las opciones.
  */
-export const entregarIntento = (id, { respuestas, tiempoSegundos, seguridad = {} }) =>
+export const entregarIntento = (id, { respuestas, tiempoSegundos, seguridad = {}, inicioId = null }) =>
   request(`/api/cuestionarios/${id}/intentos`, {
     method: 'POST',
-    body: { respuestas, tiempo_segundos: tiempoSegundos, seguridad },
+    body: { respuestas, tiempo_segundos: tiempoSegundos, seguridad, inicio_id: inicioId },
+  });
+
+/**
+ * Estudiante: registra el inicio de la evaluación (o retoma el que tiene en curso).
+ * Devuelve { inicio_id, reanudado, segundos_transcurridos, segundos_restantes (null = sin límite), configuracion }.
+ * Falla con 403 si el examen cerró o no le quedan intentos.
+ */
+export const iniciarIntento = (id) => request(`/api/cuestionarios/${id}/inicio`, { method: 'POST' });
+
+/**
+ * Estudiante: guarda las respuestas en curso de un inicio ({ índice: id de opción }).
+ * Al retomar, POST .../inicio las devuelve en `borrador`. Falla con 409 si ya se entregó o se acabó el tiempo.
+ */
+export const guardarBorrador = (inicioId, { respuestas, seguridad }, { keepalive = false } = {}) =>
+  request(`/api/inicios/${inicioId}/borrador`, { method: 'PUT', body: { respuestas, seguridad }, keepalive });
+
+/**
+ * Docente: fecha límite (ISO), tiempo límite (minutos), intentos máximos (null = sin límite) y
+ * cuándo ve el estudiante las respuestas. Devuelve { configuracion }.
+ */
+export const configurarCuestionario = (id, { fechaLimite, tiempoLimite, intentosMaximos, mostrarRespuestas, barajarPreguntas = false, barajarOpciones = false }) =>
+  request(`/api/cuestionarios/${id}/configuracion`, {
+    method: 'PUT',
+    body: {
+      fecha_limite: fechaLimite, tiempo_limite: tiempoLimite,
+      intentos_maximos: intentosMaximos, mostrar_respuestas: mostrarRespuestas,
+      barajar_preguntas: barajarPreguntas, barajar_opciones: barajarOpciones,
+    },
   });
 
 /** Estudiante: sus intentos (más reciente primero), con nombre y materia del examen. */
@@ -72,10 +101,14 @@ export const revisarIntento = (intentoId) => request(`/api/intentos/${intentoId}
  * Devuelve { intentos, clases, reportes }: `clases` son las clases a las que está asignado y cada
  * intento trae `clase_ids` (las de esas clases en las que el estudiante está inscrito).
  * `reportes` son las preguntas que los estudiantes marcaron como problemáticas.
+ * `practicas` = { "<estudiante_id>": prácticas adaptativas terminadas } (solo el conteo).
  */
 export const listarIntentos = async (id) => {
   const resultado = await request(`/api/cuestionarios/${id}/intentos`);
-  return { intentos: resultado?.data || [], clases: resultado?.clases || [], reportes: resultado?.reportes || [] };
+  return {
+    intentos: resultado?.data || [], clases: resultado?.clases || [], reportes: resultado?.reportes || [],
+    practicas: resultado?.practicas || {},
+  };
 };
 
 /** Estudiante: reporta una pregunta de un intento propio. motivo: ver utils/reportes.js. */
@@ -85,6 +118,28 @@ export const reportarPregunta = (intentoId, { pregunta, motivo, comentario }) =>
 /** Docente: descarta un reporte de una pregunta de su examen. */
 export const descartarReporte = (cuestionarioId, reporteId) =>
   request(`/api/cuestionarios/${cuestionarioId}/reportes/${reporteId}`, { method: 'DELETE' });
+
+/**
+ * Docente: pide a la IA otra versión de una pregunta (tal como está en el editor). No guarda nada.
+ * motivo: 'ambigua' | 'demasiado_facil' | 'demasiado_dificil' | 'fuera_del_tema' | 'clave_incorrecta' | null.
+ * Devuelve { pregunta, regeneraciones_restantes }.
+ */
+export const regenerarPregunta = (cuestionarioId, pregunta, { motivo = null, indicaciones = null } = {}) =>
+  request(`/api/cuestionarios/${cuestionarioId}/regenerar-pregunta`, {
+    method: 'POST',
+    body: {
+      pregunta: {
+        pregunta: pregunta.pregunta,
+        opciones: pregunta.opciones,
+        respuesta_correcta: pregunta.respuesta_correcta,
+        justificacion_pedagogica: pregunta.justificacion_pedagogica,
+        puntuacion: pregunta.puntuacion,
+        fuente: pregunta.fuente ?? null,
+      },
+      motivo,
+      indicaciones,
+    },
+  });
 
 /** Docente: valora una pregunta generada (util: true/false, o null para quitar). Devuelve { valoracion }. */
 export const valorarPregunta = (cuestionarioId, indice, { util, motivo = null }) =>
@@ -96,3 +151,22 @@ export const estadisticasGenerador = () => request('/api/estadisticas/generador'
 /** La copia queda a nombre del docente del token. */
 export const clonarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}/clonar`, { method: 'POST' });
+
+// ---------- Calificar con foto (4.10) ----------
+
+/** Docente: estudiantes de las clases del examen ({ estudiantes, se_puede_leer }). */
+export const estudiantesParaHojas = (id) => request(`/api/cuestionarios/${id}/hojas/estudiantes`);
+
+/**
+ * Docente: lee la foto de una hoja de respuestas. No guarda nada.
+ * Devuelve { lectura: [{ pregunta, indice, opcion, estado, rellenos }], vista (imagen de control), por_revisar }.
+ */
+export const leerHoja = (id, foto) => {
+  const formData = new FormData();
+  formData.append('foto', foto, foto.name || 'hoja.jpg');
+  return request(`/api/cuestionarios/${id}/hojas/leer`, { method: 'POST', body: formData });
+};
+
+/** Docente: registra el intento en papel. respuestas = { índice de pregunta: índice de opción | null }. */
+export const registrarHoja = (id, { estudianteId, respuestas }) =>
+  request(`/api/cuestionarios/${id}/hojas/registrar`, { method: 'POST', body: { estudiante_id: estudianteId, respuestas } });

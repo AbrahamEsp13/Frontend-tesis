@@ -1,106 +1,92 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
+const aparecer = (retraso) => ({
+    initial: { opacity: 0, y: 30 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true },
+    transition: { delay: retraso },
+});
+
 const Features = () => {
     return (
-        // Usamos un fondo gris muy suave (bg-gray-50) para separarlo del Hero blanco
+        // Fondo gris suave para separarlo del Hero blanco
         <section id="features" className="bg-gray-50 py-24 px-6">
             <div className="max-w-7xl mx-auto">
 
                 {/* Cabecera de la sección */}
                 <div className="text-center max-w-2xl mx-auto mb-16">
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        className="text-4xl font-extrabold text-gray-900 mb-4"
-                    >
-                        Estudia de forma más inteligente con el aprendizaje automático.
+                    <motion.h2 {...aparecer(0)} className="text-4xl font-extrabold text-gray-900 mb-4">
+                        Más que una calificación.
                     </motion.h2>
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: 0.1 }}
-                        className="text-lg text-gray-600"
-                    >
-                        Nuestra plataforma utiliza tecnología de procesamiento del lenguaje natural de última generación para comprender sus documentos.
+                    <motion.p {...aparecer(0.1)} className="text-lg text-gray-600">
+                        QuizAI recuerda de qué parte de tu documento salió cada pregunta y cómo la respondió cada
+                        estudiante. Con eso dice qué repasar, no solo cuántos aciertos hubo.
                     </motion.p>
                 </div>
 
-                {/* Cuadrícula (Grid) Asimétrica */}
+                {/* Cuadrícula asimétrica */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-                    {/* Tarjeta Izquierda (Grande - Ocupa 2 columnas en pantallas grandes) */}
+                    {/* Tarjeta grande: cita al documento */}
                     <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: 0.2 }}
+                        {...aparecer(0.2)}
                         className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 lg:col-span-2 flex flex-col justify-between"
                     >
                         <div>
-                            {/* Ícono */}
                             <div className="bg-blue-100 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
-                                <svg className="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-                                </svg>
+                                <span className="material-symbols-outlined text-blue-600" aria-hidden="true">menu_book</span>
                             </div>
-                            <h3 className="text-2xl font-bold text-gray-900 mb-3">Análisis de PDF</h3>
-                            <p className="text-gray-600 mb-8 max-w-md leading-relaxed">
-                                Sube cualquier PDF y nuestra IA extraerá automáticamente los conceptos clave. No es necesario etiquetar manualmente; comprendemos la jerarquía de tu texto.
+                            <h3 className="text-2xl font-bold text-gray-900 mb-3">Retroalimentación con cita al documento</h3>
+                            <p className="text-gray-600 mb-8 max-w-lg leading-relaxed">
+                                Cada pregunta guarda el fragmento del PDF del que salió. Al entregar, quien falló ve la
+                                explicación y el párrafo de su material, con la página, para repasar justo eso.
                             </p>
                         </div>
-                        {/* Espacio para la ilustración gráfica */}
-                        <div className="bg-gray-200/50 rounded-2xl h-48 w-full mt-auto flex items-end justify-center overflow-hidden">
-                            {/* Dibujamos un "documento" simple con Tailwind para rellenar el espacio */}
-                            <div className="bg-gray-300 w-48 h-40 rounded-t-xl border-t-[8px] border-l-[8px] border-r-[8px] border-gray-400"></div>
+
+                        {/* Ilustración: así se ve en la revisión del estudiante */}
+                        <div className="bg-gray-100 rounded-2xl p-5 mt-auto" aria-hidden="true">
+                            <div className="bg-white rounded-xl border border-red-200 p-4 mb-3 flex items-center gap-3">
+                                <span className="w-4 h-4 rounded-full bg-red-500 shrink-0"></span>
+                                <span className="h-2.5 rounded-full bg-gray-200 w-2/3"></span>
+                            </div>
+                            <div className="bg-blue-50 border-l-4 border-blue-500 rounded-r-xl p-4">
+                                <p className="text-xs font-bold text-blue-700 mb-2">En tu material (pág. 12)</p>
+                                <div className="space-y-2">
+                                    <span className="block h-2 rounded-full bg-blue-200 w-full"></span>
+                                    <span className="block h-2 rounded-full bg-blue-200 w-11/12"></span>
+                                    <span className="block h-2 rounded-full bg-blue-200 w-3/5"></span>
+                                </div>
+                            </div>
                         </div>
                     </motion.div>
 
-                    {/* Columna Derecha (Contiene 2 tarjetas apiladas) */}
+                    {/* Columna derecha: dos tarjetas apiladas */}
                     <div className="flex flex-col gap-8 lg:col-span-1">
 
-                        {/* Tarjeta Arriba Derecha */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: 0.3 }}
-                            className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 flex-1"
-                        >
-                            <div className="bg-blue-100 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
-                                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                                </svg>
+                        <motion.div {...aparecer(0.3)} className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 flex-1">
+                            <div className="bg-amber-100 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+                                <span className="material-symbols-outlined text-amber-600" aria-hidden="true">help</span>
                             </div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-3">Generación instantánea</h3>
+                            <h3 className="text-xl font-bold text-gray-900 mb-3">¿Seguro o adivinando?</h3>
                             <p className="text-gray-600 text-sm leading-relaxed">
-                                Genera preguntas de opción múltiple, verdadero/falso al instante, basándote en tu material.
+                                Junto a cada respuesta, el estudiante puede indicar qué tan seguro está. Un error con
+                                seguridad señala un concepto mal aprendido; un error adivinando, falta de estudio.
                             </p>
                         </motion.div>
 
-                        {/* Tarjeta Abajo Derecha */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: 0.4 }}
-                            className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 flex-1"
-                        >
+                        <motion.div {...aparecer(0.4)} className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 flex-1">
                             <div className="bg-gray-100 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
-                                <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                                </svg>
+                                <span className="material-symbols-outlined text-gray-600" aria-hidden="true">troubleshoot</span>
                             </div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-3">Seguimiento del progreso</h3>
+                            <h3 className="text-xl font-bold text-gray-900 mb-3">Preguntas que conviene revisar</h3>
                             <p className="text-gray-600 text-sm leading-relaxed">
-                                Supervisa tu dominio de las materias a lo largo del tiempo con análisis detallados y rutas de aprendizaje personalizadas.
+                                Los resultados marcan las preguntas que fallan más los mejores estudiantes, las opciones
+                                que nadie elige y las que el grupo reportó, con un enlace para corregirlas.
                             </p>
                         </motion.div>
 
                     </div>
-
                 </div>
             </div>
         </section>

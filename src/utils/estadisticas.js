@@ -198,10 +198,13 @@ export const formatearFecha = (fecha) =>
 export function exportarResultadosCSV(examen, intentos, nombreClase = null) {
   const celda = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const filas = [
-    ['Estudiante', 'Correo', 'Fecha', 'Calificación (sobre 10)', 'Puntos obtenidos', 'Puntos totales', 'Tiempo (mm:ss)'],
+    ['Estudiante', 'Correo', 'Fecha', 'Calificación (sobre 10)', 'Puntos obtenidos', 'Puntos totales', 'Tiempo (mm:ss)', 'Fuera de tiempo', 'Entrega automática', 'En papel'],
     ...intentos.map((i) => [
       i.nombre_estudiante, i.correo_estudiante, formatearFecha(i.fecha),
       i.calificacion.toFixed(1), i.puntos_obtenidos, i.puntos_totales, formatearTiempo(i.tiempo_segundos),
+      i.fuera_de_tiempo ? 'Sí' : 'No',
+      i.entrega_automatica ? 'Sí' : 'No',
+      i.en_papel ? 'Sí' : 'No',
     ]),
   ];
   const csv = '﻿' + filas.map((f) => f.map(celda).join(';')).join('\r\n');

@@ -62,7 +62,13 @@ function VistaMisResultados({ porExamen, cargando, error, revisar, irAEvaluacion
                 {grupo.intentos.map((intento, i) => (
                   <li key={intento.id} className="flex flex-wrap items-center gap-x-6 gap-y-1 py-3 text-sm">
                     <span className="text-gray-500 dark:text-gray-400 w-24">Intento {grupo.intentos.length - i}</span>
-                    <span className="text-gray-700 dark:text-gray-300 flex-1 min-w-[10rem]">{formatearFecha(intento.fecha)}</span>
+                    <span className="text-gray-700 dark:text-gray-300 flex-1 min-w-[10rem]">
+                      {formatearFecha(intento.fecha)}
+                      {intento.en_papel && <span className="ml-2 text-xs font-bold text-gray-500 dark:text-gray-400">En papel</span>}
+                      {intento.entrega_automatica && (
+                        <span className="ml-2 text-xs font-bold text-amber-700 dark:text-amber-400" title="Se acabó el tiempo y se entregó con tus respuestas guardadas">Entrega automática</span>
+                      )}
+                    </span>
                     <span className="text-gray-500 dark:text-gray-400">{intento.puntos_obtenidos}/{intento.puntos_totales} pts</span>
                     <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1">
                       <span className="material-symbols-outlined text-[16px]">timer</span>{formatearTiempo(intento.tiempo_segundos)}

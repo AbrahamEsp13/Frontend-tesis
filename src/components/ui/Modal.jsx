@@ -4,6 +4,7 @@ const ANCHOS = {
   sm: 'max-w-sm',
   md: 'max-w-md',
   lg: 'max-w-lg',
+  xl: 'max-w-3xl',
 };
 
 /**
@@ -18,7 +19,7 @@ function Modal({ abierto, ancho = 'sm', overlayFuerte = false, className = '', c
       <div
         role="dialog"
         aria-modal="true"
-        className={`bg-white shadow-2xl w-full ${ANCHOS[ancho]} overflow-hidden transform transition-all border border-gray-100 ${className}`}
+        className={`bg-white dark:bg-gray-800 shadow-2xl w-full ${ANCHOS[ancho]} max-h-[calc(100vh-2rem)] overflow-y-auto transform transition-all border border-gray-100 dark:border-gray-700 ${className}`}
         {...props}
       >
         {children}

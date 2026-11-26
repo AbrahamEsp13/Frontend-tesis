@@ -4,14 +4,18 @@ import { puntosDePregunta } from '../../utils/calificar';
 import FuenteDocumento from '../ui/FuenteDocumento';
 import { EtiquetaSeguridad } from '../ui/SeguridadRespuesta';
 import ReportarPregunta from './ReportarPregunta';
+import BotonPracticar from '../ui/BotonPracticar';
+import { textoRespuestasOcultas } from '../../utils/configuracion';
+import { enOrdenDelIntento, textoOpcion } from '../../utils/orden';
 
 const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
 
 /**
  * Revisión de solo lectura de un intento entregado: respuestas elegidas, clave y retroalimentación.
  * `reportar(intentoId, { pregunta, motivo, comentario })`: solo el estudiante (muestra "Reportar pregunta").
+ * `practicar`: solo el estudiante; muestra "Practicar lo que fallé" si falló alguna pregunta.
  */
-function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar }) {
+function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false }) {
   if (error) {
     return (
       <div className={`${tarjeta} p-10 text-center`}>
@@ -34,6 +38,8 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar }
   const aprobado = intento.calificacion >= APROBATORIA;
   const indicoSeguridad = Object.keys(intento.seguridad || {}).length > 0;
   const erroresSeguros = erroresConSeguridad(preguntas, intento);
+  // El docente puede no mostrar (todavía) las respuestas (4.1): entonces solo se ve la calificación y lo elegido
+  const visibles = revision.respuestas_visibles !== false;
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -52,15 +58,17 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar }
               <div className={`text-5xl font-black ${aprobado ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>{intento.calificacion.toFixed(1)}</div>
               <div className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1">Calificación</div>
             </div>
-            <div>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white mt-2">{aciertos}/{preguntas.length}</div>
-              <div className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1">Aciertos</div>
-            </div>
+            {visibles && (
+              <div>
+                <div className="text-2xl font-bold text-gray-900 dark:text-white mt-2">{aciertos}/{preguntas.length}</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1">Aciertos</div>
+              </div>
+            )}
             <div>
               <div className="text-2xl font-bold text-gray-900 dark:text-white mt-2">{formatearTiempo(intento.tiempo_segundos)}</div>
               <div className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1">Tiempo</div>
             </div>
-            {indicoSeguridad && (
+            {indicoSeguridad && visibles && (
               <div title="Respuestas incorrectas que marcaste como seguras">
                 <div className={`text-2xl font-bold mt-2 ${erroresSeguros ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'}`}>{erroresSeguros}</div>
                 <div className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1">Errores con seguridad</div>
@@ -68,30 +76,67 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar }
             )}
           </div>
         </div>
+        {intento.en_papel && (
+          <p className="mt-4 flex items-start gap-2 text-sm text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-gray-900/40 border border-gray-200 dark:border-gray-700 rounded-xl p-3">
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+            Respondido en papel: el docente calificó la hoja de respuestas con una foto.
+          </p>
+        )}
+        {intento.entrega_automatica && (
+          <p className="mt-4 flex items-start gap-2 text-sm font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-xl p-3">
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">schedule_send</span>
+            Entrega automática: se acabó el tiempo antes de entregar y se calificaron las respuestas que quedaron guardadas.
+          </p>
+        )}
+        {intento.fuera_de_tiempo && (
+          <p className="mt-4 flex items-start gap-2 text-sm font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-xl p-3">
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">schedule</span>
+            Entregado fuera de tiempo (después del tiempo o de la fecha límite).
+          </p>
+        )}
+        {!visibles && (
+          <p className="mt-4 flex items-start gap-2 text-sm text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-gray-900/40 border border-gray-200 dark:border-gray-700 rounded-xl p-3">
+            <span className="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400" aria-hidden="true">visibility_off</span>
+            {textoRespuestasOcultas(examen.configuracion)}
+          </p>
+        )}
+        {practicar && visibles && aciertos < preguntas.length && (
+          <BotonPracticar intentoId={intento.id} className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-700" />
+        )}
       </div>
 
       {/* PREGUNTAS */}
       <div className="space-y-5 pb-16">
-        {preguntas.map((pregunta, indice) => {
+        {/* En el orden en que lo vio el estudiante (2.6); `indice` es el original (respuestas, reportes) */}
+        {enOrdenDelIntento(preguntas, intento.orden).map(({ pregunta, indice, opciones, barajadas }, posicion) => {
           const elegida = intento.respuestas[String(indice)];
           const acerto = elegida === pregunta.respuesta_correcta;
           return (
-            <div key={indice} className={`${tarjeta} p-6 border-l-4 ${acerto ? 'border-l-green-500' : 'border-l-red-500'}`}>
+            <div key={indice} className={`${tarjeta} p-6 border-l-4 ${!visibles ? 'border-l-gray-300 dark:border-l-gray-600' : acerto ? 'border-l-green-500' : 'border-l-red-500'}`}>
               <div className="flex justify-between gap-4 mb-4">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                  <span className="text-blue-600 dark:text-blue-400 mr-2">{indice + 1}.</span>{pregunta.pregunta}
+                  <span className="text-blue-600 dark:text-blue-400 mr-2">{posicion + 1}.</span>{pregunta.pregunta}
+                  {posicion !== indice && (
+                    <span className="block text-xs font-medium text-gray-400 dark:text-gray-500 mt-1">Pregunta {indice + 1} del examen original</span>
+                  )}
                 </h3>
-                <span className={`flex items-center gap-1 text-sm font-bold whitespace-nowrap ${acerto ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                  <span className="material-symbols-outlined text-[18px]">{acerto ? 'check_circle' : 'cancel'}</span>
-                  {acerto ? `+${puntosDePregunta(pregunta)}` : '0'} / {puntosDePregunta(pregunta)} pts
-                </span>
+                {visibles ? (
+                  <span className={`flex items-center gap-1 text-sm font-bold whitespace-nowrap ${acerto ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                    <span className="material-symbols-outlined text-[18px]">{acerto ? 'check_circle' : 'cancel'}</span>
+                    {acerto ? `+${puntosDePregunta(pregunta)}` : '0'} / {puntosDePregunta(pregunta)} pts
+                  </span>
+                ) : (
+                  <span className="text-sm font-bold whitespace-nowrap text-gray-500 dark:text-gray-400">{puntosDePregunta(pregunta)} pts</span>
+                )}
               </div>
 
               <ul className="space-y-2">
-                {pregunta.opciones.map((opcion, i) => {
+                {opciones.map(({ texto: opcion, posicion: i }) => {
                   const esCorrecta = opcion === pregunta.respuesta_correcta;
                   const esElegida = opcion === elegida;
-                  const estilo = esCorrecta
+                  const estilo = !visibles
+                    ? (esElegida ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 font-bold' : 'border-gray-100 dark:border-gray-700 text-gray-500 dark:text-gray-400')
+                    : esCorrecta
                     ? 'border-green-500 bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 font-bold'
                     : esElegida
                       ? 'border-red-500 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300'
@@ -99,9 +144,10 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar }
                   return (
                     <li key={i} className={`flex items-center gap-3 p-3 rounded-xl border-2 ${estilo}`}>
                       <span className="material-symbols-outlined text-[20px]">
-                        {esCorrecta ? 'check_circle' : esElegida ? 'cancel' : 'radio_button_unchecked'}
+                        {!visibles ? (esElegida ? 'radio_button_checked' : 'radio_button_unchecked')
+                          : esCorrecta ? 'check_circle' : esElegida ? 'cancel' : 'radio_button_unchecked'}
                       </span>
-                      <span className="flex-1">{opcion}</span>
+                      <span className="flex-1">{textoOpcion(pregunta, opcion, barajadas)}</span>
                       {esElegida && <span className="text-xs font-bold uppercase tracking-wider">Tu respuesta</span>}
                     </li>
                   );
@@ -111,7 +157,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar }
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">No respondiste esta pregunta.</p>
               )}
               <div className="mt-3 empty:hidden">
-                <EtiquetaSeguridad valor={intento.seguridad?.[String(indice)]} acerto={acerto} />
+                {visibles && <EtiquetaSeguridad valor={intento.seguridad?.[String(indice)]} acerto={acerto} />}
               </div>
 
               {pregunta.justificacion_pedagogica && (
@@ -122,7 +168,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar }
                   <p className="text-sm text-yellow-900 dark:text-yellow-200 leading-relaxed">{pregunta.justificacion_pedagogica}</p>
                 </div>
               )}
-              <FuenteDocumento fuente={pregunta.fuente} fallo={!acerto} className="mt-3" />
+              {visibles && <FuenteDocumento fuente={pregunta.fuente} fallo={!acerto} className="mt-3" />}
               {reportar && (
                 <div className="mt-3">
                   <ReportarPregunta

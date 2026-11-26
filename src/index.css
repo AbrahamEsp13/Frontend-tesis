@@ -8,3 +8,26 @@ html {
     /* Esto evita que la barra de navegación tape el título de la sección al llegar a ella */
     scroll-padding-top: 6rem;
 }
+/* ===== Impresión de exámenes (4.5, components/impresion) =====
+   El documento se monta en #zona-impresion, fuera de la app. En pantalla no se ve;
+   al imprimir solo se ve él (la app, los modales y el modo oscuro quedan fuera). */
+#zona-impresion {
+    display: none;
+}
+
+@media print {
+    body > *:not(#zona-impresion) {
+        display: none !important;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+    }
+
+    #zona-impresion {
+        display: block;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

@@ -85,8 +85,8 @@ function ListaReportes({ reportes, textoActual, descartar }) {
 }
 
 function VistaResultados({
-  examen, intentos: todosLosIntentos, clases, reportes = [], cargando, error, recargar, volver,
-  revisarIntento, descartarReporte, editarPregunta,
+  examen, intentos: todosLosIntentos, clases, reportes = [], practicas = {}, cargando, error, recargar, volver,
+  revisarIntento, descartarReporte, editarPregunta, calificarHojas,
 }) {
   const [filtroClase, setFiltroClase] = useState(TODAS_LAS_CLASES);
   // Si la clase elegida ya no está asignada (p. ej. tras "Actualizar"), se vuelve a "todas"
@@ -131,7 +131,12 @@ function VistaResultados({
             {examen.publicado ? 'Publicado' : 'Borrador (los estudiantes no lo ven)'}
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
+          {calificarHojas && (
+            <button onClick={calificarHojas} className="flex items-center gap-2 py-3 px-5 bg-white dark:bg-gray-800 border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-xl cursor-pointer font-bold text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-400" title="Lee con la cámara las hojas de respuestas impresas">
+              <span className="material-symbols-outlined text-[19px]" aria-hidden="true">photo_camera</span> Calificar hojas con foto
+            </button>
+          )}
           <button onClick={recargar} disabled={cargando} className="flex items-center gap-2 py-3 px-5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl cursor-pointer font-bold text-sm outline-none disabled:opacity-50">
             <span className={`material-symbols-outlined text-[19px] ${cargando ? 'animate-spin' : ''}`}>sync</span> Actualizar
           </button>
@@ -212,6 +217,7 @@ function VistaResultados({
                     <th className="py-3 pr-4 text-center">Intentos</th>
                     <th className="py-3 pr-4 text-center">Mejor</th>
                     <th className="py-3 pr-4 text-center">Último</th>
+                    <th className="py-3 pr-4 text-center" title="Prácticas de lo que fallaron, terminadas (sin calificación)">Prácticas</th>
                     <th className="py-3">Última entrega</th>
                   </tr>
                 </thead>
@@ -229,6 +235,9 @@ function VistaResultados({
                                 <li key={i.id}>
                                   {formatearFecha(i.fecha)} — <span className={`font-bold ${colorCalificacion(i.calificacion)}`}>{i.calificacion.toFixed(1)}</span>
                                   {' '}({i.puntos_obtenidos}/{i.puntos_totales} pts, {formatearTiempo(i.tiempo_segundos)})
+                                  {i.fuera_de_tiempo && <span className="font-bold text-amber-700 dark:text-amber-400"> · fuera de tiempo</span>}
+                                  {i.entrega_automatica && <span className="font-bold text-amber-700 dark:text-amber-400"> · entrega automática</span>}
+                                  {i.en_papel && <span className="font-bold text-gray-600 dark:text-gray-300"> · en papel</span>}
                                   {' '}<button onClick={() => revisarIntento(i.id)} className="text-blue-600 dark:text-blue-400 font-bold bg-transparent border-none cursor-pointer outline-none hover:underline p-0">Revisar</button>
                                 </li>
                               ))}
@@ -239,8 +248,24 @@ function VistaResultados({
                       <td className="py-3 pr-4 text-center text-gray-700 dark:text-gray-300">{e.intentos.length}</td>
                       <td className={`py-3 pr-4 text-center text-lg font-black ${colorCalificacion(e.mejor.calificacion)}`}>{e.mejor.calificacion.toFixed(1)}</td>
                       <td className={`py-3 pr-4 text-center font-bold ${colorCalificacion(e.ultimo.calificacion)}`}>{e.ultimo.calificacion.toFixed(1)}</td>
+                      <td className="py-3 pr-4 text-center text-gray-700 dark:text-gray-300">{practicas[String(e.estudianteId)] || 0}</td>
                       <td className="py-3 text-gray-500 dark:text-gray-400">
                         {formatearFecha(e.ultimo.fecha)}
+                        {e.ultimo.en_papel && (
+                          <span className="flex items-center gap-1 mt-1 text-xs font-bold text-gray-600 dark:text-gray-300" title="Hoja de respuestas impresa, calificada con foto">
+                            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">photo_camera</span> En papel
+                          </span>
+                        )}
+                        {e.ultimo.entrega_automatica && (
+                          <span className="flex items-center gap-1 mt-1 text-xs font-bold text-amber-700 dark:text-amber-400" title="Se acabó el tiempo sin que el estudiante entregara: se calificaron sus respuestas guardadas">
+                            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">schedule_send</span> Entrega automática
+                          </span>
+                        )}
+                        {e.ultimo.fuera_de_tiempo && (
+                          <span className="flex items-center gap-1 mt-1 text-xs font-bold text-amber-700 dark:text-amber-400" title="Se entregó después del tiempo límite o de la fecha límite">
+                            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span> Fuera de tiempo
+                          </span>
+                        )}
                         <button onClick={() => revisarIntento(e.ultimo.id)} className="flex items-center gap-1 mt-1 text-xs text-blue-600 dark:text-blue-400 font-bold bg-transparent border-none cursor-pointer outline-none hover:underline p-0">
                           <span className="material-symbols-outlined text-[16px]">visibility</span> Revisar último
                         </button>
