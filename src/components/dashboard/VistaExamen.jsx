@@ -8,6 +8,8 @@ import BotonPracticar from '../ui/BotonPracticar';
 import RegenerarPregunta from './RegenerarPregunta';
 import { formatearReloj } from '../../utils/configuracion';
 import { textoOpcion } from '../../utils/orden';
+import { TIPOS_PREGUNTA, esCorta, esVerdaderoFalso, estaRespondida, fraccionDeAcierto, nombreTipo, tipoDe } from '../../utils/tipos';
+import RespuestaCorta from '../ui/RespuestaCorta';
 
 /** Indicador del guardado automático de las respuestas en curso. */
 const ESTADOS_GUARDADO = {
@@ -125,8 +127,8 @@ function VistaExamen({
   useEffect(() => { if (agotado) alAgotarse.current?.(); }, [agotado]);
   const pocoTiempo = restante !== null && restante <= 60;
 
-  const nRespondidas = preguntas.filter((_, i) => respuestasUsuario[i] !== undefined).length;
-  const primeraSinResponder = preguntas.findIndex((_, i) => respuestasUsuario[i] === undefined);
+  const nRespondidas = preguntas.filter((_, i) => estaRespondida(respuestasUsuario[i])).length;
+  const primeraSinResponder = preguntas.findIndex((_, i) => !estaRespondida(respuestasUsuario[i]));
 
   // Al entregar, el foco pasa al resumen para que el lector de pantalla lo anuncie.
   const tituloResultado = useRef(null);
@@ -140,8 +142,10 @@ function VistaExamen({
   const calificacionBase10 = resultados.total > 0 ? ((resultados.obtenido / resultados.total) * 10).toFixed(1) : "0.0";
   // Con la corrección oculta no se sabe (ni se muestra) qué preguntas falló
   const conCorreccion = examenTerminado && correccionVisible;
+  // 4.2: en las cortas, `calificacion_corta` es lo que calificó la IA (o el docente); cuenta como fallada si no valió completo
+  const fraccion = (p, i) => fraccionDeAcierto(p, respuestasUsuario[i], p.calificacion_corta);
   const falladas = conCorreccion
-    ? preguntas.map((p, i) => (respuestasUsuario[i] === p.respuesta_correcta ? null : i)).filter((i) => i !== null)
+    ? preguntas.map((p, i) => (fraccion(p, i) >= 1 ? null : i)).filter((i) => i !== null)
     : [];
   const erroresConSeguridad = falladas.filter((i) => seguridad[i] === true).length;
 
@@ -331,7 +335,7 @@ function VistaExamen({
             aria-labelledby={`enunciado-${index}`}
             onFocusCapture={() => setActual(index)}
             onPointerDown={() => setActual(index)}
-            className={`scroll-mt-24 outline-none ${respondiendo && actual === index ? 'ring-2 ring-blue-200 dark:ring-blue-900' : ''} bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-8 border ${conCorreccion ? (respuestasUsuario[index] === pregunta.respuesta_correcta ? 'border-green-200 dark:border-green-800 shadow-sm' : 'border-red-200 dark:border-red-800 shadow-sm') : 'border-gray-100 dark:border-gray-700 shadow-sm'}`}>
+            className={`scroll-mt-24 outline-none ${respondiendo && actual === index ? 'ring-2 ring-blue-200 dark:ring-blue-900' : ''} bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-8 border ${conCorreccion ? (fraccion(pregunta, index) >= 1 ? 'border-green-200 dark:border-green-800 shadow-sm' : 'border-red-200 dark:border-red-800 shadow-sm') : 'border-gray-100 dark:border-gray-700 shadow-sm'}`}>
             
             <div className="flex justify-between items-start mb-6 gap-3 sm:gap-4">
               <div className="flex gap-3 sm:gap-4 w-full min-w-0">
@@ -363,6 +367,9 @@ function VistaExamen({
                       <span className="inline-block bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold px-2.5 py-1 rounded-full border border-blue-100 dark:border-blue-800">
                        {pregunta.puntuacion || 1} {Number(pregunta.puntuacion || 1) === 1 ? 'Punto' : 'Puntos'}
                       </span>
+                      {tipoDe(pregunta) !== 'opcion_multiple' && (
+                        <span className="inline-block ml-2 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs font-bold px-2.5 py-1 rounded-full">{nombreTipo(pregunta)}</span>
+                      )}
                     </div>
                   )}
 
@@ -388,7 +395,24 @@ function VistaExamen({
               )}
             </div>
 
+            {/* RESPUESTA CORTA (4.2) */}
+            {esCorta(pregunta) && (
+              <div className="sm:pl-14">
+                <RespuestaCorta
+                  id={`respuesta-${index}`}
+                  pregunta={pregunta}
+                  modo={modoEdicion ? 'editar' : respondiendo ? 'responder' : examenTerminado ? (conCorreccion ? 'corregida' : 'sin_correccion') : 'vista'}
+                  valor={respuestasUsuario[index] ?? ''}
+                  onCambiar={(texto) => seleccionarOpcion(index, texto)}
+                  onCambiarModelo={(texto) => actualizarPregunta(index, 'respuesta_correcta', texto)}
+                  corta={pregunta.calificacion_corta}
+                  deshabilitado={entregando}
+                />
+              </div>
+            )}
+
             {/* OPCIONES DE RESPUESTA */}
+            {!esCorta(pregunta) && (
             <div
               className="sm:pl-14 space-y-3"
               role={modoEdicion ? undefined : 'radiogroup'}
@@ -435,13 +459,17 @@ function VistaExamen({
                       <div className={`w-5 h-5 rounded-full border-2 flex shrink-0 items-center justify-center ${esCorrecta ? 'border-blue-600 bg-blue-600' : 'border-gray-300'}`}>
                         {esCorrecta ? <div className="w-2 h-2 bg-white rounded-full"></div> : null}
                       </div>
-                      <input
-                        type="text"
-                        value={opcion}
-                        aria-label={`Opción ${i + 1}`}
-                        onChange={(e) => actualizarOpcion(index, i, e.target.value)}
-                        className="w-full bg-transparent outline-none text-gray-800 dark:text-gray-100"
-                      />
+                      {esVerdaderoFalso(pregunta) ? (
+                        <span className="text-gray-800 dark:text-gray-100">{opcion}</span>
+                      ) : (
+                        <input
+                          type="text"
+                          value={opcion}
+                          aria-label={`Opción ${i + 1}`}
+                          onChange={(e) => actualizarOpcion(index, i, e.target.value)}
+                          className="w-full bg-transparent outline-none text-gray-800 dark:text-gray-100"
+                        />
+                      )}
                     </div>
                     ) : (
                     <button
@@ -479,6 +507,7 @@ function VistaExamen({
                 );
               })}
             </div>
+            )}
 
             {/* REGENERAR CON IA (docente, en edición) */}
             {modoEdicion && reemplazarPregunta && (
@@ -505,7 +534,7 @@ function VistaExamen({
             {rol === 'estudiante' && !modoEdicion && marcarSeguridad && (
               <div className="mt-4 sm:pl-14">
                 {examenTerminado ? (conCorreccion &&
-                  <EtiquetaSeguridad valor={seguridad[index]} acerto={respuestasUsuario[index] === pregunta.respuesta_correcta} />
+                  <EtiquetaSeguridad valor={seguridad[index]} acerto={fraccion(pregunta, index) >= 1} />
                 ) : (
                   <SelectorSeguridad valor={seguridad[index]} onCambiar={(valor) => marcarSeguridad(index, valor)} deshabilitado={entregando} />
                 )}
@@ -518,7 +547,7 @@ function VistaExamen({
                 <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-5 border border-yellow-100 dark:border-yellow-800/50">
                   <h4 className="flex items-center gap-2 font-bold text-yellow-800 dark:text-yellow-300 mb-2">
                     <span className="material-symbols-outlined text-[20px]">lightbulb</span> 
-                    {modoEdicion ? 'Retroalimentación Pedagógica (la ve el estudiante al entregar):'
+                    {modoEdicion ? (esCorta(pregunta) ? 'Criterio de calificación (qué debe mencionar; lo ve el estudiante al entregar):' : 'Retroalimentación Pedagógica (la ve el estudiante al entregar):')
                       : rol === 'estudiante' ? 'Retroalimentación:' : 'Justificación de la IA:'}
                   </h4>
                   {modoEdicion ? (
@@ -539,7 +568,7 @@ function VistaExamen({
               <div className="mt-4 sm:pl-14">
                 <FuenteDocumento
                   fuente={pregunta.fuente}
-                  fallo={examenTerminado && respuestasUsuario[index] !== pregunta.respuesta_correcta}
+                  fallo={examenTerminado && fraccion(pregunta, index) < 1}
                   onCambiar={modoEdicion ? (fuente) => actualizarPregunta(index, 'fuente', fuente) : undefined}
                   onQuitar={modoEdicion ? () => actualizarPregunta(index, 'fuente', null) : undefined}
                 />
@@ -551,9 +580,19 @@ function VistaExamen({
 
       {/* BOTÓN PARA AGREGAR PREGUNTA (MODO EDICIÓN) */}
       {modoEdicion && (
-        <button onClick={agregarPreguntaVacia} className="w-full py-4 mb-10 border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 font-bold rounded-2xl hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-blue-400 hover:text-blue-600 transition-colors flex items-center justify-center gap-2 outline-none cursor-pointer">
-          <span className="material-symbols-outlined">add_circle</span> Agregar Pregunta Manual
-        </button>
+        <div className="mb-10 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl p-4">
+          <p className="flex items-center justify-center gap-2 font-bold text-gray-500 dark:text-gray-400 mb-3">
+            <span className="material-symbols-outlined" aria-hidden="true">add_circle</span> Agregar pregunta manual
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {TIPOS_PREGUNTA.map((tipo) => (
+              <button key={tipo.valor} type="button" onClick={() => agregarPreguntaVacia(tipo.valor)}
+                className="flex items-center gap-1.5 py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:border-blue-400 hover:text-blue-600 font-bold text-sm cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{tipo.icono}</span> {tipo.texto}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* BOTÓN DE ENTREGAR PARA ESTUDIANTE */}

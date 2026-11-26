@@ -3,6 +3,9 @@ import { estudiantesParaHojas, leerHoja, registrarHoja } from '../../api/cuestio
 import { puntosDePregunta } from '../../utils/calificar';
 import { reducirFoto } from '../../utils/imagen';
 import { letra } from '../../utils/exportarExamen';
+import { esCorta } from '../../utils/tipos';
+
+const PUNTAJES_CORTA = [{ valor: 0, texto: '0' }, { valor: 0.5, texto: '½' }, { valor: 1, texto: '1' }];
 
 const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm';
 const botonFoto = 'flex items-center justify-center gap-2 py-3 px-5 rounded-xl font-bold cursor-pointer outline-none focus-within:ring-2 focus-within:ring-blue-400';
@@ -27,6 +30,7 @@ function VistaCalificarHojas({ examen, volver }) {
   const [cola, setCola] = useState([]);            // fotos pendientes
   const [actual, setActual] = useState(null);      // { archivo, estado: 'leyendo'|'listo'|'error', vista, lectura, error }
   const [respuestas, setRespuestas] = useState({}); // { índice de pregunta: índice de opción | null } (editable)
+  const [cortas, setCortas] = useState({}); // 4.2: { índice: 0 | 0.5 | 1 } de las respuestas escritas, las califica el docente
   const [estudianteId, setEstudianteId] = useState('');
   const [registrando, setRegistrando] = useState(false);
   const [registrados, setRegistrados] = useState([]);
@@ -47,6 +51,7 @@ function VistaCalificarHojas({ examen, volver }) {
     try {
       const datos = await leerHoja(examen.id, await reducirFoto(archivo));
       setRespuestas(Object.fromEntries(datos.lectura.map((r) => [r.pregunta, r.indice])));
+      setCortas({});
       setActual({ archivo, estado: 'listo', vista: datos.vista, lectura: datos.lectura });
     } catch (err) {
       setActual({ archivo, estado: 'error', error: err.message });
@@ -72,7 +77,7 @@ function VistaCalificarHojas({ examen, volver }) {
     setRegistrando(true);
     setErrorRegistro(null);
     try {
-      const { intento, nombre_estudiante: nombre } = await registrarHoja(examen.id, { estudianteId: Number(estudianteId), respuestas });
+      const { intento, nombre_estudiante: nombre } = await registrarHoja(examen.id, { estudianteId: Number(estudianteId), respuestas, cortas });
       setRegistrados((r) => [{ id: intento.id, nombre, calificacion: intento.calificacion }, ...r]);
       setEstudiantes((lista) => lista.map((e) => (e.id === Number(estudianteId) ? { ...e, intentos_en_papel: e.intentos_en_papel + 1 } : e)));
       siguiente();
@@ -85,9 +90,10 @@ function VistaCalificarHojas({ examen, volver }) {
 
   // Calificación con lo que está marcado ahora (el servidor la vuelve a calcular al registrar)
   const total = preguntas.reduce((s, p) => s + puntosDePregunta(p), 0);
-  const obtenido = preguntas.reduce((s, p, i) =>
-    s + (respuestas[i] != null && p.opciones[respuestas[i]] === p.respuesta_correcta ? puntosDePregunta(p) : 0), 0);
-  const porRevisar = actual?.lectura?.filter((r) => r.estado !== 'ok').length ?? 0;
+  const obtenido = preguntas.reduce((s, p, i) => s + (esCorta(p)
+    ? (cortas[i] ?? 0) * puntosDePregunta(p)
+    : (respuestas[i] != null && p.opciones[respuestas[i]] === p.respuesta_correcta ? puntosDePregunta(p) : 0)), 0);
+  const porRevisar = actual?.lectura?.filter((r, i) => r.estado !== 'ok' && !esCorta(preguntas[i])).length ?? 0;
   const elegido = estudiantes?.find((e) => e.id === Number(estudianteId));
 
   const encabezado = (
@@ -191,6 +197,21 @@ function VistaCalificarHojas({ examen, volver }) {
                     return (
                       <li key={i} className={`flex flex-wrap items-center gap-2 px-3 py-2 ${estado !== 'ok' ? 'bg-amber-50/60 dark:bg-amber-900/10' : ''}`}>
                         <span className="w-7 text-right font-bold text-gray-700 dark:text-gray-200">{i + 1}.</span>
+                        {esCorta(p) ? (
+                          <div role="radiogroup" aria-label={`Pregunta ${i + 1}, respuesta escrita: puntaje`} className="flex items-center gap-1.5">
+                            <span className="text-xs text-gray-500 dark:text-gray-400 mr-1">Escrita:</span>
+                            {PUNTAJES_CORTA.map((puntaje) => {
+                              const marcado = (cortas[i] ?? 0) === puntaje.valor;
+                              return (
+                                <button key={puntaje.valor} type="button" role="radio" aria-checked={marcado}
+                                  onClick={() => setCortas((c) => ({ ...c, [i]: puntaje.valor }))}
+                                  className={`w-9 h-8 rounded-lg border-2 text-xs font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${marcado ? 'border-purple-600 bg-purple-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
+                                  {puntaje.texto}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : (
                         <div role="radiogroup" aria-label={`Pregunta ${i + 1}`} className="flex gap-1.5">
                           {p.opciones.map((_, j) => {
                             const marcada = respuestas[i] === j;
@@ -203,7 +224,8 @@ function VistaCalificarHojas({ examen, volver }) {
                             );
                           })}
                         </div>
-                        {ESTADOS[estado] && <span className={`text-[11px] font-bold rounded-full px-2 py-0.5 ${ESTADOS[estado].clase}`}>{ESTADOS[estado].texto}</span>}
+                        )}
+                        {!esCorta(p) && ESTADOS[estado] && <span className={`text-[11px] font-bold rounded-full px-2 py-0.5 ${ESTADOS[estado].clase}`}>{ESTADOS[estado].texto}</span>}
                         {respuestas[i] != null && p.opciones[respuestas[i]] === p.respuesta_correcta && (
                           <span className="material-symbols-outlined text-[18px] text-green-600 dark:text-green-400 ml-auto" aria-label="Correcta">check</span>
                         )}
@@ -211,7 +233,10 @@ function VistaCalificarHojas({ examen, volver }) {
                     );
                   })}
                 </ol>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">Toca una letra para cambiar la respuesta; tócala otra vez para dejarla en blanco.</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                  Toca una letra para cambiar la respuesta; tócala otra vez para dejarla en blanco.
+                  {preguntas.some(esCorta) && ' Las respuestas escritas no se leen con la foto: califícalas tú (0, ½ o 1) al revisar el examen.'}
+                </p>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 mt-5">
                   <p className="text-sm text-gray-700 dark:text-gray-200">

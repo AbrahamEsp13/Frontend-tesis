@@ -2,6 +2,7 @@ import { useState } from 'react';
 import * as api from '../api/cuestionarios';
 import { useSesion } from '../context/sesion';
 import { COMPLEJIDAD_PREDETERMINADA } from '../utils/complejidad';
+import { OPCION_MULTIPLE } from '../utils/tipos';
 
 /**
  * Formulario "Crear examen" y la llamada a la IA.
@@ -18,6 +19,11 @@ export function useGenerador({ notificar, onGenerado }) {
   const [materia, setMateria] = useState('');
   const [archivo, setArchivo] = useState(null);
   const [numPreguntas, setNumPreguntas] = useState(5);
+  // 4.2: tipos de pregunta a generar (al menos uno)
+  const [tipos, setTipos] = useState([OPCION_MULTIPLE]);
+  const alternarTipo = (tipo) => setTipos((actuales) => (actuales.includes(tipo)
+    ? (actuales.length > 1 ? actuales.filter((t) => t !== tipo) : actuales)
+    : [...actuales, tipo]));
   const [cargando, setCargando] = useState(false);
 
   const validar = () => {
@@ -37,7 +43,7 @@ export function useGenerador({ notificar, onGenerado }) {
     setCargando(true);
     try {
       // Si el backend responde con error (p. ej. créditos agotados), api lanza su 'detail'
-      const resultado = await api.generarCuestionario({ archivo, numPreguntas, nombreExamen, materia, complejidad });
+      const resultado = await api.generarCuestionario({ archivo, numPreguntas, nombreExamen, materia, complejidad, tipos });
 
       notificar('¡Cuestionario Generado!', 'La IA ha procesado el PDF. Ve a tu historial para revisarlo y publicarlo.', 'exito');
 
@@ -64,6 +70,7 @@ export function useGenerador({ notificar, onGenerado }) {
     materia, setMateria,
     numPreguntas, setNumPreguntas,
     complejidad, setComplejidad,
+    tipos, alternarTipo,
     archivo, setArchivo,
     cargando,
     generarCuestionario,

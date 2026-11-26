@@ -1,5 +1,6 @@
 import { puntosDePregunta } from './calificar';
 import { textoPaginas } from './fuente';
+import { esCorta, esVerdaderoFalso, nombreTipo } from './tipos';
 
 // Exportar un examen (4.5): clave en .txt, Moodle (GIFT) y CSV de preguntas.
 // La versión impresa (PDF) se arma en components/impresion.
@@ -42,9 +43,9 @@ function descargar(nombre, contenido, tipo) {
 export function textoDelExamen(registro) {
   let contenido = `EXAMEN: ${tituloDe(registro)}\nGenerado por QuizAI\n========================\n\n`;
   registro.preguntas_json.forEach((p, indice) => {
-    contenido += `${indice + 1}. ${p.pregunta}\n`;
-    p.opciones.forEach((op) => { contenido += `   [  ] ${op}\n`; });
-    contenido += `\n   CLAVE: ${p.respuesta_correcta}\n   Valor: ${puntosDePregunta(p)} puntos\n   Retroalimentación: ${p.justificacion_pedagogica}\n`;
+    contenido += `${indice + 1}. ${p.pregunta}${esCorta(p) || esVerdaderoFalso(p) ? ` (${nombreTipo(p)})` : ''}\n`;
+    (p.opciones || []).forEach((op) => { contenido += `   [  ] ${op}\n`; });
+    contenido += `\n   ${esCorta(p) ? 'RESPUESTA MODELO' : 'CLAVE'}: ${p.respuesta_correcta}\n   Valor: ${puntosDePregunta(p)} puntos\n   Retroalimentación: ${p.justificacion_pedagogica}\n`;
     if (p.fuente) contenido += `   Fuente (${textoPaginas(p.fuente)}): ${p.fuente.texto.replace(/\s+/g, ' ')}\n`;
     contenido += `------------------------\n\n`;
   });
@@ -70,8 +71,15 @@ export function textoGift(registro) {
     const correcta = (p.opciones || []).indexOf(p.respuesta_correcta);
     lineas.push(`// Pregunta ${indice + 1}: ${puntosDePregunta(p)} ${puntosDePregunta(p) === 1 ? 'punto' : 'puntos'}`);
     lineas.push(`::Pregunta ${indice + 1}:: ${escaparGift(p.pregunta)} {`);
-    opciones.forEach((op, i) => lineas.push(`  ${i === correcta ? '=' : '~'}${escaparGift(op)}`));
-    if (p.justificacion_pedagogica) lineas.push(`  ####${escaparGift(p.justificacion_pedagogica)}`);
+    if (esVerdaderoFalso(p)) {
+      lineas.push(`  ${p.respuesta_correcta === 'Verdadero' ? 'TRUE' : 'FALSE'}`); // tipo Verdadero/Falso de Moodle
+    } else if (esCorta(p)) {
+      // Ensayo: Moodle no califica bien respuestas abiertas por coincidencia; la respuesta modelo va como retroalimentación
+      lineas.push(`  ####Respuesta modelo: ${escaparGift(p.respuesta_correcta)}. ${escaparGift(p.justificacion_pedagogica)}`);
+    } else {
+      opciones.forEach((op, i) => lineas.push(`  ${i === correcta ? '=' : '~'}${escaparGift(op)}`));
+    }
+    if (p.justificacion_pedagogica && !esCorta(p)) lineas.push(`  ####${escaparGift(p.justificacion_pedagogica)}`);
     lineas.push('}', '');
   });
   return lineas.join('\n');
@@ -87,13 +95,13 @@ export function exportarGift(registro) {
 export function textoCsvPreguntas(registro) {
   const celda = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const maxOpciones = Math.max(0, ...registro.preguntas_json.map((p) => (p.opciones || []).length));
-  const encabezado = ['Número', 'Pregunta', ...Array.from({ length: maxOpciones }, (_, i) => `Opción ${letra(i)}`),
+  const encabezado = ['Número', 'Tipo', 'Pregunta', ...Array.from({ length: maxOpciones }, (_, i) => `Opción ${letra(i)}`),
     'Respuesta correcta', 'Texto de la respuesta', 'Puntos', 'Retroalimentación', 'Página del material'];
   const filas = registro.preguntas_json.map((p, indice) => {
     const opciones = opcionesSinLetra(p);
     const correcta = (p.opciones || []).indexOf(p.respuesta_correcta);
     return [
-      indice + 1, p.pregunta, ...Array.from({ length: maxOpciones }, (_, i) => opciones[i] ?? ''),
+      indice + 1, nombreTipo(p), p.pregunta, ...Array.from({ length: maxOpciones }, (_, i) => opciones[i] ?? ''),
       letraCorrecta(p), correcta >= 0 ? opciones[correcta] : p.respuesta_correcta,
       puntosDePregunta(p), p.justificacion_pedagogica, p.fuente ? textoPaginas(p.fuente) : '',
     ];

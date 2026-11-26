@@ -13,9 +13,10 @@ export const listarComunidad = async () => {
   return resultado?.data || [];
 };
 
-export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, materia, complejidad }) => {
+export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, materia, complejidad, tipos }) => {
   const formData = new FormData();
   if (complejidad) formData.append('complejidad', complejidad);
+  if (tipos?.length) formData.append('tipos', tipos.join(','));
   formData.append('nombre_examen', nombreExamen);
   formData.append('materia', materia);
   formData.append('archivo', archivo);
@@ -111,6 +112,10 @@ export const listarIntentos = async (id) => {
   };
 };
 
+/** Docente: califica o corrige una respuesta corta (puntaje 0, 0.5 o 1). Devuelve { intento } recalculado. */
+export const corregirRespuestaCorta = (intentoId, indice, { puntaje, comentario }) =>
+  request(`/api/intentos/${intentoId}/respuestas-cortas/${indice}`, { method: 'PUT', body: { puntaje, comentario } });
+
 /** Estudiante: reporta una pregunta de un intento propio. motivo: ver utils/reportes.js. */
 export const reportarPregunta = (intentoId, { pregunta, motivo, comentario }) =>
   request(`/api/intentos/${intentoId}/reportes`, { method: 'POST', body: { pregunta, motivo, comentario } });
@@ -135,6 +140,7 @@ export const regenerarPregunta = (cuestionarioId, pregunta, { motivo = null, ind
         justificacion_pedagogica: pregunta.justificacion_pedagogica,
         puntuacion: pregunta.puntuacion,
         fuente: pregunta.fuente ?? null,
+        tipo: pregunta.tipo ?? null, // 4.2: la nueva es del mismo tipo
       },
       motivo,
       indicaciones,
@@ -168,5 +174,5 @@ export const leerHoja = (id, foto) => {
 };
 
 /** Docente: registra el intento en papel. respuestas = { índice de pregunta: índice de opción | null }. */
-export const registrarHoja = (id, { estudianteId, respuestas }) =>
-  request(`/api/cuestionarios/${id}/hojas/registrar`, { method: 'POST', body: { estudiante_id: estudianteId, respuestas } });
+export const registrarHoja = (id, { estudianteId, respuestas, cortas = {} }) =>
+  request(`/api/cuestionarios/${id}/hojas/registrar`, { method: 'POST', body: { estudiante_id: estudianteId, respuestas, cortas } });

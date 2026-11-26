@@ -1,14 +1,8 @@
 import { useState } from 'react';
 import * as api from '../api/cuestionarios';
 
-const nuevaPregunta = () => ({
-  pregunta: 'Nueva pregunta...',
-  opciones: ['Opción 1', 'Opción 2', 'Opción 3', 'Opción 4'],
-  respuesta_correcta: 'Opción 1',
-  justificacion_pedagogica: '...',
-  puntuacion: 1,
-  origen: 'manual', // no la generó la IA: no cuenta en la calidad del generador
-});
+// Las preguntas nuevas llevan origen 'manual': no las generó la IA y no cuentan en la calidad del generador
+import { preguntaNueva } from '../utils/tipos';
 
 /**
  * Examen abierto (vista previa / edición del docente o intento del estudiante).
@@ -52,7 +46,8 @@ export function useEditorExamen({ notificar, onGuardado }) {
   const reemplazarPregunta = (indice, nueva) =>
     cambiarPreguntas((preguntas) => preguntas.map((p, i) => (i === indice ? { ...nueva } : p)));
 
-  const agregarPregunta = () => cambiarPreguntas((preguntas) => [...preguntas, nuevaPregunta()]);
+  /** tipo: 'opcion_multiple' | 'verdadero_falso' | 'respuesta_corta' (4.2). */
+  const agregarPregunta = (tipo) => cambiarPreguntas((preguntas) => [...preguntas, preguntaNueva(tipo)]);
 
   const eliminarPregunta = (indice) => cambiarPreguntas((preguntas) => preguntas.filter((_, i) => i !== indice));
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { APROBATORIA, formatearFecha, formatearTiempo, erroresConSeguridad } from '../../utils/estadisticas';
 import { puntosDePregunta } from '../../utils/calificar';
 import FuenteDocumento from '../ui/FuenteDocumento';
@@ -7,6 +7,44 @@ import ReportarPregunta from './ReportarPregunta';
 import BotonPracticar from '../ui/BotonPracticar';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { enOrdenDelIntento, textoOpcion } from '../../utils/orden';
+import { esCorta, fraccionDeAcierto, fraccionEnIntento } from '../../utils/tipos';
+import RespuestaCorta from '../ui/RespuestaCorta';
+
+const PUNTAJES = [{ valor: 0, texto: '0' }, { valor: 0.5, texto: '½' }, { valor: 1, texto: '1' }];
+
+/** Docente: cambia la calificación de una respuesta corta (la de la IA o la que quedó pendiente). */
+function CorregirCorta({ corta, corregir }) {
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState(null);
+  const elegir = async (puntaje) => {
+    setGuardando(true);
+    setError(null);
+    try {
+      await corregir(puntaje);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setGuardando(false);
+    }
+  };
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+      <span className="font-bold text-gray-600 dark:text-gray-300">
+        {corta?.estado === 'pendiente' ? 'Califícala:' : 'Cambiar calificación:'}
+      </span>
+      {PUNTAJES.map((p) => {
+        const actual = corta && corta.estado !== 'pendiente' && Number(corta.puntaje) === p.valor;
+        return (
+          <button key={p.valor} type="button" disabled={guardando} aria-pressed={actual} onClick={() => elegir(p.valor)}
+            className={`w-10 h-9 rounded-lg border-2 font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-50 ${actual ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}>
+            {p.texto}
+          </button>
+        );
+      })}
+      {error && <span className="text-red-600 dark:text-red-400 font-bold" role="alert">{error}</span>}
+    </div>
+  );
+}
 
 const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
 
@@ -14,8 +52,9 @@ const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 da
  * Revisión de solo lectura de un intento entregado: respuestas elegidas, clave y retroalimentación.
  * `reportar(intentoId, { pregunta, motivo, comentario })`: solo el estudiante (muestra "Reportar pregunta").
  * `practicar`: solo el estudiante; muestra "Practicar lo que fallé" si falló alguna pregunta.
+ * `corregirCorta(indice, puntaje)`: solo el docente; califica o corrige una respuesta corta (4.2).
  */
-function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false }) {
+function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, corregirCorta }) {
   if (error) {
     return (
       <div className={`${tarjeta} p-10 text-center`}>
@@ -34,7 +73,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
 
   const { intento, examen } = revision;
   const preguntas = examen.preguntas_json;
-  const aciertos = preguntas.filter((p, i) => intento.respuestas[String(i)] === p.respuesta_correcta).length;
+  const aciertos = preguntas.filter((p, i) => fraccionEnIntento(p, intento, i) >= 1).length;
   const aprobado = intento.calificacion >= APROBATORIA;
   const indicoSeguridad = Object.keys(intento.seguridad || {}).length > 0;
   const erroresSeguros = erroresConSeguridad(preguntas, intento);
@@ -110,9 +149,12 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
         {/* En el orden en que lo vio el estudiante (2.6); `indice` es el original (respuestas, reportes) */}
         {enOrdenDelIntento(preguntas, intento.orden).map(({ pregunta, indice, opciones, barajadas }, posicion) => {
           const elegida = intento.respuestas[String(indice)];
-          const acerto = elegida === pregunta.respuesta_correcta;
+          const corta = intento.respuestas_cortas?.[String(indice)];
+          const fraccion = fraccionDeAcierto(pregunta, elegida, corta);
+          const acerto = fraccion >= 1;
+          const parcial = fraccion > 0 && fraccion < 1;
           return (
-            <div key={indice} className={`${tarjeta} p-6 border-l-4 ${!visibles ? 'border-l-gray-300 dark:border-l-gray-600' : acerto ? 'border-l-green-500' : 'border-l-red-500'}`}>
+            <div key={indice} className={`${tarjeta} p-6 border-l-4 ${!visibles ? 'border-l-gray-300 dark:border-l-gray-600' : acerto ? 'border-l-green-500' : parcial ? 'border-l-amber-500' : 'border-l-red-500'}`}>
               <div className="flex justify-between gap-4 mb-4">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">
                   <span className="text-blue-600 dark:text-blue-400 mr-2">{posicion + 1}.</span>{pregunta.pregunta}
@@ -121,15 +163,21 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
                   )}
                 </h3>
                 {visibles ? (
-                  <span className={`flex items-center gap-1 text-sm font-bold whitespace-nowrap ${acerto ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                    <span className="material-symbols-outlined text-[18px]">{acerto ? 'check_circle' : 'cancel'}</span>
-                    {acerto ? `+${puntosDePregunta(pregunta)}` : '0'} / {puntosDePregunta(pregunta)} pts
+                  <span className={`flex items-center gap-1 text-sm font-bold whitespace-nowrap ${acerto ? 'text-green-600 dark:text-green-400' : parcial ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>
+                    <span className="material-symbols-outlined text-[18px]">{acerto ? 'check_circle' : parcial ? 'contrast' : 'cancel'}</span>
+                    {fraccion > 0 ? `+${Math.round(puntosDePregunta(pregunta) * fraccion * 100) / 100}` : '0'} / {puntosDePregunta(pregunta)} pts
                   </span>
                 ) : (
                   <span className="text-sm font-bold whitespace-nowrap text-gray-500 dark:text-gray-400">{puntosDePregunta(pregunta)} pts</span>
                 )}
               </div>
 
+              {esCorta(pregunta) ? (
+                <>
+                  <RespuestaCorta pregunta={pregunta} modo={visibles ? 'corregida' : 'sin_correccion'} valor={elegida ?? corta?.texto ?? ''} corta={corta} />
+                  {corregirCorta && <CorregirCorta corta={corta} corregir={(puntaje) => corregirCorta(indice, puntaje)} />}
+                </>
+              ) : (
               <ul className="space-y-2">
                 {opciones.map(({ texto: opcion, posicion: i }) => {
                   const esCorrecta = opcion === pregunta.respuesta_correcta;
@@ -153,7 +201,8 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
                   );
                 })}
               </ul>
-              {elegida === undefined && (
+              )}
+              {!esCorta(pregunta) && elegida === undefined && (
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">No respondiste esta pregunta.</p>
               )}
               <div className="mt-3 empty:hidden">

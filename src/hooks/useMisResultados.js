@@ -43,8 +43,12 @@ export function useRevisionIntento(intentoId) {
     return () => { vigente = false; };
   }, [intentoId]);
 
+  /** Reemplaza el intento (p. ej. después de que el docente corrige una respuesta corta). */
+  const actualizarIntento = (intento) =>
+    setEstado((previo) => (previo.revision ? { ...previo, revision: { ...previo.revision, intento } } : previo));
+
   const actual = estado.id === intentoId;
-  return { revision: actual ? estado.revision : null, error: actual ? estado.error : null };
+  return { revision: actual ? estado.revision : null, error: actual ? estado.error : null, actualizarIntento };
 }
 
 export default useMisResultados;

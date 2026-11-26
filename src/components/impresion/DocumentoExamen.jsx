@@ -3,7 +3,17 @@ import EncabezadoHoja from './EncabezadoHoja';
 import { puntosDePregunta } from '../../utils/calificar';
 import { textoPaginas } from '../../utils/fuente';
 import { letra, letraCorrecta, opcionesSinLetra } from '../../utils/exportarExamen';
-import { ANCHO, DIAMETRO, MARCA, MARCA_GRANDE, disposicionHoja } from '../../utils/hojaRespuestas';
+import { ALTO_FILA, ANCHO, DIAMETRO, FILAS_POR_COLUMNA, MARCA, MARCA_GRANDE, MARGEN_ARRIBA, X_PRIMER_CIRCULO, disposicionHoja } from '../../utils/hojaRespuestas';
+import { esCorta } from '../../utils/tipos';
+
+/** Renglones para escribir la respuesta corta (4.2). */
+function Renglones({ cantidad = 3 }) {
+  return (
+    <div className="mt-[2mm] ml-[6mm] space-y-[1mm]">
+      {Array.from({ length: cantidad }, (_, i) => <div key={i} className="h-[7mm] border-b border-gray-500"></div>)}
+    </div>
+  );
+}
 
 const textoPuntos = (p) => `${puntosDePregunta(p)} ${puntosDePregunta(p) === 1 ? 'pt' : 'pts'}`;
 const saltoDePagina = { breakBefore: 'page' };
@@ -25,14 +35,16 @@ function Preguntas({ examen }) {
           <p className="font-semibold leading-snug">
             {i + 1}. {p.pregunta} <span className="font-normal text-gray-600 text-[9pt]">({textoPuntos(p)})</span>
           </p>
-          <ul className="mt-[2mm] ml-[6mm] space-y-[1.5mm]">
-            {opcionesSinLetra(p).map((op, j) => (
-              <li key={j} className="flex items-start gap-[2mm] leading-snug">
-                <Circulo>{letra(j)}</Circulo>
-                <span>{op}</span>
-              </li>
-            ))}
-          </ul>
+          {esCorta(p) ? <Renglones /> : (
+            <ul className="mt-[2mm] ml-[6mm] space-y-[1.5mm]">
+              {opcionesSinLetra(p).map((op, j) => (
+                <li key={j} className="flex items-start gap-[2mm] leading-snug">
+                  <Circulo>{letra(j)}</Circulo>
+                  <span>{op}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </li>
       ))}
     </ol>
@@ -62,12 +74,21 @@ function HojaRespuestasLegible({ geometria }) {
         {marcas.map((m, i) => (
           <span key={i} className="absolute bg-black" style={{ left: mm(m.x), top: mm(m.y), width: mm(m.lado), height: mm(m.lado) }}></span>
         ))}
-        {geometria.centros.map((circulos, i) => (
+        {geometria.centros.map((circulos, i) => {
+          // Posición del renglón (también para las cortas, que no tienen círculos)
+          const x0 = Math.floor(i / FILAS_POR_COLUMNA) * geometria.anchoColumna + X_PRIMER_CIRCULO;
+          const y = MARGEN_ARRIBA + (i % FILAS_POR_COLUMNA) * ALTO_FILA + ALTO_FILA / 2;
+          return (
           <React.Fragment key={i}>
             <span className="absolute text-right font-bold text-[9pt] leading-none"
-              style={{ left: mm(circulos[0][0] - DIAMETRO / 2 - 10), width: mm(8), top: mm(circulos[0][1] - 1.6) }}>
+              style={{ left: mm(x0 - 10), width: mm(8), top: mm(y - 1.6) }}>
               {i + 1}
             </span>
+            {circulos.length === 0 && (
+              <span className="absolute text-[7.5pt] italic leading-none" style={{ left: mm(x0), top: mm(y - 1.4), color: '#666' }}>
+                Respuesta escrita
+              </span>
+            )}
             {circulos.map(([x, y], j) => (
               <span key={j} className="absolute rounded-full border border-black flex items-center justify-center text-[6.5pt] font-bold"
                 style={{ left: mm(x - DIAMETRO / 2), top: mm(y - DIAMETRO / 2), width: mm(DIAMETRO), height: mm(DIAMETRO), color: '#c0c0c0', boxSizing: 'border-box' }}>
@@ -75,7 +96,8 @@ function HojaRespuestasLegible({ geometria }) {
               </span>
             ))}
           </React.Fragment>
-        ))}
+          );
+        })}
       </div>
     </>
   );
@@ -94,7 +116,9 @@ function HojaRespuestas({ examen }) {
         {preguntas.map((p, i) => (
           <div key={i} className="flex items-center gap-[2.5mm] py-[1.6mm] border-b border-gray-200" style={{ breakInside: 'avoid' }}>
             <span className="w-[8mm] text-right font-bold">{i + 1}.</span>
-            {(p.opciones || []).map((_, j) => <Circulo key={j} grande>{letra(j)}</Circulo>)}
+            {esCorta(p)
+              ? <span className="text-[8pt] italic text-gray-600">Respuesta escrita</span>
+              : (p.opciones || []).map((_, j) => <Circulo key={j} grande>{letra(j)}</Circulo>)}
           </div>
         ))}
       </div>
@@ -122,7 +146,11 @@ function Clave({ examen }) {
           return (
             <tr key={i} className="border-b border-gray-300 align-top" style={{ breakInside: 'avoid' }}>
               <td className="py-[1.5mm] pr-[2mm] font-bold">{i + 1}</td>
-              <td className="py-[1.5mm] pr-[2mm]"><span className="font-bold">{letraCorrecta(p) || '?'})</span> {correcta >= 0 ? opciones[correcta] : p.respuesta_correcta}</td>
+              <td className="py-[1.5mm] pr-[2mm]">
+                {esCorta(p)
+                  ? <><span className="font-bold">Modelo:</span> {p.respuesta_correcta}</>
+                  : <><span className="font-bold">{letraCorrecta(p) || '?'})</span> {correcta >= 0 ? opciones[correcta] : p.respuesta_correcta}</>}
+              </td>
               <td className="py-[1.5mm] pr-[2mm]">{puntosDePregunta(p)}</td>
               <td className="py-[1.5mm] pr-[2mm]">{p.justificacion_pedagogica}</td>
               <td className="py-[1.5mm]">{p.fuente ? textoPaginas(p.fuente) : ''}</td>

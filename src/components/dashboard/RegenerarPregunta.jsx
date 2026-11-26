@@ -125,6 +125,11 @@ function RegenerarPregunta({ examenId, pregunta, reemplazar }) {
               );
             })}
           </ul>
+          {propuesta.opciones.length === 0 && (
+            <p className="text-sm p-2 rounded-lg border border-green-400 bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 mb-3">
+              <span className="font-bold">Respuesta modelo:</span> {propuesta.respuesta_correcta}
+            </p>
+          )}
           {propuesta.justificacion_pedagogica && (
             <p className="text-xs text-yellow-900 dark:text-yellow-200 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-2.5 mb-3">{propuesta.justificacion_pedagogica}</p>
           )}

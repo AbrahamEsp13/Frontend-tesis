@@ -1,4 +1,5 @@
 // Cálculos para la vista de resultados del docente (a partir de los intentos del backend).
+import { esCorta, fraccionEnIntento } from './tipos';
 
 export const APROBATORIA = 6; // misma frontera que el color verde/rojo del examen
 
@@ -109,10 +110,10 @@ export function estadisticasPorPregunta(preguntas, intentos) {
       respondidas += 1;
       const seguro = intento.seguridad?.[clave];
       if (seguro !== undefined) conSeguridad += 1;
-      if (elegida === pregunta.respuesta_correcta) {
-        aciertos += 1;
-      } else {
-        conteo[elegida] = (conteo[elegida] || 0) + 1;
+      const fraccion = fraccionEnIntento(pregunta, intento, indice);
+      aciertos += fraccion; // en las cortas cuenta el puntaje (½ = medio acierto)
+      if (fraccion < 1) {
+        if (!esCorta(pregunta)) conteo[elegida] = (conteo[elegida] || 0) + 1;
         if (seguro === true) erroresSeguros += 1;
         if (seguro === false) erroresAdivinando += 1;
       }
@@ -120,7 +121,7 @@ export function estadisticasPorPregunta(preguntas, intentos) {
     const [opcion, veces] = Object.entries(conteo).sort((a, b) => b[1] - a[1])[0] || [];
     return {
       respondidas,
-      aciertos,
+      aciertos: Math.round(aciertos * 10) / 10,
       porcentaje: respondidas ? Math.round((aciertos / respondidas) * 100) : null,
       distractor: opcion ? { opcion, veces } : null,
       erroresSeguros,
@@ -160,11 +161,11 @@ export function analisisDePreguntas(preguntas, estudiantes) {
   return preguntas.map((pregunta, indice) => {
     const clave = String(indice);
     const tasa = (grupo) =>
-      grupo.filter((i) => i.respuestas?.[clave] === pregunta.respuesta_correcta).length / grupo.length;
+      grupo.reduce((suma, i) => suma + fraccionEnIntento(pregunta, i, indice), 0) / grupo.length;
     const discriminacion = calcular ? tasa(superior) - tasa(inferior) : null;
 
     const elegidas = mejores.map((i) => i.respuestas?.[clave]).filter((r) => r !== undefined);
-    const distractoresMuertos = elegidas.length >= MIN_RESPUESTAS_DISTRACTOR
+    const distractoresMuertos = !esCorta(pregunta) && elegidas.length >= MIN_RESPUESTAS_DISTRACTOR
       ? pregunta.opciones.filter((op) => op !== pregunta.respuesta_correcta && !elegidas.includes(op))
       : [];
 
@@ -176,13 +177,16 @@ export function analisisDePreguntas(preguntas, estudiantes) {
   });
 }
 
-/** Errores marcados como "seguro" en un intento. */
+/** Errores marcados como "seguro" en un intento (en las cortas, las que no valieron completo). */
 export const erroresConSeguridad = (preguntas, intento) =>
   preguntas.filter((p, i) => {
     const clave = String(i);
-    const elegida = intento.respuestas?.[clave];
-    return elegida !== undefined && elegida !== p.respuesta_correcta && intento.seguridad?.[clave] === true;
+    return intento.respuestas?.[clave] !== undefined && fraccionEnIntento(p, intento, i) < 1 && intento.seguridad?.[clave] === true;
   }).length;
+
+/** Intentos con respuestas cortas que la IA no pudo calificar (el docente debe calificarlas). */
+export const cortasPorRevisar = (intento) =>
+  Object.values(intento.respuestas_cortas || {}).filter((c) => c?.estado === 'pendiente').length;
 
 export const formatearTiempo = (segundos) => {
   if (segundos == null) return '—';

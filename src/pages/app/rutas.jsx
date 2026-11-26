@@ -7,7 +7,7 @@ import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { useResultados } from '../../hooks/useResultados';
 import { useClases } from '../../hooks/useClases';
 import { useMisResultados, useRevisionIntento } from '../../hooks/useMisResultados';
-import { reportarPregunta } from '../../api/cuestionarios';
+import { reportarPregunta, corregirRespuestaCorta } from '../../api/cuestionarios';
 
 import VistaComunidad from '../../components/dashboard/VistaComunidad';
 import VistaInicioDocente from '../../components/dashboard/VistaInicioDocente';
@@ -198,11 +198,15 @@ export function RutaPractica() {
 export function RutaRevisionDocente() {
   const { id, intentoId } = useParams();
   const navigate = useNavigate();
-  const { revision, error } = useRevisionIntento(intentoId);
+  const { revision, error, actualizarIntento } = useRevisionIntento(intentoId);
   return (
     <VistaRevisionIntento
       revision={revision}
       error={error}
+      corregirCorta={async (indice, puntaje) => {
+        const { intento } = await corregirRespuestaCorta(intentoId, indice, { puntaje });
+        actualizarIntento(intento);
+      }}
       volver={() => navigate(rutaResultados(id))}
       textoVolver="Resultados del examen"
     />
@@ -324,6 +328,8 @@ export function RutaExamen() {
           const original = p.indice_original ?? i;
           return {
             ...p,
+            // 4.2: cómo se calificó la respuesta corta (la IA o el docente)
+            calificacion_corta: resultado.intento?.respuestas_cortas?.[String(original)],
             respuesta_correcta: resultado.respuestas_correctas[original],
             justificacion_pedagogica: resultado.justificaciones?.[original] ?? p.justificacion_pedagogica,
             fuente: resultado.fuentes?.[original] ?? p.fuente,

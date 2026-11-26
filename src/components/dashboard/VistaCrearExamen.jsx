@@ -1,11 +1,13 @@
 import React from 'react';
 import { COMPLEJIDADES } from '../../utils/complejidad';
+import { TIPOS_PREGUNTA } from '../../utils/tipos';
 
 function VistaCrearExamen({
   nombreExamen, setNombreExamen,
   materia, setMateria,
   numPreguntas, setNumPreguntas,
   complejidad, setComplejidad,
+  tipos = [], alternarTipo,
   archivo, setArchivo, 
   generarCuestionario, 
   cargando,
@@ -156,6 +158,30 @@ function VistaCrearExamen({
             </div>
             <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">Tu nivel predeterminado se cambia en Configuración → Preferencias IA.</p>
           </div>
+
+          {/* FILA 2.6: Tipos de pregunta (4.2) */}
+          {alternarTipo && (
+            <fieldset>
+              <legend className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Tipos de pregunta:</legend>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {TIPOS_PREGUNTA.map((tipo) => {
+                  const activo = tipos.includes(tipo.valor);
+                  return (
+                    <label key={tipo.valor} className={`flex items-start gap-2 p-4 rounded-2xl border-2 transition-all cursor-pointer ${activo ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600'}`}>
+                      <input type="checkbox" checked={activo} disabled={cargando || (activo && tipos.length === 1)} onChange={() => alternarTipo(tipo.valor)} className="mt-1 accent-blue-600" />
+                      <span>
+                        <span className={`flex items-center gap-1.5 font-bold ${activo ? 'text-blue-700 dark:text-blue-300' : 'text-gray-800 dark:text-gray-200'}`}>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{tipo.icono}</span> {tipo.texto}
+                        </span>
+                        <span className="block text-xs text-gray-500 dark:text-gray-400 mt-1 leading-snug">{tipo.detalle}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">Si eliges varios, la IA los reparte. Las respuestas cortas se califican con IA al entregar; puedes corregir la calificación.</p>
+            </fieldset>
+          )}
 
           {/* FILA 3: Drag & Drop PDF */}
           <div className={`w-full border-2 border-dashed rounded-[2rem] p-10 text-center transition-all relative shadow-sm flex flex-col items-center justify-center min-h-[280px] ${archivo ? 'bg-blue-50/40 dark:bg-blue-900/10 border-blue-400 dark:border-blue-600' : 'bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-700 hover:border-blue-400 dark:hover:border-gray-500 hover:bg-blue-50/50 dark:hover:bg-gray-700/50 group'}`}>

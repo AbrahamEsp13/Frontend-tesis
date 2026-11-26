@@ -2,9 +2,10 @@ import React, { useMemo, useState } from 'react';
 import {
   APROBATORIA, TODAS_LAS_CLASES, SIN_CLASE, filtrarPorClase,
   resumenPorEstudiante, resumenGeneral, estadisticasPorPregunta, hayFalsaSeguridad, analisisDePreguntas,
-  formatearTiempo, formatearFecha, exportarResultadosCSV,
+  formatearTiempo, formatearFecha, exportarResultadosCSV, cortasPorRevisar,
 } from '../../utils/estadisticas';
 import { textoMotivo } from '../../utils/reportes';
+import { esCorta } from '../../utils/tipos';
 
 const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
 
@@ -146,6 +147,19 @@ function VistaResultados({
         </div>
       </div>
 
+      {/* RESPUESTAS CORTAS POR CALIFICAR (4.2): la IA no pudo calificarlas */}
+      {todosLosIntentos.some((i) => cortasPorRevisar(i) > 0) && (
+        <div className={`${tarjeta} p-5 mb-6 border-l-4 border-l-amber-500`} role="status">
+          <p className="flex items-start gap-2 text-sm text-gray-800 dark:text-gray-100">
+            <span className="material-symbols-outlined text-amber-600 dark:text-amber-400" aria-hidden="true">pending</span>
+            <span>
+              Hay {todosLosIntentos.reduce((s, i) => s + cortasPorRevisar(i), 0)} respuestas cortas por calificar: la IA no pudo
+              calificarlas y por ahora valen 0. Ábrelas con <strong>Revisar</strong> en la tabla de estudiantes y califícalas.
+            </span>
+          </p>
+        </div>
+      )}
+
       {/* FILTRO POR CLASE */}
       {(clases.length > 0 || hayIntentosSinClase) && todosLosIntentos.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 mb-6">
@@ -251,6 +265,11 @@ function VistaResultados({
                       <td className="py-3 pr-4 text-center text-gray-700 dark:text-gray-300">{practicas[String(e.estudianteId)] || 0}</td>
                       <td className="py-3 text-gray-500 dark:text-gray-400">
                         {formatearFecha(e.ultimo.fecha)}
+                        {e.intentos.some((i) => cortasPorRevisar(i) > 0) && (
+                          <span className="flex items-center gap-1 mt-1 text-xs font-bold text-amber-700 dark:text-amber-400">
+                            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">pending</span> Respuestas por calificar
+                          </span>
+                        )}
                         {e.ultimo.en_papel && (
                           <span className="flex items-center gap-1 mt-1 text-xs font-bold text-gray-600 dark:text-gray-300" title="Hoja de respuestas impresa, calificada con foto">
                             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">photo_camera</span> En papel
@@ -328,7 +347,7 @@ function VistaResultados({
                     </div>
                     <div className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
                       <div>
-                        <span className="inline-flex items-center gap-1 align-middle text-green-600 dark:text-green-400 font-bold"><span className="material-symbols-outlined text-[16px]">check_circle</span> Correcta:</span> {pregunta.respuesta_correcta}
+                        <span className="inline-flex items-center gap-1 align-middle text-green-600 dark:text-green-400 font-bold"><span className="material-symbols-outlined text-[16px]">check_circle</span> {esCorta(pregunta) ? 'Respuesta modelo:' : 'Correcta:'}</span> {pregunta.respuesta_correcta}
                         <span className="text-gray-400"> · {est.aciertos} de {est.respondidas}</span>
                       </div>
                       {est.distractor && (
