@@ -1,6 +1,7 @@
 import React from 'react';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
+import Restablecer from './pages/Restablecer';
 import AppLayout from './layouts/AppLayout';
 import SesionProvider from './context/SesionProvider';
 import VistaPerfil from './components/dashboard/VistaPerfil';
@@ -16,6 +17,8 @@ import {
 const router = createBrowserRouter([
   // Ruta pública: Landing Page
   { path: '/', element: <Home /> },
+  // 4.7: enlace del correo para elegir una contraseña nueva
+  { path: '/restablecer', element: <Restablecer /> },
 
   // Enlace anterior a la aplicación
   { path: '/evaluaciones-ia', element: <Navigate to="/app" replace /> },

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import Features from '../components/Features';
@@ -8,7 +9,9 @@ import AuthModal from '../components/AuthModal';
 import { Link } from 'react-router-dom';
 
 const Home = () => {
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    // "/?entrar=1" (p. ej. al restablecer la contraseña) abre directo el inicio de sesión
+    const [parametros] = useSearchParams();
+    const [isModalOpen, setIsModalOpen] = useState(() => parametros.get('entrar') === '1');
     const [modalMode, setModalMode] = useState('login');
 
     const openModal = (mode) => {

@@ -1,4 +1,4 @@
-import { iniciarSesion, registrarUsuario } from '../api/auth';
+import { iniciarSesion, registrarUsuario, solicitarRecuperacion } from '../api/auth';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -18,9 +18,34 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
     // --- NUEVO ESTADO PARA EL MENSAJE VISUAL ---
     const [feedback, setFeedback] = useState({ tipo: '', texto: '' });
 
+    // 4.7: "¿Olvidaste tu contraseña?" -> se pide el correo y se envía un enlace
+    const [recuperando, setRecuperando] = useState(false);
+    const [enviando, setEnviando] = useState(false);
+
     useEffect(() => {
         setIsLogin(initialMode === 'login');
+        setRecuperando(false);
     }, [initialMode]);
+
+    const handleRecuperar = async (e) => {
+        e.preventDefault();
+        setEnviando(true);
+        setFeedback({ tipo: '', texto: '' });
+        try {
+            const { mensaje } = await solicitarRecuperacion(correo);
+            setFeedback({ tipo: 'exito', texto: mensaje });
+        } catch (error) {
+            setFeedback({ tipo: 'error', texto: error.message });
+        } finally {
+            setEnviando(false);
+        }
+    };
+
+    const volverAlLogin = () => {
+        setRecuperando(false);
+        setIsLogin(true);
+        setFeedback({ tipo: '', texto: '' });
+    };
 
     const handleAuth = async (e) => {
         e.preventDefault(); 
@@ -83,10 +108,12 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                         </button>
 
                         <h3 className="text-3xl font-extrabold text-gray-900 mb-2">
-                            {isLogin ? 'Bienvenido de nuevo' : 'Crea una cuenta nueva'}
+                            {recuperando ? 'Recupera tu contraseña' : isLogin ? 'Bienvenido de nuevo' : 'Crea una cuenta nueva'}
                         </h3>
                         <p className="text-gray-500 mb-8">
-                            {isLogin ? 'Por favor, introduce tus datos para iniciar sesión.' : 'Comienza a transformar tus PDFs en cuestionarios hoy.'}
+                            {recuperando
+                                ? 'Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.'
+                                : isLogin ? 'Por favor, introduce tus datos para iniciar sesión.' : 'Comienza a transformar tus PDFs en cuestionarios hoy.'}
                         </p>
 
                         {/* --- CAJA DE MENSAJES DE FEEDBACK --- */}
@@ -105,6 +132,29 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                             )}
                             {/* ------------------------------------- */}
 
+                        {recuperando ? (
+                            <form className="space-y-5" onSubmit={handleRecuperar}>
+                                <div>
+                                    <label htmlFor="correo-recuperacion" className="block text-sm font-medium text-gray-700 mb-1">Correo</label>
+                                    <input
+                                        id="correo-recuperacion"
+                                        type="email"
+                                        autoComplete="email"
+                                        placeholder="tuNombre@ejemplo.com"
+                                        value={correo}
+                                        onChange={(e) => setCorreo(e.target.value)}
+                                        required
+                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
+                                    />
+                                </div>
+                                <button type="submit" disabled={enviando} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg shadow-blue-600/30 cursor-pointer disabled:opacity-60">
+                                    {enviando ? 'Enviando...' : 'Enviarme el enlace'}
+                                </button>
+                                <p className="text-center text-sm">
+                                    <button type="button" onClick={volverAlLogin} className="text-blue-600 font-bold hover:underline cursor-pointer">Volver a iniciar sesión</button>
+                                </p>
+                            </form>
+                        ) : (<>
                         <form className="space-y-5" onSubmit={handleAuth}>
 
                             {!isLogin && (
@@ -163,7 +213,11 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                             <div>
                                 <div className="flex justify-between items-center mb-1">
                                     <label className="block text-sm font-medium text-gray-700">Contraseña</label>
-                                    {isLogin && <a href="#" className="text-xs text-blue-600 hover:underline">¿Olvidaste tu contraseña?</a>}
+                                    {isLogin && (
+                                        <button type="button" onClick={() => { setRecuperando(true); setFeedback({ tipo: '', texto: '' }); setPassword(''); }} className="text-xs text-blue-600 hover:underline cursor-pointer">
+                                            ¿Olvidaste tu contraseña?
+                                        </button>
+                                    )}
                                 </div>
                                 <input 
                                     type="password" 
@@ -195,6 +249,7 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                 {isLogin ? 'Regístrate ahora' : 'Inicia sesión'}
                             </button>
                         </div>
+                        </>)}
 
                     </motion.div>
                 </motion.div>
