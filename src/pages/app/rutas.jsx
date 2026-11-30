@@ -121,6 +121,7 @@ export function RutaHistorial() {
       abrirModalPublicar={(id) => setModalPublicar({ abierto: true, id })}
       eliminarExamen={(id) => setModalConfirmarEliminar({ abierto: true, id })}
       compartirEnComunidad={historial.compartir}
+      retirarDeComunidad={historial.dejarDeCompartir}
       notificar={notificar}
       alConfigurar={() => historial.cargar()}
     />

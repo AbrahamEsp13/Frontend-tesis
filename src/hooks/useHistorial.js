@@ -55,17 +55,24 @@ export function useHistorial({ usuarioId, notificar }) {
     tituloError: 'No se pudo eliminar el examen',
   });
 
-  const compartir = (id) => ejecutar(() => api.compartirCuestionario(id), {
-    exito: { titulo: '¡Examen Compartido!', mensaje: 'Tu evaluación ahora está disponible en el Mercado Comunitario. ¡Gracias por aportar a otros docentes!' },
+  const compartir = (id, datos, yaCompartido = false) => ejecutar(() => api.compartirCuestionario(id, datos), {
+    exito: yaCompartido
+      ? { titulo: 'Datos actualizados', mensaje: 'Los cambios ya se ven en la Comunidad.' }
+      : { titulo: 'Examen compartido', mensaje: 'Otros docentes ya pueden verlo, valorarlo y guardar una copia.' },
     tituloError: 'No se pudo compartir en la comunidad',
   });
 
+  const dejarDeCompartir = (id) => ejecutar(() => api.dejarDeCompartir(id), {
+    exito: { titulo: 'Retirado de la Comunidad', mensaje: 'Ya no aparece para otros docentes. Las copias que hicieron se conservan.' },
+    tituloError: 'No se pudo retirar de la comunidad',
+  });
+
   const clonar = (cuestionario) => ejecutar(() => api.clonarCuestionario(cuestionario.id), {
-    exito: { titulo: '¡Examen Guardado!', mensaje: 'Se ha creado una copia en tu historial personal con el sufijo (Copia). Ya puedes modificarlo libremente.' },
+    exito: { titulo: 'Copia guardada', mensaje: 'Está en tu historial con el sufijo (Copia), como borrador. Puedes editarla libremente.' },
     tituloError: 'Error al clonar',
   });
 
-  return { lista, cargando, cargado, cargar, publicar, despublicar, eliminar, compartir, clonar };
+  return { lista, cargando, cargado, cargar, publicar, despublicar, eliminar, compartir, dejarDeCompartir, clonar };
 }
 
 export default useHistorial;

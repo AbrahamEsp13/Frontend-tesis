@@ -8,10 +8,25 @@ export const listarCuestionarios = async () => {
   return resultado?.data || [];
 };
 
-export const listarComunidad = async () => {
-  const resultado = await request('/api/comunidad/cuestionarios');
-  return resultado?.data || [];
+// ---------- Comunidad (4.4) ----------
+
+/**
+ * Docente: exámenes compartidos. Filtros opcionales: { q, materia, nivel, complejidad, orden }.
+ * Devuelve { data, materias (todas, para el filtro), total_compartidos }.
+ */
+export const listarComunidad = async (filtros = {}) => {
+  const parametros = new URLSearchParams(Object.entries(filtros).filter(([, valor]) => valor));
+  const consulta = parametros.toString();
+  const resultado = await request(`/api/comunidad/cuestionarios${consulta ? `?${consulta}` : ''}`);
+  return { data: resultado?.data || [], materias: resultado?.materias || [], total: resultado?.total_compartidos ?? 0 };
 };
+
+/** Docente: un examen de la comunidad con sus preguntas (con clave) para revisarlo antes de clonarlo. */
+export const verExamenComunidad = (id) => request(`/api/comunidad/cuestionarios/${id}`);
+
+/** Docente: 1 a 5 estrellas a un examen de otro docente (null la quita). Devuelve { valoracion }. */
+export const valorarExamenComunidad = (id, estrellas) =>
+  request(`/api/comunidad/cuestionarios/${id}/valoracion`, { method: 'PUT', body: { estrellas } });
 
 export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, materia, complejidad, tipos }) => {
   const formData = new FormData();
@@ -44,8 +59,16 @@ export const clasesDeCuestionario = async (id) => {
 export const despublicarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}/despublicar`, { method: 'PUT' });
 
-export const compartirCuestionario = (id) =>
-  request(`/api/cuestionarios/${id}/compartir`, { method: 'PUT' });
+/** Comparte en la comunidad (o actualiza los datos): { materia, nivelEducativo, descripcion }. */
+export const compartirCuestionario = (id, { materia, nivelEducativo, descripcion } = {}) =>
+  request(`/api/cuestionarios/${id}/compartir`, {
+    method: 'PUT',
+    body: { materia, nivel_educativo: nivelEducativo || null, descripcion },
+  });
+
+/** Lo retira de la comunidad (las copias ya hechas se conservan). */
+export const dejarDeCompartir = (id) =>
+  request(`/api/cuestionarios/${id}/compartir`, { method: 'DELETE' });
 
 export const eliminarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}`, { method: 'DELETE' });
@@ -157,7 +180,7 @@ export const valorarPregunta = (cuestionarioId, referencia, { util, motivo = nul
 /** Docente: calidad de las preguntas generadas en sus exámenes ({ total, por_complejidad }). */
 export const estadisticasGenerador = () => request('/api/estadisticas/generador');
 
-/** La copia queda a nombre del docente del token. */
+/** La copia queda a nombre del docente del token. Devuelve { id } de la copia. */
 export const clonarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}/clonar`, { method: 'POST' });
 
