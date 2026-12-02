@@ -16,6 +16,7 @@ import { formatearFechaLimite, textoRespuestasOcultas } from '../utils/configura
 // --- COMPONENTES ---
 import Navbar from '../components/layout/Navbar';
 import Sidebar from '../components/layout/Sidebar';
+import { guardarMenuContraido, menuContraidoGuardado } from '../utils/menuLateral';
 import Dialogo from '../components/ui/Dialogo';
 import ModalPublicar from '../components/dashboard/ModalPublicar';
 
@@ -71,6 +72,9 @@ function AppLayout() {
   const setVista = useCallback((nombre) => navigate(RUTAS[nombre]), [navigate]);
   const [menuUsuarioAbierto, setMenuUsuarioAbierto] = useState(false);
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false); // menú de secciones en el celular
+  const [menuContraido, setMenuContraido] = useState(menuContraidoGuardado); // menú lateral solo con íconos
+  const alternarMenuContraido = useCallback(() => setMenuContraido((c) => !c), []);
+  useEffect(() => { guardarMenuContraido(menuContraido); }, [menuContraido]);
   const cerrarMenuMovil = useCallback(() => setMenuMovilAbierto(false), []);
 
   // --- MODALES ---
@@ -466,9 +470,11 @@ function AppLayout() {
           creditos={creditos}
           abiertoMovil={menuMovilAbierto}
           cerrarMovil={cerrarMenuMovil}
+          contraido={menuContraido}
+          alternarContraido={alternarMenuContraido}
         />
 
-        <main className={`${modoExamenActivo ? 'ml-0 max-w-4xl' : 'ml-0 md:ml-64'} flex-1 overflow-y-auto p-4 sm:p-8 bg-[#f8f9fa] dark:bg-gray-900 min-h-[calc(100vh-64px)] transition-all duration-300`}>
+        <main className={`${modoExamenActivo ? 'ml-0 max-w-4xl' : menuContraido ? 'ml-0 md:ml-20' : 'ml-0 md:ml-64'} flex-1 overflow-y-auto p-4 sm:p-8 bg-[#f8f9fa] dark:bg-gray-900 min-h-[calc(100vh-64px)] transition-all duration-300`}>
           <div className={`${modoExamenActivo ? 'w-full' : 'max-w-6xl'} mx-auto`}>
             {/* La vista de la ruta actual (ver pages/app/rutas.jsx) */}
             <Outlet context={contextoRutas} />
