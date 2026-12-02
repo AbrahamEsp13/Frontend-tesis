@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { resumenConfiguracion, textoMotivo } from '../../utils/configuracion';
 
 function UnirseAClase({ unirse }) {
@@ -32,6 +33,13 @@ function UnirseAClase({ unirse }) {
 function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarIniciarExamen, clases, cargandoClases, unirse, salir, misResultados = [], verMisResultados }) {
   const [confirmarSalida, setConfirmarSalida] = useState(null);
   const resultadoDe = (examenId) => misResultados.find((g) => g.cuestionarioId === examenId);
+
+  // Desde una notificación (4.8): se lleva la vista a esa evaluación y se resalta
+  const resaltada = useLocation().state?.examen ?? null;
+  const hayResaltada = !cargandoHistorial && listaHistorial.some((r) => r.id === resaltada);
+  useEffect(() => {
+    if (hayResaltada) document.getElementById(`evaluacion-${resaltada}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [hayResaltada, resaltada]);
 
   return (
     <div>
@@ -82,7 +90,7 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
         </div>
       ) : (
         listaHistorial.map((registro) => (
-          <div key={registro.id} className="bg-white dark:bg-gray-800 border border-blue-100 dark:border-gray-700 p-8 rounded-2xl mb-5 shadow-lg shadow-blue-500/5 transition-transform hover:-translate-y-1">
+          <div key={registro.id} id={`evaluacion-${registro.id}`} className={`bg-white dark:bg-gray-800 border p-8 rounded-2xl mb-5 shadow-lg shadow-blue-500/5 transition-transform hover:-translate-y-1 ${registro.id === resaltada ? 'border-blue-500 ring-2 ring-blue-400 dark:border-blue-400' : 'border-blue-100 dark:border-gray-700'}`}>
             <div className="flex justify-between items-center mb-2 gap-4">
               <h3 className="m-0 text-2xl font-bold text-blue-800 dark:text-blue-300 flex items-center gap-3 leading-tight">
                 <span className="material-symbols-outlined text-3xl">assignment</span>

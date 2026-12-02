@@ -11,9 +11,10 @@ export function useHistorial({ usuarioId, notificar }) {
   const [cargando, setCargando] = useState(false);
   const [cargado, setCargado] = useState(false); // true tras la primera carga (con éxito o no)
 
-  const cargar = useCallback(async () => {
+  // silencioso: recarga en segundo plano, sin mostrar "cargando" (p. ej. al llegar una notificación)
+  const cargar = useCallback(async ({ silencioso = false } = {}) => {
     if (!usuarioId) return;
-    setCargando(true);
+    if (!silencioso) setCargando(true);
     try {
       setLista(await api.listarCuestionarios());
     } catch {

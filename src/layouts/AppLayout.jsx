@@ -1,13 +1,14 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useNavigate, useLocation, useBlocker, Navigate, Outlet } from 'react-router-dom';
 import { useSesion } from '../context/sesion';
-import { RUTAS, rutaExamen, vistaDesdeRuta } from '../rutas';
+import { RUTAS, rutaExamen, rutaResultados, vistaDesdeRuta } from '../rutas';
 
 // --- LÓGICA (hooks y utilidades) ---
 import { useHistorial } from '../hooks/useHistorial';
 import { useEditorExamen } from '../hooks/useEditorExamen';
 import { useIntentoExamen } from '../hooks/useIntentoExamen';
 import { useGenerador } from '../hooks/useGenerador';
+import { useNotificaciones } from '../hooks/useNotificaciones';
 import { todasRespondidas } from '../utils/calificar';
 import { iniciarIntento } from '../api/cuestionarios';
 import { formatearFechaLimite, textoRespuestasOcultas } from '../utils/configuracion';
@@ -96,6 +97,37 @@ function AppLayout() {
 
   const examenActivo = editor.examen;
   const modoExamenActivo = vista === 'examen' && !!examenActivo && !intento.terminado && rol === 'estudiante';
+
+  // --- NOTIFICACIONES (4.8) ---
+  // Durante un examen no se consulta (la barra superior tampoco las muestra).
+  const [notificacionesAbiertas, setNotificacionesAbiertas] = useState(false);
+  const notificaciones = useNotificaciones({
+    activo: !!usuario && !modoExamenActivo,
+    // Al estudiante le llegó un examen nuevo: que ya aparezca en su lista
+    alLlegarNuevas: (nuevas) => {
+      if (rol === 'estudiante' && nuevas.some((n) => n.tipo === 'nuevo_examen')) historial.cargar({ silencioso: true });
+    },
+  });
+
+  // Al cambiar de pantalla se actualizan: abrir los resultados de un examen, o iniciarlo, las marca leídas
+  const rutaAnterior = useRef(location.pathname);
+  const recargarNotificaciones = notificaciones.cargar;
+  useEffect(() => {
+    if (rutaAnterior.current === location.pathname) return;
+    rutaAnterior.current = location.pathname;
+    if (!modoExamenActivo) recargarNotificaciones();
+  }, [location.pathname, modoExamenActivo, recargarNotificaciones]);
+
+  const abrirNotificacion = (n) => {
+    setNotificacionesAbiertas(false);
+    notificaciones.marcarLeida(n.id);
+    if (n.tipo === 'entregas') {
+      navigate(rutaResultados(n.cuestionario_id));
+    } else {
+      historial.cargar({ silencioso: true });
+      navigate(RUTAS.panel_estudiante, { state: { examen: n.cuestionario_id } });
+    }
+  };
 
   // --- PROTECCIÓN DEL EXAMEN ---
   // Si el estudiante intenta salir a mitad del examen (botón Atrás, enlaces, etc.)
@@ -414,6 +446,10 @@ function AppLayout() {
         setMenuUsuarioAbierto={setMenuUsuarioAbierto}
         cerrarSesion={cerrarSesion}
         abrirMenuMovil={() => setMenuMovilAbierto(true)}
+        notificaciones={notificaciones}
+        notificacionesAbiertas={notificacionesAbiertas}
+        setNotificacionesAbiertas={setNotificacionesAbiertas}
+        abrirNotificacion={abrirNotificacion}
       />
 
       {/* --- CONTENEDOR PRINCIPAL --- */}
