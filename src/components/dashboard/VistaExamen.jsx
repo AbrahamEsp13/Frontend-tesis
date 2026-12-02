@@ -6,6 +6,8 @@ import { esGenerada } from '../../utils/valoraciones';
 import { useTecladoExamen, idOpcion } from '../../hooks/useTecladoExamen';
 import BotonPracticar from '../ui/BotonPracticar';
 import RegenerarPregunta from './RegenerarPregunta';
+import VersionEquivalente from './VersionEquivalente';
+import { estadoVariantes } from '../../api/cuestionarios';
 import { formatearReloj } from '../../utils/configuracion';
 import { textoOpcion } from '../../utils/orden';
 import { TIPOS_PREGUNTA, esCorta, esVerdaderoFalso, estaRespondida, fraccionDeAcierto, nombreTipo, tipoDe } from '../../utils/tipos';
@@ -52,6 +54,8 @@ function VistaExamen({
   seguridad = {},
   marcarSeguridad,
   valorarPregunta, // docente: (índice, util, motivo) => calidad del generador
+  adoptarVariantes, // docente (2.6): (preguntas del backend) => toma sus versiones equivalentes
+  notificar,
   agregarPreguntaVacia,
   guardarEdicionEnBackend,
   intentarEntregarEvaluacion,
@@ -70,6 +74,24 @@ function VistaExamen({
   fueraDeTiempo = false,
   estadoGuardado = null, // borrador en el servidor: 'pendiente' | 'guardando' | 'guardado' | 'error'
 }) {
+
+  // --- 2.6: VERSIONES EQUIVALENTES (docente, vista previa) ---
+  const revisaVersiones = rol === 'docente' && !modoEdicion && !examenTerminado && !modoExamenActivo && !!adoptarVariantes;
+  const [estadosVersiones, setEstadosVersiones] = useState(null); // { id de pregunta: 'lista' | 'desactualizada' | 'sin' }
+  const preguntasGuardadas = examenActivo.preguntas_json;
+  useEffect(() => {
+    if (!revisaVersiones || !examenActivo.id) return undefined;
+    let vigente = true;
+    estadoVariantes(examenActivo.id)
+      .then((datos) => { if (vigente) setEstadosVersiones(datos.estados); })
+      .catch(() => {});
+    return () => { vigente = false; };
+  }, [revisaVersiones, examenActivo.id, preguntasGuardadas]);
+  const equivalentesActivas = !!(examenActivo.configuracion?.preguntas_equivalentes ?? examenActivo.preguntas_equivalentes);
+  const alCambiarVersiones = (datos) => {
+    setEstadosVersiones(datos.estados);
+    adoptarVariantes(datos.preguntas_json);
+  };
 
   // --- LÓGICA DEL CRONÓMETRO ---
   const [tiempoSegundos, setTiempoSegundos] = useState(0);
@@ -526,6 +548,20 @@ function VistaExamen({
                 <ValoracionPregunta
                   valoracion={pregunta.valoracion}
                   valorar={(util, motivo) => valorarPregunta(index, util, motivo)}
+                />
+              </div>
+            )}
+
+            {/* VERSIÓN EQUIVALENTE (docente, en la vista previa; 2.6) */}
+            {revisaVersiones && estadosVersiones && pregunta.id && estadosVersiones[pregunta.id]
+              && (equivalentesActivas || estadosVersiones[pregunta.id] !== 'sin') && (
+              <div className="mt-4 sm:pl-14">
+                <VersionEquivalente
+                  examenId={examenActivo.id}
+                  pregunta={pregunta}
+                  estado={estadosVersiones[pregunta.id]}
+                  alCambiar={alCambiarVersiones}
+                  notificar={notificar}
                 />
               </div>
             )}

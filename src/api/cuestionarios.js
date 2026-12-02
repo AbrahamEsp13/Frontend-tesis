@@ -101,15 +101,34 @@ export const guardarBorrador = (inicioId, { respuestas, seguridad }, { keepalive
  * Docente: fecha límite (ISO), tiempo límite (minutos), intentos máximos (null = sin límite) y
  * cuándo ve el estudiante las respuestas. Devuelve { configuracion }.
  */
-export const configurarCuestionario = (id, { fechaLimite, tiempoLimite, intentosMaximos, mostrarRespuestas, barajarPreguntas = false, barajarOpciones = false }) =>
+export const configurarCuestionario = (id, { fechaLimite, tiempoLimite, intentosMaximos, mostrarRespuestas, barajarPreguntas = false, barajarOpciones = false, preguntasEquivalentes = false }) =>
   request(`/api/cuestionarios/${id}/configuracion`, {
     method: 'PUT',
     body: {
       fecha_limite: fechaLimite, tiempo_limite: tiempoLimite,
       intentos_maximos: intentosMaximos, mostrar_respuestas: mostrarRespuestas,
       barajar_preguntas: barajarPreguntas, barajar_opciones: barajarOpciones,
+      preguntas_equivalentes: preguntasEquivalentes,
     },
   });
+
+/**
+ * Docente (2.6): estado de las versiones equivalentes del examen.
+ * Devuelve { total, listas, desactualizadas, estados: { id de pregunta: 'lista' | 'desactualizada' | 'sin' } }.
+ */
+export const estadoVariantes = (id) => request(`/api/cuestionarios/${id}/variantes`);
+
+/**
+ * Docente (2.6): genera versiones equivalentes. Sin ids, las que faltan (hasta 10 por llamada, 1 crédito);
+ * con el id de una sola pregunta, la regenera con el cupo diario de regeneraciones.
+ * Devuelve el estado más { generadas, sin_generar, pendientes, preguntas_json, creditos_disponibles, regeneraciones_restantes }.
+ */
+export const generarVariantes = (id, preguntaIds = null) =>
+  request(`/api/cuestionarios/${id}/variantes`, { method: 'POST', body: preguntaIds ? { pregunta_ids: preguntaIds } : {} });
+
+/** Docente (2.6): quita la versión equivalente de una pregunta. Devuelve el estado más { preguntas_json }. */
+export const quitarVariante = (id, preguntaId) =>
+  request(`/api/cuestionarios/${id}/preguntas/${preguntaId}/variantes`, { method: 'DELETE' });
 
 /** Estudiante: sus intentos (más reciente primero), con nombre y materia del examen. */
 export const misIntentos = async () => {

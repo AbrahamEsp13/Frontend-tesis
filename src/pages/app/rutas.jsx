@@ -331,7 +331,7 @@ export function RutaExamen() {
   const {
     editor, intento, modoExamenActivo,
     setModalAlertaEdicion, setModalConfirmarEliminarPregunta, setModalConfirmarReinicio,
-    intentarEntregarEvaluacion, salirDelExamen, entregarPorTiempo,
+    intentarEntregarEvaluacion, salirDelExamen, entregarPorTiempo, notificar,
   } = useOutletContext();
 
   const examen = editor.examen;
@@ -385,6 +385,8 @@ export function RutaExamen() {
       seguridad={intento.seguridad}
       marcarSeguridad={intento.marcarSeguridad}
       valorarPregunta={editor.valorar}
+      adoptarVariantes={editor.adoptarVariantes}
+      notificar={notificar}
       agregarPreguntaVacia={editor.agregarPregunta}
       guardarEdicionEnBackend={editor.guardar}
       intentarEntregarEvaluacion={intentarEntregarEvaluacion}

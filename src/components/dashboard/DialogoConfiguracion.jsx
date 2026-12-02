@@ -1,6 +1,7 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import Modal from '../ui/Modal';
-import { configurarCuestionario } from '../../api/cuestionarios';
+import { configurarCuestionario, estadoVariantes, generarVariantes } from '../../api/cuestionarios';
+import { useSesion } from '../../context/sesion';
 import { MODOS_RESPUESTAS, aValorFechaLocal, deValorFechaLocal } from '../../utils/configuracion';
 
 const campo = 'w-full p-3 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-blue-500 dark:text-white';
@@ -26,8 +27,36 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
   const [modo, setModo] = useState(actual.mostrar_respuestas || 'al_entregar');
   const [barajarPreguntas, setBarajarPreguntas] = useState(!!actual.barajar_preguntas);
   const [barajarOpciones, setBarajarOpciones] = useState(!!actual.barajar_opciones);
+  const [equivalentes, setEquivalentes] = useState(!!actual.preguntas_equivalentes);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(null);
+
+  const { actualizarUsuario } = useSesion();
+  // 2.6: cuántas preguntas tienen su versión equivalente (null mientras carga)
+  const [variantes, setVariantes] = useState(null);
+  const [generando, setGenerando] = useState(false);
+  useEffect(() => {
+    let vigente = true;
+    estadoVariantes(examen.id).then((datos) => { if (vigente) setVariantes(datos); }).catch(() => {});
+    return () => { vigente = false; };
+  }, [examen.id]);
+
+  const generar = async () => {
+    setGenerando(true);
+    setError(null);
+    try {
+      const datos = await generarVariantes(examen.id);
+      setVariantes(datos);
+      actualizarUsuario({ creditos_disponibles: datos.creditos_disponibles });
+      const faltan = datos.pendientes > 0 ? ` Faltan ${datos.pendientes}: vuelve a pulsar para generarlas.` : '';
+      notificar('Versiones generadas', `${datos.generadas} preguntas tienen ya su versión equivalente.${faltan}`, 'exito');
+      alGuardar?.();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setGenerando(false);
+    }
+  };
 
   const modoEfectivo = modo === 'despues_del_cierre' && !fecha ? 'al_entregar' : modo;
 
@@ -43,6 +72,7 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
         mostrarRespuestas: modoEfectivo,
         barajarPreguntas,
         barajarOpciones,
+        preguntasEquivalentes: equivalentes,
       });
       notificar('Configuración guardada', 'Los cambios ya aplican para tus estudiantes.', 'exito');
       alGuardar?.(configuracion);
@@ -101,6 +131,33 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
               </label>
             </div>
             <p className={ayuda}>Cada intento recibe su propio orden; dificulta copiar. La calificación y los resultados no cambian. El examen impreso conserva el orden original.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend className={etiqueta}>Preguntas equivalentes</legend>
+            <label className="flex items-start gap-3 cursor-pointer mt-2">
+              <input type="checkbox" checked={equivalentes} onChange={(e) => setEquivalentes(e.target.checked)} className="mt-1 accent-blue-600" />
+              <span className="text-sm text-gray-800 dark:text-gray-100">
+                A cada estudiante le toca, en cada pregunta, la <strong>original o una versión equivalente</strong> escrita por la IA
+              </span>
+            </label>
+            <div className="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 flex flex-wrap items-center gap-3">
+              <p className="flex-1 min-w-[12rem] text-sm text-gray-700 dark:text-gray-200">
+                {variantes === null ? 'Revisando las versiones...' : (
+                  <>
+                    <strong>{variantes.listas} de {variantes.total}</strong> preguntas tienen versión equivalente.
+                    {variantes.desactualizadas > 0 && ` ${variantes.desactualizadas} quedaron desactualizadas porque editaste la pregunta.`}
+                  </>
+                )}
+              </p>
+              {variantes && variantes.listas < variantes.total && (
+                <button type="button" onClick={generar} disabled={generando} className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer border-none disabled:opacity-60 flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+                  {generando ? 'Generando...' : 'Generar versiones (1 crédito)'}
+                </button>
+              )}
+            </div>
+            <p className={ayuda}>Miden lo mismo con otros datos o redacción; se califican igual y cuentan como la misma pregunta en los resultados. Las preguntas sin versión se presentan siempre en su forma original. Revísalas en la vista del examen.</p>
           </fieldset>
 
           <fieldset>
