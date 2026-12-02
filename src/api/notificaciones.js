@@ -12,3 +12,7 @@ export const listarNotificaciones = () => request('/api/notificaciones');
 export const marcarNotificacionLeida = (id) => request(`/api/notificaciones/${id}/leida`, { method: 'PUT' });
 
 export const marcarTodasLeidas = () => request('/api/notificaciones/leidas', { method: 'PUT' });
+
+/** Recibir o no los avisos por correo. Devuelve { correo }. */
+export const guardarPreferenciasNotificaciones = ({ correo }) =>
+  request('/api/notificaciones/preferencias', { method: 'PUT', body: { correo } });
