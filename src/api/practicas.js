@@ -15,3 +15,7 @@ export const obtenerPractica = (practicaId) => request(`/api/practicas/${practic
 /** Guarda las respuestas al terminar (una sola vez). Devuelve { practica }. */
 export const terminarPractica = (practicaId, respuestas) =>
   request(`/api/practicas/${practicaId}/respuestas`, { method: 'PUT', body: { respuestas } });
+
+/** 4.2: califica con la IA la respuesta corta de una pregunta (una vez). Devuelve { correccion }. */
+export const corregirCortaPractica = (practicaId, indice, respuesta) =>
+  request(`/api/practicas/${practicaId}/preguntas/${indice}/corregir`, { method: 'POST', body: { respuesta } });

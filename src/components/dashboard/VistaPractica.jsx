@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import FuenteDocumento from '../ui/FuenteDocumento';
 import BotonPracticar from '../ui/BotonPracticar';
+import RespuestaCorta from '../ui/RespuestaCorta';
+import { esCorta, nombreTipo } from '../../utils/tipos';
 
 const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
 
@@ -12,26 +14,68 @@ const atajosBloqueados = (evento) =>
  * Práctica adaptativa (2.3): una pregunta a la vez, con la corrección y la retroalimentación al
  * instante. No tiene calificación; al terminar se guardan las respuestas y se muestra un resumen.
  * Teclado: 1 a 4 eligen la opción; Enter pasa a la siguiente.
+ * 4.2: las de respuesta corta se escriben y se califican con la IA al pulsar "Comprobar" (una vez).
  */
-function VistaPractica({ datos, error, terminar, volver }) {
+function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
   const [actual, setActual] = useState(0);
   const [respuestas, setRespuestas] = useState({});
+  const [cortas, setCortas] = useState({}); // { "<índice>": corrección de la IA }
+  const [borradores, setBorradores] = useState({}); // texto que escribe en las cortas
+  const [comprobando, setComprobando] = useState(false);
+  const [errorCorta, setErrorCorta] = useState(null);
   const [errorGuardado, setErrorGuardado] = useState(null);
   const titulo = useRef(null);
 
   const practica = datos?.practica;
+
+  // Al volver a abrir una práctica sin terminar, las cortas ya calificadas se recuperan
+  const recuperada = useRef(false);
+  useEffect(() => {
+    if (recuperada.current || !practica || practica.fecha_terminada) return;
+    recuperada.current = true;
+    const previas = practica.respuestas_cortas || {};
+    if (Object.keys(previas).length) {
+      setCortas(previas);
+      setRespuestas(Object.fromEntries(Object.entries(previas).map(([k, c]) => [k, c.texto])));
+    }
+  }, [practica]);
   const preguntas = practica?.preguntas_json ?? [];
   const terminada = !!practica?.fecha_terminada;
   // Una práctica ya terminada (p. ej. al volver a abrirla) muestra sus respuestas guardadas.
   const respuestasMostradas = terminada ? (practica.respuestas || {}) : respuestas;
+  const cortasMostradas = terminada ? (practica.respuestas_cortas || {}) : cortas;
   const pregunta = preguntas[actual];
   const elegida = respuestas[String(actual)];
-  const respondida = elegida !== undefined;
+  const corta = pregunta && esCorta(pregunta);
+  // Una corta cuenta como respondida cuando ya se calificó
+  const respondida = corta ? !!cortas[String(actual)] : elegida !== undefined;
   const esUltima = actual === preguntas.length - 1;
 
+  /** ¿Acertó la pregunta i? Las cortas, si valieron completo. */
+  const acertoEn = (p, i, lista, calificadas) => (esCorta(p)
+    ? calificadas[String(i)]?.puntaje === 1
+    : lista[String(i)] === p.respuesta_correcta);
+
   const elegir = (opcion) => {
-    if (terminada || respondida) return;
+    if (terminada || respondida || corta) return;
     setRespuestas((previas) => ({ ...previas, [String(actual)]: opcion }));
+  };
+
+  const comprobar = async () => {
+    const texto = (borradores[String(actual)] || '').trim();
+    if (!texto || comprobando || respondida) return;
+    const indice = actual;
+    setComprobando(true);
+    setErrorCorta(null);
+    try {
+      const correccion = await corregirCorta(indice, texto);
+      setCortas((previas) => ({ ...previas, [String(indice)]: correccion }));
+      setRespuestas((previas) => ({ ...previas, [String(indice)]: correccion.texto }));
+    } catch (err) {
+      setErrorCorta(err.message);
+    } finally {
+      setComprobando(false);
+    }
   };
 
   const finalizar = async () => {
@@ -53,7 +97,7 @@ function VistaPractica({ datos, error, terminar, volver }) {
   const manejar = useRef(null);
   useEffect(() => {
     manejar.current = (evento) => {
-      if (terminada || !pregunta || evento.ctrlKey || evento.metaKey || evento.altKey || atajosBloqueados(evento)) return;
+      if (terminada || !pregunta || corta || evento.ctrlKey || evento.metaKey || evento.altKey || atajosBloqueados(evento)) return;
       const numero = Number(evento.key);
       if (Number.isInteger(numero) && numero >= 1 && numero <= pregunta.opciones.length) {
         evento.preventDefault();
@@ -130,7 +174,8 @@ function VistaPractica({ datos, error, terminar, volver }) {
         <ol className="space-y-3">
           {preguntas.map((p, i) => {
             const respuesta = respuestasMostradas[String(i)];
-            const acerto = respuesta === p.respuesta_correcta;
+            const calificada = cortasMostradas[String(i)];
+            const acerto = acertoEn(p, i, respuestasMostradas, cortasMostradas);
             return (
               <li key={i} className={`${tarjeta} p-5 border-l-4 ${acerto ? 'border-l-green-500' : 'border-l-red-500'}`}>
                 <p className="flex items-start gap-2 font-bold text-gray-900 dark:text-white">
@@ -139,7 +184,13 @@ function VistaPractica({ datos, error, terminar, volver }) {
                   </span>
                   <span><span className="sr-only">{acerto ? 'Correcta: ' : 'Incorrecta: '}</span>{p.pregunta}</span>
                 </p>
-                {!acerto && (
+                {!acerto && esCorta(p) && (
+                  <div className="mt-3 sm:pl-7 space-y-3">
+                    <RespuestaCorta pregunta={p} modo="corregida" valor={respuesta || ''} corta={calificada || { puntaje: 0, comentario: 'No la comprobaste.', estado: 'vacia' }} />
+                    <FuenteDocumento fuente={p.fuente} fallo />
+                  </div>
+                )}
+                {!acerto && !esCorta(p) && (
                   <div className="mt-3 sm:pl-7 space-y-3">
                     <p className="text-sm text-gray-600 dark:text-gray-300">
                       {respuesta ? <>Elegiste: <span className="font-bold">{respuesta}</span>. </> : null}
@@ -158,7 +209,8 @@ function VistaPractica({ datos, error, terminar, volver }) {
   }
 
   // ---------- PREGUNTA ACTUAL ----------
-  const acerto = elegida === pregunta.respuesta_correcta;
+  const acerto = acertoEn(pregunta, actual, respuestas, cortas);
+  const correccion = cortas[String(actual)];
   return (
     <div className="max-w-3xl mx-auto pb-16">
       {encabezado}
@@ -166,16 +218,50 @@ function VistaPractica({ datos, error, terminar, volver }) {
       {/* Progreso */}
       <div className="flex gap-1.5 mb-6" aria-hidden="true">
         {preguntas.map((p, i) => {
-          const r = respuestas[String(i)];
-          const color = r === undefined ? (i === actual ? 'bg-purple-300 dark:bg-purple-700' : 'bg-gray-200 dark:bg-gray-700')
-            : r === p.respuesta_correcta ? 'bg-green-500' : 'bg-red-500';
+          const contestada = esCorta(p) ? !!cortas[String(i)] : respuestas[String(i)] !== undefined;
+          const parcial = esCorta(p) && cortas[String(i)]?.puntaje === 0.5;
+          const color = !contestada ? (i === actual ? 'bg-purple-300 dark:bg-purple-700' : 'bg-gray-200 dark:bg-gray-700')
+            : acertoEn(p, i, respuestas, cortas) ? 'bg-green-500' : parcial ? 'bg-amber-400' : 'bg-red-500';
           return <span key={i} className={`h-2 flex-1 rounded-full ${color}`}></span>;
         })}
       </div>
 
       <section className={`${tarjeta} p-6 sm:p-8`} aria-labelledby="enunciado-practica">
+        {!corta && pregunta.tipo === 'verdadero_falso' && (
+          <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">{nombreTipo(pregunta)}</p>
+        )}
         <h3 id="enunciado-practica" className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-6">{pregunta.pregunta}</h3>
 
+        {corta ? (
+          correccion ? (
+            <RespuestaCorta pregunta={pregunta} modo="corregida" valor={correccion.texto} corta={correccion} />
+          ) : (
+            <div>
+              <label htmlFor="respuesta-corta-practica" className="sr-only">Tu respuesta</label>
+              <RespuestaCorta
+                id="respuesta-corta-practica"
+                pregunta={pregunta}
+                modo="responder"
+                valor={borradores[String(actual)] || ''}
+                deshabilitado={comprobando}
+                onCambiar={(texto) => setBorradores((previos) => ({ ...previos, [String(actual)]: texto }))}
+              />
+              <div className="flex flex-wrap items-center gap-3 mt-2">
+                <button
+                  type="button"
+                  onClick={comprobar}
+                  disabled={comprobando || !(borradores[String(actual)] || '').trim()}
+                  className="flex items-center gap-2 py-2.5 px-5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-purple-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span className={`material-symbols-outlined text-[20px] ${comprobando ? 'animate-spin' : ''}`} aria-hidden="true">{comprobando ? 'sync' : 'fact_check'}</span>
+                  {comprobando ? 'Calificando...' : 'Comprobar respuesta'}
+                </button>
+                <span className="text-xs text-gray-500 dark:text-gray-400">La califica la IA con la respuesta modelo; solo se comprueba una vez.</span>
+              </div>
+              {errorCorta && <p role="alert" className="text-sm font-bold text-red-600 dark:text-red-400 mt-2">{errorCorta}</p>}
+            </div>
+          )
+        ) : (
         <div role="radiogroup" aria-labelledby="enunciado-practica" className="space-y-3">
           {pregunta.opciones.map((opcion, i) => {
             const esElegida = opcion === elegida;
@@ -212,14 +298,17 @@ function VistaPractica({ datos, error, terminar, volver }) {
             );
           })}
         </div>
+        )}
 
-        {/* Corrección inmediata */}
+        {/* Corrección inmediata (en las cortas, el puntaje y el comentario ya los muestra RespuestaCorta) */}
         {respondida && (
           <div className="mt-6 space-y-4" aria-live="polite">
-            <p className={`flex items-center gap-2 font-bold ${acerto ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
-              <span className="material-symbols-outlined" aria-hidden="true">{acerto ? 'task_alt' : 'error'}</span>
-              {acerto ? '¡Correcto!' : 'No es correcta.'}
-            </p>
+            {!corta && (
+              <p className={`flex items-center gap-2 font-bold ${acerto ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+                <span className="material-symbols-outlined" aria-hidden="true">{acerto ? 'task_alt' : 'error'}</span>
+                {acerto ? '¡Correcto!' : 'No es correcta.'}
+              </p>
+            )}
             {pregunta.justificacion_pedagogica && (
               <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-4 border border-yellow-100 dark:border-yellow-800/50">
                 <h4 className="flex items-center gap-2 font-bold text-yellow-800 dark:text-yellow-300 mb-1 text-sm">
@@ -234,7 +323,7 @@ function VistaPractica({ datos, error, terminar, volver }) {
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3 mt-6">
-        <p className="hidden md:block text-xs text-gray-500 dark:text-gray-400">
+        <p className={`${corta ? 'invisible' : 'hidden md:block'} text-xs text-gray-500 dark:text-gray-400`}>
           Atajos: <kbd className="font-mono font-bold">1</kbd>–<kbd className="font-mono font-bold">{pregunta.opciones.length}</kbd> eligen;
           {' '}<kbd className="font-mono font-bold">Enter</kbd> continúa.
         </p>

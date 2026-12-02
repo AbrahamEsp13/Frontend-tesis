@@ -205,13 +205,14 @@ export function RutaCalificarHojas() {
 export function RutaPractica() {
   const { practicaId } = useParams();
   const navigate = useNavigate();
-  const { datos, error, terminar } = usePractica(practicaId);
+  const { datos, error, terminar, corregirCorta } = usePractica(practicaId);
   return (
     <VistaPractica
       key={practicaId} // una práctica nueva empieza desde la primera pregunta
       datos={datos}
       error={error}
       terminar={terminar}
+      corregirCorta={corregirCorta}
       volver={(intentoId) => navigate(intentoId ? rutaRevisionPropia(intentoId) : RUTAS.mis_resultados)}
     />
   );
