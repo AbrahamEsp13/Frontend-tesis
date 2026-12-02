@@ -26,6 +26,7 @@ function VistaCalificarHojas({ examen, volver }) {
   const preguntas = examen.preguntas_json;
   const [estudiantes, setEstudiantes] = useState(null);
   const [sePuedeLeer, setSePuedeLeer] = useState(true);
+  const [versiones, setVersiones] = useState(['A']); // 2.6: versiones impresas del examen
   const [errorCarga, setErrorCarga] = useState(null);
   const [cola, setCola] = useState([]);            // fotos pendientes
   const [actual, setActual] = useState(null);      // { archivo, estado: 'leyendo'|'listo'|'error', vista, lectura, error }
@@ -39,20 +40,30 @@ function VistaCalificarHojas({ examen, volver }) {
   useEffect(() => {
     let vigente = true;
     estudiantesParaHojas(examen.id)
-      .then((datos) => { if (vigente) { setEstudiantes(datos.estudiantes); setSePuedeLeer(datos.se_puede_leer); } })
+      .then((datos) => {
+        if (!vigente) return;
+        setEstudiantes(datos.estudiantes);
+        setSePuedeLeer(datos.se_puede_leer);
+        setVersiones(datos.versiones ?? ['A']);
+      })
       .catch((err) => { if (vigente) setErrorCarga(err.message); });
     return () => { vigente = false; };
   }, [examen.id]);
 
-  const leer = async (archivo) => {
+  // version (2.6): leerla con esa versión impresa (el docente la corrige); sin ella, la que diga la hoja
+  const leer = async (archivo, version = null) => {
     setActual({ archivo, estado: 'leyendo' });
-    setEstudianteId('');
+    if (!version) setEstudianteId('');
     setErrorRegistro(null);
     try {
-      const datos = await leerHoja(examen.id, await reducirFoto(archivo));
+      const datos = await leerHoja(examen.id, await reducirFoto(archivo), version);
       setRespuestas(Object.fromEntries(datos.lectura.map((r) => [r.pregunta, r.indice])));
       setCortas({});
-      setActual({ archivo, estado: 'listo', vista: datos.vista, lectura: datos.lectura });
+      setActual({
+        archivo, estado: 'listo', vista: datos.vista, lectura: datos.lectura,
+        // Las preguntas como se imprimieron en su versión (en la A, las del examen)
+        preguntas: datos.preguntas_json ?? preguntas, version: datos.version ?? 'A', versionSinLeer: !!datos.version_sin_leer,
+      });
     } catch (err) {
       setActual({ archivo, estado: 'error', error: err.message });
     }
@@ -77,7 +88,7 @@ function VistaCalificarHojas({ examen, volver }) {
     setRegistrando(true);
     setErrorRegistro(null);
     try {
-      const { intento, nombre_estudiante: nombre } = await registrarHoja(examen.id, { estudianteId: Number(estudianteId), respuestas, cortas });
+      const { intento, nombre_estudiante: nombre } = await registrarHoja(examen.id, { estudianteId: Number(estudianteId), respuestas, cortas, version: actual.version });
       setRegistrados((r) => [{ id: intento.id, nombre, calificacion: intento.calificacion }, ...r]);
       setEstudiantes((lista) => lista.map((e) => (e.id === Number(estudianteId) ? { ...e, intentos_en_papel: e.intentos_en_papel + 1 } : e)));
       siguiente();
@@ -89,11 +100,12 @@ function VistaCalificarHojas({ examen, volver }) {
   };
 
   // Calificación con lo que está marcado ahora (el servidor la vuelve a calcular al registrar)
-  const total = preguntas.reduce((s, p) => s + puntosDePregunta(p), 0);
-  const obtenido = preguntas.reduce((s, p, i) => s + (esCorta(p)
+  const enHoja = actual?.preguntas ?? preguntas; // 2.6: en el orden y con las opciones de su versión
+  const total = enHoja.reduce((s, p) => s + puntosDePregunta(p), 0);
+  const obtenido = enHoja.reduce((s, p, i) => s + (esCorta(p)
     ? (cortas[i] ?? 0) * puntosDePregunta(p)
     : (respuestas[i] != null && p.opciones[respuestas[i]] === p.respuesta_correcta ? puntosDePregunta(p) : 0)), 0);
-  const porRevisar = actual?.lectura?.filter((r, i) => r.estado !== 'ok' && !esCorta(preguntas[i])).length ?? 0;
+  const porRevisar = actual?.lectura?.filter((r, i) => r.estado !== 'ok' && !esCorta(enHoja[i])).length ?? 0;
   const elegido = estudiantes?.find((e) => e.id === Number(estudianteId));
 
   const encabezado = (
@@ -129,6 +141,7 @@ function VistaCalificarHojas({ examen, volver }) {
               <li>Toma la foto de frente, con buena luz y sin sombras fuertes; que se vean las <strong>cuatro marcas</strong> de las esquinas.</li>
               <li>La hoja puede estar girada; no importa. Evita que esté doblada o arrugada.</li>
               <li>Si editaste el examen después de imprimir (preguntas u opciones), vuelve a imprimir la hoja.</li>
+              {versiones.length > 1 && <li>Este examen tiene versiones ({versiones.join(', ')}): cada hoja trae su versión marcada y se califica con su clave.</li>}
             </ul>
           </details>
 
@@ -187,12 +200,36 @@ function VistaCalificarHojas({ examen, volver }) {
                   <p className="text-xs font-bold text-amber-700 dark:text-amber-400 mb-2">Este estudiante ya tiene una hoja registrada; si la registras, contará como otro intento.</p>
                 )}
 
+                {/* VERSIÓN IMPRESA (2.6) */}
+                {versiones.length > 1 && (
+                  <div className="mt-4">
+                    <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Versión de la hoja">
+                      <span className="text-sm font-bold text-gray-700 dark:text-gray-200 mr-1">Versión</span>
+                      {versiones.map((letraVersion) => {
+                        const activa = actual.version === letraVersion;
+                        return (
+                          <button key={letraVersion} type="button" role="radio" aria-checked={activa}
+                            onClick={() => { if (!activa) leer(actual.archivo, letraVersion); }}
+                            className={`w-9 h-8 rounded-lg border-2 text-sm font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${activa ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
+                            {letraVersion}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {actual.versionSinLeer && (
+                      <p className="text-xs font-bold text-amber-700 dark:text-amber-400 mt-1">
+                        No se reconoció la versión en la hoja: se usó la {actual.version}. Si es otra, elígela y se vuelve a leer.
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 <div className="flex items-baseline justify-between mt-4 mb-2">
                   <h3 className="text-sm font-bold text-gray-700 dark:text-gray-200">Respuestas leídas</h3>
                   {porRevisar > 0 && <span className="text-xs font-bold text-amber-700 dark:text-amber-400">{porRevisar} por revisar</span>}
                 </div>
                 <ol className="max-h-[420px] overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700 border border-gray-100 dark:border-gray-700 rounded-xl">
-                  {preguntas.map((p, i) => {
+                  {enHoja.map((p, i) => {
                     const estado = actual.lectura[i]?.estado;
                     return (
                       <li key={i} className={`flex flex-wrap items-center gap-2 px-3 py-2 ${estado !== 'ok' ? 'bg-amber-50/60 dark:bg-amber-900/10' : ''}`}>
@@ -235,7 +272,7 @@ function VistaCalificarHojas({ examen, volver }) {
                 </ol>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
                   Toca una letra para cambiar la respuesta; tócala otra vez para dejarla en blanco.
-                  {preguntas.some(esCorta) && ' Las respuestas escritas no se leen con la foto: califícalas tú (0, ½ o 1) al revisar el examen.'}
+                  {enHoja.some(esCorta) && ' Las respuestas escritas no se leen con la foto: califícalas tú (0, ½ o 1) al revisar el examen.'}
                 </p>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 mt-5">

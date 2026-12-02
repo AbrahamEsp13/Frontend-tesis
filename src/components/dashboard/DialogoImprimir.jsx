@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../ui/Modal';
 import MiniaturaHoja from '../impresion/MiniaturaHoja';
@@ -8,6 +8,15 @@ import { useSesion } from '../../context/sesion';
 import { HOJA_BLANCA, TAMANOS } from '../../utils/formatos';
 import { exportarCsvPreguntas, exportarExamen, exportarGift } from '../../utils/exportarExamen';
 import { RUTAS } from '../../rutas';
+import { crearVersionesImpresas, versionesImpresas } from '../../api/cuestionarios';
+
+const CANTIDADES = [1, 2, 3, 4];
+const SIN_VERSIONES = { cantidad: 1, barajar_preguntas: true, barajar_opciones: true, equivalentes: false };
+
+/** Lo que el docente eligió, en la forma en que el servidor guarda la configuración. */
+const configuracionDe = (guardada) => ({ ...SIN_VERSIONES, ...(guardada ?? {}) });
+const mismaConfiguracion = (a, b) => a.cantidad === b.cantidad && (a.cantidad === 1 || (
+  a.barajar_preguntas === b.barajar_preguntas && a.barajar_opciones === b.barajar_opciones && !!a.equivalentes === !!b.equivalentes));
 
 const SECCIONES = [
   { valor: 'examen', texto: 'Examen para los alumnos', detalle: 'Preguntas con opciones A, B, C, D; sin respuestas.' },
@@ -31,6 +40,39 @@ function DialogoImprimir({ examen, cerrar }) {
   const [secciones, setSecciones] = useState({ examen: true, respuestas: false, clave: false });
   const [tamano, setTamano] = useState('carta');
   const [imprimiendo, setImprimiendo] = useState(false);
+  // 2.6: versiones impresas (A, B, C, D) guardadas en el servidor; null mientras cargan
+  const [impresas, setImpresas] = useState(null);
+  const [eleccion, setEleccion] = useState(SIN_VERSIONES);
+  const [creando, setCreando] = useState(false);
+  const [errorVersiones, setErrorVersiones] = useState(null);
+  useEffect(() => {
+    let vigente = true;
+    versionesImpresas(examen.id)
+      .then((datos) => { if (vigente) { setImpresas(datos); setEleccion(configuracionDe(datos.configuracion)); } })
+      .catch(() => { if (vigente) setImpresas({ configuracion: null, versiones: null }); });
+    return () => { vigente = false; };
+  }, [examen.id]);
+  const guardada = configuracionDe(impresas?.configuracion);
+  const versionesPendientes = !!impresas && !mismaConfiguracion(eleccion, guardada);
+  const tieneEquivalentes = (examen.preguntas_json ?? []).some((p) => p.variantes?.length);
+  const cambiar = (campo, valor) => setEleccion((e) => ({ ...e, [campo]: valor }));
+
+  const crearVersiones = async () => {
+    setCreando(true);
+    setErrorVersiones(null);
+    try {
+      const datos = await crearVersionesImpresas(examen.id, {
+        cantidad: eleccion.cantidad, barajarPreguntas: eleccion.barajar_preguntas,
+        barajarOpciones: eleccion.barajar_opciones, equivalentes: eleccion.equivalentes,
+      });
+      setImpresas(datos);
+      setEleccion(configuracionDe(datos.configuracion));
+    } catch (err) {
+      setErrorVersiones(err.message);
+    } finally {
+      setCreando(false);
+    }
+  };
 
   const opciones = [HOJA_BLANCA, ...formatos];
   const seleccionado = elegido ?? (formatos.find((f) => f.predeterminado)?.id ?? HOJA_BLANCA.id);
@@ -42,7 +84,7 @@ function DialogoImprimir({ examen, cerrar }) {
     <Modal abierto ancho="xl" className="rounded-3xl p-6 sm:p-8" aria-labelledby={`${id}-titulo`}>
       {imprimiendo && (
         <ZonaImpresion
-          trabajo={{ formato, examen, docente, secciones, tamano }}
+          trabajo={{ formato, examen, docente, secciones, tamano, versiones: impresas?.versiones }}
           alTerminar={() => setImprimiendo(false)}
         />
       )}
@@ -100,6 +142,61 @@ function DialogoImprimir({ examen, cerrar }) {
           )}
         </fieldset>
 
+        {/* VERSIONES (2.6) */}
+        <fieldset className="mb-5 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
+          <legend className="text-sm font-bold text-gray-700 dark:text-gray-200 px-1">Versiones</legend>
+          {!impresas ? (
+            <p className="text-sm text-gray-500 dark:text-gray-400">Cargando las versiones...</p>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-2 mb-3" role="radiogroup" aria-label="Número de versiones">
+                {CANTIDADES.map((n) => (
+                  <button key={n} type="button" role="radio" aria-checked={eleccion.cantidad === n} onClick={() => cambiar('cantidad', n)}
+                    className={`px-3 py-1.5 rounded-lg border-2 text-sm font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${eleccion.cantidad === n ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}>
+                    {n === 1 ? 'Una sola' : `${n} (A a ${'ABCD'[n - 1]})`}
+                  </button>
+                ))}
+              </div>
+              {eleccion.cantidad > 1 && (
+                <div className="space-y-1.5 mb-2">
+                  <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
+                    <input type="checkbox" checked={eleccion.barajar_preguntas} onChange={(e) => cambiar('barajar_preguntas', e.target.checked)} className="accent-blue-600" />
+                    Otro orden de las preguntas
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
+                    <input type="checkbox" checked={eleccion.barajar_opciones} onChange={(e) => cambiar('barajar_opciones', e.target.checked)} className="accent-blue-600" />
+                    Otro orden de las opciones
+                  </label>
+                  {tieneEquivalentes && (
+                    <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
+                      <input type="checkbox" checked={!!eleccion.equivalentes} onChange={(e) => cambiar('equivalentes', e.target.checked)} className="accent-blue-600" />
+                      Usar las preguntas equivalentes (la B lleva todas)
+                    </label>
+                  )}
+                </div>
+              )}
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                La A es siempre el examen original. Cada versión sale con su examen, su hoja de respuestas (la versión ya va marcada y la reconoce
+                la calificación con foto) y su clave. Reimprimir da las mismas versiones.
+              </p>
+              {versionesPendientes && (
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <button type="button" onClick={crearVersiones} disabled={creando}
+                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer border-none disabled:opacity-60">
+                    {creando ? 'Creando...' : eleccion.cantidad === 1 ? 'Quitar las versiones' : guardada.cantidad > 1 ? 'Crear versiones nuevas' : 'Crear versiones'}
+                  </button>
+                  {guardada.cantidad > 1 && (
+                    <span className="text-xs text-amber-700 dark:text-amber-400 flex-1 min-w-[14rem]">
+                      Reemplaza las versiones actuales: las hojas B, C y D que ya imprimiste dejarán de coincidir al calificarlas.
+                    </span>
+                  )}
+                </div>
+              )}
+              {errorVersiones && <p className="mt-2 text-sm font-bold text-red-600 dark:text-red-400" role="alert">{errorVersiones}</p>}
+            </>
+          )}
+        </fieldset>
+
         <fieldset className="mb-5 flex flex-wrap items-center gap-4">
           <legend className="sr-only">Tamaño de hoja</legend>
           <span className="text-sm font-bold text-gray-700 dark:text-gray-200">Tamaño de hoja:</span>
@@ -119,7 +216,8 @@ function DialogoImprimir({ examen, cerrar }) {
           <button type="button" onClick={cerrar} className="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-bold cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
             Cerrar
           </button>
-          <button type="button" disabled={!algunaSeccion || imprimiendo || cargando} onClick={() => setImprimiendo(true)} className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-50 disabled:cursor-not-allowed">
+          <button type="button" disabled={!algunaSeccion || imprimiendo || cargando || !impresas || versionesPendientes}
+            title={versionesPendientes ? 'Primero crea las versiones que elegiste' : undefined} onClick={() => setImprimiendo(true)} className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-50 disabled:cursor-not-allowed">
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">print</span> Imprimir / PDF
           </button>
         </div>

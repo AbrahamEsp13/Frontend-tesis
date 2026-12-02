@@ -205,19 +205,40 @@ export const clonarCuestionario = (id) =>
 
 // ---------- Calificar con foto (4.10) ----------
 
-/** Docente: estudiantes de las clases del examen ({ estudiantes, se_puede_leer }). */
+/** Docente: estudiantes de las clases del examen ({ estudiantes, se_puede_leer, versiones: ['A', 'B', ...] }). */
 export const estudiantesParaHojas = (id) => request(`/api/cuestionarios/${id}/hojas/estudiantes`);
 
 /**
  * Docente: lee la foto de una hoja de respuestas. No guarda nada.
- * Devuelve { lectura: [{ pregunta, indice, opcion, estado, rellenos }], vista (imagen de control), por_revisar }.
+ * Devuelve { lectura: [{ pregunta, indice_original, indice, opcion, estado, rellenos }], vista (imagen de control),
+ * por_revisar, version, version_sin_leer, preguntas_json (como se imprimieron en esa versión) }.
+ * `version` (2.6) obliga a leerla con esa versión impresa (si el docente la corrige).
  */
-export const leerHoja = (id, foto) => {
+export const leerHoja = (id, foto, version = null) => {
   const formData = new FormData();
   formData.append('foto', foto, foto.name || 'hoja.jpg');
+  if (version) formData.append('version', version);
   return request(`/api/cuestionarios/${id}/hojas/leer`, { method: 'POST', body: formData });
 };
 
-/** Docente: registra el intento en papel. respuestas = { índice de pregunta: índice de opción | null }. */
-export const registrarHoja = (id, { estudianteId, respuestas, cortas = {} }) =>
-  request(`/api/cuestionarios/${id}/hojas/registrar`, { method: 'POST', body: { estudiante_id: estudianteId, respuestas, cortas } });
+/**
+ * Docente: registra el intento en papel. respuestas = { posición en la hoja: índice de opción en la hoja | null }
+ * (en la versión A, la posición es el índice original).
+ */
+export const registrarHoja = (id, { estudianteId, respuestas, cortas = {}, version = 'A' }) =>
+  request(`/api/cuestionarios/${id}/hojas/registrar`, { method: 'POST', body: { estudiante_id: estudianteId, respuestas, cortas, version } });
+
+// ---------- Versiones impresas (2.6) ----------
+
+/**
+ * Docente: las versiones impresas del examen. Devuelve { configuracion, fecha, versiones: [{ letra, preguntas_json }] }
+ * (la A es el original; cada pregunta en el orden impreso, con su clave e `indice_original`).
+ */
+export const versionesImpresas = (id) => request(`/api/cuestionarios/${id}/versiones-impresas`);
+
+/** Docente: crea versiones nuevas (reemplaza las anteriores). cantidad = 1 las quita. Devuelve lo mismo que arriba. */
+export const crearVersionesImpresas = (id, { cantidad, barajarPreguntas, barajarOpciones, equivalentes }) =>
+  request(`/api/cuestionarios/${id}/versiones-impresas`, {
+    method: 'PUT',
+    body: { cantidad, barajar_preguntas: barajarPreguntas, barajar_opciones: barajarOpciones, equivalentes },
+  });

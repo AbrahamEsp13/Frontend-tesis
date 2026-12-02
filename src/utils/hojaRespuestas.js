@@ -14,6 +14,11 @@ export const ALTO_FILA = 8;
 export const X_PRIMER_CIRCULO = 12;
 export const PASO_CIRCULO = 7;
 export const DIAMETRO = 5;
+// 2.6 versiones impresas: fila "Versión" en el margen de arriba, con el círculo de su letra relleno
+export const VERSION_Y = 7;
+export const VERSION_X = 82.5; // centro del círculo de la A
+export const VERSION_PASO = 8;
+export const LETRAS_VERSION = 'ABCD';
 
 /**
  * Geometría del recuadro para un examen: { columnas, filas, alto, anchoColumna, centros } en mm,

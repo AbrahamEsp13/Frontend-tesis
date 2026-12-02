@@ -31,7 +31,7 @@ function reglasDePagina({ tamano, formato, examen }) {
 /**
  * Monta el documento fuera de la app (en <body>) y abre el diálogo de impresión del navegador;
  * desde ahí también se guarda como PDF. Las reglas de index.css ocultan todo lo demás al imprimir.
- * trabajo = { formato, examen, docente, secciones, tamano }; alTerminar se llama al cerrar el diálogo.
+ * trabajo = { formato, examen, docente, secciones, tamano, versiones }; alTerminar se llama al cerrar el diálogo.
  */
 function ZonaImpresion({ trabajo, alTerminar }) {
   const [contenedor] = useState(() => {
@@ -69,7 +69,7 @@ function ZonaImpresion({ trabajo, alTerminar }) {
   return createPortal(
     <>
       <style>{reglasDePagina(trabajo)}</style>
-      <DocumentoExamen formato={trabajo.formato} examen={trabajo.examen} docente={trabajo.docente} secciones={trabajo.secciones} />
+      <DocumentoExamen formato={trabajo.formato} examen={trabajo.examen} docente={trabajo.docente} secciones={trabajo.secciones} versiones={trabajo.versiones} />
     </>,
     contenedor,
   );
