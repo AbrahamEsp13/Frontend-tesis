@@ -8,10 +8,25 @@ export const listarCuestionarios = async () => {
   return resultado?.data || [];
 };
 
-export const listarComunidad = async () => {
-  const resultado = await request('/api/comunidad/cuestionarios');
-  return resultado?.data || [];
+// ---------- Comunidad (4.4) ----------
+
+/**
+ * Docente: exámenes compartidos. Filtros opcionales: { q, materia, nivel, complejidad, orden }.
+ * Devuelve { data, materias (todas, para el filtro), total_compartidos }.
+ */
+export const listarComunidad = async (filtros = {}) => {
+  const parametros = new URLSearchParams(Object.entries(filtros).filter(([, valor]) => valor));
+  const consulta = parametros.toString();
+  const resultado = await request(`/api/comunidad/cuestionarios${consulta ? `?${consulta}` : ''}`);
+  return { data: resultado?.data || [], materias: resultado?.materias || [], total: resultado?.total_compartidos ?? 0 };
 };
+
+/** Docente: un examen de la comunidad con sus preguntas (con clave) para revisarlo antes de clonarlo. */
+export const verExamenComunidad = (id) => request(`/api/comunidad/cuestionarios/${id}`);
+
+/** Docente: 1 a 5 estrellas a un examen de otro docente (null la quita). Devuelve { valoracion }. */
+export const valorarExamenComunidad = (id, estrellas) =>
+  request(`/api/comunidad/cuestionarios/${id}/valoracion`, { method: 'PUT', body: { estrellas } });
 
 export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, materia, complejidad, tipos }) => {
   const formData = new FormData();
@@ -44,8 +59,16 @@ export const clasesDeCuestionario = async (id) => {
 export const despublicarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}/despublicar`, { method: 'PUT' });
 
-export const compartirCuestionario = (id) =>
-  request(`/api/cuestionarios/${id}/compartir`, { method: 'PUT' });
+/** Comparte en la comunidad (o actualiza los datos): { materia, nivelEducativo, descripcion }. */
+export const compartirCuestionario = (id, { materia, nivelEducativo, descripcion } = {}) =>
+  request(`/api/cuestionarios/${id}/compartir`, {
+    method: 'PUT',
+    body: { materia, nivel_educativo: nivelEducativo || null, descripcion },
+  });
+
+/** Lo retira de la comunidad (las copias ya hechas se conservan). */
+export const dejarDeCompartir = (id) =>
+  request(`/api/cuestionarios/${id}/compartir`, { method: 'DELETE' });
 
 export const eliminarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}`, { method: 'DELETE' });
@@ -78,15 +101,34 @@ export const guardarBorrador = (inicioId, { respuestas, seguridad }, { keepalive
  * Docente: fecha límite (ISO), tiempo límite (minutos), intentos máximos (null = sin límite) y
  * cuándo ve el estudiante las respuestas. Devuelve { configuracion }.
  */
-export const configurarCuestionario = (id, { fechaLimite, tiempoLimite, intentosMaximos, mostrarRespuestas, barajarPreguntas = false, barajarOpciones = false }) =>
+export const configurarCuestionario = (id, { fechaLimite, tiempoLimite, intentosMaximos, mostrarRespuestas, barajarPreguntas = false, barajarOpciones = false, preguntasEquivalentes = false }) =>
   request(`/api/cuestionarios/${id}/configuracion`, {
     method: 'PUT',
     body: {
       fecha_limite: fechaLimite, tiempo_limite: tiempoLimite,
       intentos_maximos: intentosMaximos, mostrar_respuestas: mostrarRespuestas,
       barajar_preguntas: barajarPreguntas, barajar_opciones: barajarOpciones,
+      preguntas_equivalentes: preguntasEquivalentes,
     },
   });
+
+/**
+ * Docente (2.6): estado de las versiones equivalentes del examen.
+ * Devuelve { total, listas, desactualizadas, estados: { id de pregunta: 'lista' | 'desactualizada' | 'sin' } }.
+ */
+export const estadoVariantes = (id) => request(`/api/cuestionarios/${id}/variantes`);
+
+/**
+ * Docente (2.6): genera versiones equivalentes. Sin ids, las que faltan (hasta 10 por llamada, 1 crédito);
+ * con el id de una sola pregunta, la regenera con el cupo diario de regeneraciones.
+ * Devuelve el estado más { generadas, sin_generar, pendientes, preguntas_json, creditos_disponibles, regeneraciones_restantes }.
+ */
+export const generarVariantes = (id, preguntaIds = null) =>
+  request(`/api/cuestionarios/${id}/variantes`, { method: 'POST', body: preguntaIds ? { pregunta_ids: preguntaIds } : {} });
+
+/** Docente (2.6): quita la versión equivalente de una pregunta. Devuelve el estado más { preguntas_json }. */
+export const quitarVariante = (id, preguntaId) =>
+  request(`/api/cuestionarios/${id}/preguntas/${preguntaId}/variantes`, { method: 'DELETE' });
 
 /** Estudiante: sus intentos (más reciente primero), con nombre y materia del examen. */
 export const misIntentos = async () => {
@@ -157,25 +199,46 @@ export const valorarPregunta = (cuestionarioId, referencia, { util, motivo = nul
 /** Docente: calidad de las preguntas generadas en sus exámenes ({ total, por_complejidad }). */
 export const estadisticasGenerador = () => request('/api/estadisticas/generador');
 
-/** La copia queda a nombre del docente del token. */
+/** La copia queda a nombre del docente del token. Devuelve { id } de la copia. */
 export const clonarCuestionario = (id) =>
   request(`/api/cuestionarios/${id}/clonar`, { method: 'POST' });
 
 // ---------- Calificar con foto (4.10) ----------
 
-/** Docente: estudiantes de las clases del examen ({ estudiantes, se_puede_leer }). */
+/** Docente: estudiantes de las clases del examen ({ estudiantes, se_puede_leer, versiones: ['A', 'B', ...] }). */
 export const estudiantesParaHojas = (id) => request(`/api/cuestionarios/${id}/hojas/estudiantes`);
 
 /**
  * Docente: lee la foto de una hoja de respuestas. No guarda nada.
- * Devuelve { lectura: [{ pregunta, indice, opcion, estado, rellenos }], vista (imagen de control), por_revisar }.
+ * Devuelve { lectura: [{ pregunta, indice_original, indice, opcion, estado, rellenos }], vista (imagen de control),
+ * por_revisar, version, version_sin_leer, preguntas_json (como se imprimieron en esa versión) }.
+ * `version` (2.6) obliga a leerla con esa versión impresa (si el docente la corrige).
  */
-export const leerHoja = (id, foto) => {
+export const leerHoja = (id, foto, version = null) => {
   const formData = new FormData();
   formData.append('foto', foto, foto.name || 'hoja.jpg');
+  if (version) formData.append('version', version);
   return request(`/api/cuestionarios/${id}/hojas/leer`, { method: 'POST', body: formData });
 };
 
-/** Docente: registra el intento en papel. respuestas = { índice de pregunta: índice de opción | null }. */
-export const registrarHoja = (id, { estudianteId, respuestas, cortas = {} }) =>
-  request(`/api/cuestionarios/${id}/hojas/registrar`, { method: 'POST', body: { estudiante_id: estudianteId, respuestas, cortas } });
+/**
+ * Docente: registra el intento en papel. respuestas = { posición en la hoja: índice de opción en la hoja | null }
+ * (en la versión A, la posición es el índice original).
+ */
+export const registrarHoja = (id, { estudianteId, respuestas, cortas = {}, version = 'A' }) =>
+  request(`/api/cuestionarios/${id}/hojas/registrar`, { method: 'POST', body: { estudiante_id: estudianteId, respuestas, cortas, version } });
+
+// ---------- Versiones impresas (2.6) ----------
+
+/**
+ * Docente: las versiones impresas del examen. Devuelve { configuracion, fecha, versiones: [{ letra, preguntas_json }] }
+ * (la A es el original; cada pregunta en el orden impreso, con su clave e `indice_original`).
+ */
+export const versionesImpresas = (id) => request(`/api/cuestionarios/${id}/versiones-impresas`);
+
+/** Docente: crea versiones nuevas (reemplaza las anteriores). cantidad = 1 las quita. Devuelve lo mismo que arriba. */
+export const crearVersionesImpresas = (id, { cantidad, barajarPreguntas, barajarOpciones, equivalentes }) =>
+  request(`/api/cuestionarios/${id}/versiones-impresas`, {
+    method: 'PUT',
+    body: { cantidad, barajar_preguntas: barajarPreguntas, barajar_opciones: barajarOpciones, equivalentes },
+  });

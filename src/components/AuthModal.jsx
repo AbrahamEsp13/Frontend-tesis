@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useSesion } from '../context/sesion';
+import { esperarServidor, servidorDespierto } from '../api/servidor';
 
 const AuthModal = ({ isOpen, onClose, initialMode }) => {
     const [isLogin, setIsLogin] = useState(initialMode === 'login');
@@ -27,12 +28,33 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
         setRecuperando(false);
     }, [initialMode]);
 
+    // El servidor se despierta en cuanto se abre el modal, mientras el usuario escribe
+    useEffect(() => {
+        if (isOpen) esperarServidor();
+    }, [isOpen]);
+
+    // Mientras se envía: si el servidor está apagado, se avisa que está encendiendo (puede tardar ~1 min)
+    const [cargando, setCargando] = useState(false);
+    const [encendiendo, setEncendiendo] = useState(false);
+
+    /** Espera a que el servidor responda y después hace la petición. */
+    const conServidor = async (peticion) => {
+        if (!servidorDespierto()) {
+            const aviso = setTimeout(() => setEncendiendo(true), 1500);
+            const listo = await esperarServidor();
+            clearTimeout(aviso);
+            setEncendiendo(false);
+            if (!listo) throw new Error('El servidor no responde. Revisa tu conexión e inténtalo de nuevo en un momento.');
+        }
+        return peticion();
+    };
+
     const handleRecuperar = async (e) => {
         e.preventDefault();
         setEnviando(true);
         setFeedback({ tipo: '', texto: '' });
         try {
-            const { mensaje } = await solicitarRecuperacion(correo);
+            const { mensaje } = await conServidor(() => solicitarRecuperacion(correo));
             setFeedback({ tipo: 'exito', texto: mensaje });
         } catch (error) {
             setFeedback({ tipo: 'error', texto: error.message });
@@ -48,29 +70,31 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
     };
 
     const handleAuth = async (e) => {
-        e.preventDefault(); 
+        e.preventDefault();
+        if (cargando) return;
         setFeedback({ tipo: '', texto: '' }); // Limpiamos mensajes anteriores
-        
+        setCargando(true);
+
         try {
             if (isLogin) {
                 // --- LÓGICA DE INICIAR SESIÓN ---
-                const data = await iniciarSesion(correo, password);
+                const data = await conServidor(() => iniciarSesion(correo, password));
 
                 // Guardamos la sesión con su token JWT (el contexto la persiste en localStorage)
                 guardarSesion(data.usuario, data.token);
-                
-                onClose(); 
+
+                onClose();
                 navigate('/app');
 
             } else {
                 // --- LÓGICA DE REGISTRO ---
-                await registrarUsuario({ nombre, correo, password, rol });
+                await conServidor(() => registrarUsuario({ nombre, correo, password, rol }));
 
                 // Reemplazamos el alert con nuestro feedback verde
                 setFeedback({ tipo: 'exito', texto: "¡Cuenta creada! Ya puedes iniciar sesión." });
-                
+
                 setPassword('');
-                
+
                 // Le damos 2 segundos para que lea el mensaje antes de cambiar a la pantalla de login
                 setTimeout(() => {
                     setIsLogin(true);
@@ -80,8 +104,18 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
         } catch (error) {
             // Reemplazamos el alert de error con nuestro feedback rojo
             setFeedback({ tipo: 'error', texto: error.message });
+        } finally {
+            setCargando(false);
         }
     };
+
+    const avisoEncendido = encendiendo && (
+        <p role="status" className="flex items-start gap-2 p-3 text-sm rounded-xl border bg-blue-50 border-blue-200 text-blue-800 m-0">
+            <span className="w-4 h-4 mt-0.5 shrink-0 border-2 border-blue-300 border-t-blue-700 rounded-full animate-spin" aria-hidden="true" />
+            <span>Estamos encendiendo el servidor. La primera vez del día puede tardar hasta un minuto; no cierres esta ventana.</span>
+        </p>
+    );
+    const girando = <span className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" aria-hidden="true" />;
 
     return (
         <AnimatePresence>
@@ -118,12 +152,12 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
 
                         {/* --- CAJA DE MENSAJES DE FEEDBACK --- */}
                             {feedback.texto && (
-                                <motion.div 
-                                    initial={{ opacity: 0, y: -10 }} 
+                                <motion.div
+                                    initial={{ opacity: 0, y: -10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     className={`p-4 mb-6 text-sm font-medium rounded-xl border ${
-                                        feedback.tipo === 'exito' 
-                                        ? 'bg-green-50 border-green-200 text-green-700' 
+                                        feedback.tipo === 'exito'
+                                        ? 'bg-green-50 border-green-200 text-green-700'
                                         : 'bg-red-50 border-red-200 text-red-700'
                                     }`}
                                 >
@@ -147,7 +181,9 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                         className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
                                     />
                                 </div>
-                                <button type="submit" disabled={enviando} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg shadow-blue-600/30 cursor-pointer disabled:opacity-60">
+                                {avisoEncendido}
+                                <button type="submit" disabled={enviando} aria-busy={enviando} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg shadow-blue-600/30 cursor-pointer disabled:opacity-70 disabled:cursor-wait flex items-center justify-center gap-2">
+                                    {enviando && girando}
                                     {enviando ? 'Enviando...' : 'Enviarme el enlace'}
                                 </button>
                                 <p className="text-center text-sm">
@@ -162,13 +198,13 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                     {/* Campo Nombre */}
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Nombre completo</label>
-                                        <input 
-                                            type="text" 
-                                            placeholder="John Doe" 
+                                        <input
+                                            type="text"
+                                            placeholder="John Doe"
                                             value={nombre}
                                             onChange={(e) => setNombre(e.target.value)}
                                             required={!isLogin}
-                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white" 
+                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
                                         />
                                     </div>
 
@@ -200,13 +236,13 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Correo</label>
-                                <input 
-                                    type="email" 
-                                    placeholder="tuNombre@ejemplo.com" 
+                                <input
+                                    type="email"
+                                    placeholder="tuNombre@ejemplo.com"
                                     value={correo}
                                     onChange={(e) => setCorreo(e.target.value)}
                                     required
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white" 
+                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
                                 />
                             </div>
 
@@ -219,31 +255,36 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                         </button>
                                     )}
                                 </div>
-                                <input 
-                                    type="password" 
+                                <input
+                                    type="password"
                                     placeholder={isLogin ? "••••••••" : "Mínimo 8 caracteres"}
                                     autoComplete={isLogin ? "current-password" : "new-password"}
                                     minLength={isLogin ? undefined : 8}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white" 
+                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
                                 />
                             </div>
 
-                            <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg shadow-blue-600/30 mt-4 cursor-pointer">
-                                {isLogin ? 'Iniciar Sesión' : 'Crear Cuenta'}
+                            {avisoEncendido}
+                            <button type="submit" disabled={cargando} aria-busy={cargando} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg shadow-blue-600/30 mt-4 cursor-pointer disabled:opacity-70 disabled:cursor-wait flex items-center justify-center gap-2">
+                                {cargando && girando}
+                                {cargando
+                                    ? (encendiendo ? 'Esperando al servidor...' : isLogin ? 'Iniciando sesión...' : 'Creando cuenta...')
+                                    : (isLogin ? 'Iniciar Sesión' : 'Crear Cuenta')}
                             </button>
                         </form>
 
                         <div className="mt-8 text-center text-sm text-gray-600">
                             {isLogin ? "¿No tienes una cuenta? " : "¿Ya tienes una cuenta? "}
-                            <button 
+                            <button
+                                disabled={cargando}
                                 onClick={() => {
                                     setIsLogin(!isLogin);
                                     // Limpiamos el formulario al cambiar de modo
                                     setNombre(''); setCorreo(''); setPassword('');
-                                }} 
+                                }}
                                 className="text-blue-600 font-bold hover:underline cursor-pointer"
                             >
                                 {isLogin ? 'Regístrate ahora' : 'Inicia sesión'}

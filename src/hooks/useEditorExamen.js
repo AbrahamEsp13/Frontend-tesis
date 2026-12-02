@@ -68,6 +68,22 @@ export function useEditorExamen({ notificar, onGuardado }) {
     }
   };
 
+  /**
+   * 2.6: toma las versiones equivalentes que devolvió el backend (por id de pregunta) sin tocar lo demás,
+   * para que un guardado posterior no las reemplace por las anteriores.
+   */
+  const adoptarVariantes = (guardadas) => {
+    const porId = new Map((guardadas || []).filter((p) => p.id).map((p) => [p.id, p.variantes]));
+    cambiarPreguntas((preguntas) => preguntas.map((p) => {
+      if (!p.id || !porId.has(p.id)) return p;
+      const copia = { ...p };
+      if (porId.get(p.id)) copia.variantes = porId.get(p.id);
+      else delete copia.variantes;
+      return copia;
+    }));
+    onGuardado?.();
+  };
+
   const guardar = async () => {
     try {
       const { preguntas_json: guardadas } = await api.actualizarPreguntas(examen.id, examen.preguntas_json);
@@ -84,7 +100,7 @@ export function useEditorExamen({ notificar, onGuardado }) {
   return {
     examen, modoEdicion, setModoEdicion,
     abrir, cerrar,
-    actualizarPregunta, actualizarOpcion, reemplazarPregunta, agregarPregunta, eliminarPregunta, guardar, valorar,
+    actualizarPregunta, actualizarOpcion, reemplazarPregunta, agregarPregunta, eliminarPregunta, guardar, valorar, adoptarVariantes,
   };
 }
 

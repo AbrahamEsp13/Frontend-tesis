@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { buscarComplejidad } from '../../utils/complejidad';
 import { resumenConfiguracion } from '../../utils/configuracion';
+import { textoCopias } from '../../utils/comunidad';
 import DialogoConfiguracion from './DialogoConfiguracion';
 import DialogoImprimir from './DialogoImprimir';
+import DialogoCompartir from './DialogoCompartir';
 
 function VistaHistorialDocente({
   listaHistorial,
@@ -12,17 +14,27 @@ function VistaHistorialDocente({
   despublicarCuestionario,
   abrirModalPublicar,
   eliminarExamen,
-  compartirEnComunidad,
+  compartirEnComunidad, // (id, datos, yaCompartido) => Promise<boolean>
+  retirarDeComunidad,   // (id) => Promise<boolean>
   verResultados,
   notificar,
   alConfigurar, // recarga el historial tras guardar la configuración
 }) {
   const [configurando, setConfigurando] = useState(null); // examen cuyo diálogo de configuración está abierto
   const [imprimiendo, setImprimiendo] = useState(null); // examen cuyo diálogo de impresión está abierto
+  const [compartiendo, setCompartiendo] = useState(null); // examen cuyo diálogo de la Comunidad está abierto
 
   return (
     <div>
       {imprimiendo && <DialogoImprimir examen={imprimiendo} cerrar={() => setImprimiendo(null)} />}
+      {compartiendo && (
+        <DialogoCompartir
+          examen={compartiendo}
+          cerrar={() => setCompartiendo(null)}
+          compartir={(datos) => compartirEnComunidad(compartiendo.id, datos, !!compartiendo.compartido_comunidad)}
+          retirar={() => retirarDeComunidad(compartiendo.id)}
+        />
+      )}
       {configurando && (
         <DialogoConfiguracion examen={configurando} cerrar={() => setConfigurando(null)} alGuardar={alConfigurar} notificar={notificar} />
       )}
@@ -95,11 +107,12 @@ function VistaHistorialDocente({
             <div className="flex-1"></div> 
 
             {registro.compartido_comunidad ? (
-              <span className="flex items-center gap-2 py-2.5 px-4.5 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-800/50 rounded-lg font-bold text-sm cursor-default">
+              <button onClick={() => setCompartiendo(registro)} className="flex items-center gap-2 py-2.5 px-4.5 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/40 rounded-lg cursor-pointer font-bold transition-colors text-sm outline-none focus-visible:ring-2 focus-visible:ring-purple-400" title="Editar los datos o retirarlo de la Comunidad">
                 <span className="material-symbols-outlined text-[19px]">public</span> En Comunidad
-              </span>
+                {registro.veces_clonado > 0 && <span className="font-medium">· {textoCopias(registro.veces_clonado)}</span>}
+              </button>
             ) : (
-              <button onClick={() => compartirEnComunidad(registro.id)} className="flex items-center gap-2.5 py-2.5 px-4 bg-white dark:bg-gray-800 border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-lg cursor-pointer font-bold transition-colors shadow-sm text-sm outline-none">
+              <button onClick={() => setCompartiendo(registro)} className="flex items-center gap-2.5 py-2.5 px-4 bg-white dark:bg-gray-800 border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-lg cursor-pointer font-bold transition-colors shadow-sm text-sm outline-none focus-visible:ring-2 focus-visible:ring-purple-400">
                 <span className="material-symbols-outlined text-[19px]">share</span> Compartir a Comunidad
               </button>
             )}

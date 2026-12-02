@@ -10,6 +10,9 @@ import { useMisResultados, useRevisionIntento } from '../../hooks/useMisResultad
 import { reportarPregunta, corregirRespuestaCorta } from '../../api/cuestionarios';
 
 import VistaComunidad from '../../components/dashboard/VistaComunidad';
+import VistaBanco from '../../components/dashboard/VistaBanco';
+import { crearExamenDesdeBanco } from '../../api/banco';
+import { listarCuestionarios } from '../../api/cuestionarios';
 import VistaInicioDocente from '../../components/dashboard/VistaInicioDocente';
 import { useResumenDocente } from '../../hooks/useResumenDocente';
 import VistaCrearExamen from '../../components/dashboard/VistaCrearExamen';
@@ -121,10 +124,30 @@ export function RutaHistorial() {
       abrirModalPublicar={(id) => setModalPublicar({ abierto: true, id })}
       eliminarExamen={(id) => setModalConfirmarEliminar({ abierto: true, id })}
       compartirEnComunidad={historial.compartir}
+      retirarDeComunidad={historial.dejarDeCompartir}
       notificar={notificar}
       alConfigurar={() => historial.cargar()}
     />
   );
+}
+
+/** Banco de preguntas (4.9): al crear el examen se abre en el editor, como borrador. */
+export function RutaBanco() {
+  const { abrirExamen, historial } = useOutletContext();
+  const navigate = useNavigate();
+  const crear = async (datos) => {
+    try {
+      const { id } = await crearExamenDesdeBanco(datos);
+      historial.cargar();
+      const registro = (await listarCuestionarios()).find((r) => r.id === id);
+      if (registro) abrirExamen(registro, { editar: true });
+      else navigate(RUTAS.historial);
+      return true;
+    } catch (err) {
+      return err.message;
+    }
+  };
+  return <VistaBanco crear={crear} irACrear={() => navigate(RUTAS.nuevo)} />;
 }
 
 /** Resultados de un examen: el examen sale del historial (trae la clave) y los intentos del backend. */
@@ -182,13 +205,14 @@ export function RutaCalificarHojas() {
 export function RutaPractica() {
   const { practicaId } = useParams();
   const navigate = useNavigate();
-  const { datos, error, terminar } = usePractica(practicaId);
+  const { datos, error, terminar, corregirCorta } = usePractica(practicaId);
   return (
     <VistaPractica
       key={practicaId} // una práctica nueva empieza desde la primera pregunta
       datos={datos}
       error={error}
       terminar={terminar}
+      corregirCorta={corregirCorta}
       volver={(intentoId) => navigate(intentoId ? rutaRevisionPropia(intentoId) : RUTAS.mis_resultados)}
     />
   );
@@ -307,7 +331,7 @@ export function RutaExamen() {
   const {
     editor, intento, modoExamenActivo,
     setModalAlertaEdicion, setModalConfirmarEliminarPregunta, setModalConfirmarReinicio,
-    intentarEntregarEvaluacion, salirDelExamen, entregarPorTiempo,
+    intentarEntregarEvaluacion, salirDelExamen, entregarPorTiempo, notificar,
   } = useOutletContext();
 
   const examen = editor.examen;
@@ -361,6 +385,8 @@ export function RutaExamen() {
       seguridad={intento.seguridad}
       marcarSeguridad={intento.marcarSeguridad}
       valorarPregunta={editor.valorar}
+      adoptarVariantes={editor.adoptarVariantes}
+      notificar={notificar}
       agregarPreguntaVacia={editor.agregarPregunta}
       guardarEdicionEnBackend={editor.guardar}
       intentarEntregarEvaluacion={intentarEntregarEvaluacion}

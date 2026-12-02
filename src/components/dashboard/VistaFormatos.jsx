@@ -1,5 +1,6 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import MiniaturaHoja from '../impresion/MiniaturaHoja';
+import Modal from '../ui/Modal';
 import { CAMPOS_ALUMNO, DATOS_EXAMEN, formatoNuevo } from '../../utils/formatos';
 import { reducirLogo } from '../../utils/imagen';
 
@@ -173,14 +174,42 @@ function EditorFormato({ inicial, docente, guardar, cancelar }) {
       {/* VISTA PREVIA */}
       <div className="lg:sticky lg:top-24">
         <p className="text-sm font-bold text-gray-700 dark:text-gray-200 mb-2">Vista previa de la primera hoja</p>
-        <div className="overflow-x-auto">
-          <MiniaturaHoja formato={formato} examen={EJEMPLO} docente={docente} ancho={520} alto={null}>
-            <PreguntasDeMuestra />
-          </MiniaturaHoja>
-        </div>
+        <MiniaturaHoja formato={formato} examen={EJEMPLO} docente={docente} ancho={null} alto={null}>
+          <PreguntasDeMuestra />
+        </MiniaturaHoja>
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">Los datos del examen se llenan solos con el examen que imprimas.</p>
       </div>
     </form>
+  );
+}
+
+/** La primera hoja de un formato en grande (al tocar su miniatura). */
+function VistaAmpliada({ formato, docente, cerrar, editar }) {
+  const id = useId();
+  useEffect(() => {
+    const alPresionar = (e) => { if (e.key === 'Escape') cerrar(); };
+    window.addEventListener('keydown', alPresionar);
+    return () => window.removeEventListener('keydown', alPresionar);
+  }, [cerrar]);
+  return (
+    <Modal abierto ancho="xl" className="rounded-3xl p-5 sm:p-6" aria-labelledby={`${id}-titulo`}>
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <h3 id={`${id}-titulo`} className="text-xl font-bold text-gray-900 dark:text-white truncate">{formato.nombre}</h3>
+        <div className="flex items-center gap-2 shrink-0">
+          <button type="button" onClick={editar} className={botonSecundario}>
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span> Editar
+          </button>
+          <button type="button" onClick={cerrar} aria-label="Cerrar" autoFocus
+            className="w-10 h-10 flex items-center justify-center rounded-full text-gray-500 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 bg-transparent border-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      </div>
+      <MiniaturaHoja formato={formato} examen={EJEMPLO} docente={docente} ancho={null} alto={null}>
+        <PreguntasDeMuestra />
+      </MiniaturaHoja>
+      <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">Vista previa con un examen de muestra; al imprimir se usan los datos de tu examen.</p>
+    </Modal>
   );
 }
 
@@ -191,6 +220,7 @@ function EditorFormato({ inicial, docente, guardar, cancelar }) {
 function VistaFormatos({ formatos, cargando, error, guardar, duplicar, eliminar, docente, notificar }) {
   const [editando, setEditando] = useState(null); // formato en edición (nuevo si id es null)
   const [porEliminar, setPorEliminar] = useState(null);
+  const [ampliado, setAmpliado] = useState(null); // formato cuya vista previa se ve en grande
 
   const ejecutar = async (accion, mensajeError) => {
     try {
@@ -222,6 +252,7 @@ function VistaFormatos({ formatos, cargando, error, guardar, duplicar, eliminar,
 
   return (
     <div className="max-w-6xl mx-auto">
+      {ampliado && <VistaAmpliada formato={ampliado} docente={docente} cerrar={() => setAmpliado(null)} editar={() => { setEditando(ampliado); setAmpliado(null); }} />}
       <div className={`${tarjeta} p-6 mb-8 flex flex-wrap justify-between items-center gap-4`}>
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-1">Formatos de impresión</h2>
@@ -247,7 +278,13 @@ function VistaFormatos({ formatos, cargando, error, guardar, duplicar, eliminar,
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
           {formatos.map((f) => (
             <div key={f.id} className={`${tarjeta} p-4 flex flex-col gap-3`}>
-              <MiniaturaHoja formato={f} examen={EJEMPLO} docente={docente} ancho={300} alto={160} />
+              <button type="button" onClick={() => setAmpliado(f)} aria-label={`Ver ${f.nombre} en grande`} title="Ver en grande"
+                className="group relative block w-full p-0 bg-transparent border-none cursor-zoom-in rounded-md outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+                <MiniaturaHoja formato={f} examen={EJEMPLO} docente={docente} ancho={null} alto={170} />
+                <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg bg-gray-900/70 text-white text-xs font-bold px-2 py-1 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">zoom_in</span> Ver en grande
+                </span>
+              </button>
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-gray-900 dark:text-white truncate flex-1">{f.nombre}</h3>
                 {f.predeterminado && <span className="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 rounded-full px-2 py-0.5">Predeterminado</span>}

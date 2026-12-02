@@ -37,7 +37,8 @@ function EncabezadoHoja({ formato, examen, docente, variante = 'examen' }) {
   const campos = variante === 'clave' ? [] : CAMPOS_ALUMNO.filter((c) =>
     (datos.campos ?? []).includes(c.valor) && (variante === 'examen' || CAMPOS_HOJA_RESPUESTAS.includes(c.valor)));
 
-  const titulo = examen.nombre_examen || examen.nombre_documento;
+  // 2.6: con versiones impresas, cada hoja dice la suya
+  const titulo = [examen.nombre_examen || examen.nombre_documento, examen.version && `Versión ${examen.version}`].filter(Boolean).join(' · ');
   const subtitulo = {
     respuestas: 'Hoja de respuestas',
     clave: 'Clave de respuestas (para el docente)',

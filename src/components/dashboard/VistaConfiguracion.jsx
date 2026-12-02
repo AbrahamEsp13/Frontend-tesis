@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { guardarPreferenciasNotificaciones } from '../../api/notificaciones';
 import Dialogo from '../ui/Dialogo';
 import * as apiUsuarios from '../../api/usuarios';
 import { useSesion } from '../../context/sesion';
@@ -181,8 +183,70 @@ function EliminarCuenta({ usuario, notificar, alEliminar }) {
   );
 }
 
+/** 4.8: avisos por correo (en la app siempre llegan). Se guarda al cambiar el interruptor. */
+function PreferenciasNotificaciones({ usuario, notificar }) {
+  const { actualizarUsuario } = useSesion();
+  const activo = usuario?.correo_notificaciones !== false; // sin dato = activado
+  const [guardando, setGuardando] = useState(false);
+  const docente = usuario?.rol === 'docente';
+
+  const alternar = async () => {
+    setGuardando(true);
+    try {
+      const { correo } = await guardarPreferenciasNotificaciones({ correo: !activo });
+      actualizarUsuario({ correo_notificaciones: correo });
+    } catch (err) {
+      notificar('No se pudo guardar', err.message, 'error');
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4 p-6 border border-gray-200 dark:border-gray-700 rounded-2xl bg-gray-50 dark:bg-gray-900/50">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full flex items-center justify-center bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300 shrink-0">
+            <span className="material-symbols-outlined text-2xl" aria-hidden="true">mail</span>
+          </div>
+          <div>
+            <h4 id="titulo-avisos-correo" className="font-bold text-gray-900 dark:text-white text-lg m-0">Avisos por correo</h4>
+            <p className="text-sm text-gray-500 dark:text-gray-400 m-0">
+              {docente
+                ? 'Te escribimos cuando tus estudiantes entregan una evaluación.'
+                : 'Te escribimos cuando hay una evaluación nueva en tus clases o cuando una está por cerrar y no la has entregado.'}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={activo}
+          aria-labelledby="titulo-avisos-correo"
+          disabled={guardando}
+          onClick={alternar}
+          className={`w-16 h-8 rounded-full transition-colors relative cursor-pointer outline-none border-none shrink-0 focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-60 ${activo ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'}`}
+        >
+          <div className={`w-6 h-6 bg-white rounded-full absolute top-1 transition-transform shadow-md ${activo ? 'translate-x-9' : 'translate-x-1'}`}></div>
+        </button>
+      </div>
+      <p className="text-sm text-gray-500 dark:text-gray-400 m-0 flex items-start gap-2">
+        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">info</span>
+        Solo te escribimos si no viste el aviso en la campana de QuizAI unos minutos después, y juntamos varios avisos en un mismo correo.
+      </p>
+    </div>
+  );
+}
+
+const PESTANAS = ['apariencia', 'notificaciones', 'ia', 'seguridad'];
+
 function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
-  const [pestanaActiva, setPestanaActiva] = useState('apariencia');
+  // ?seccion=notificaciones abre esa pestaña (el enlace de los correos de avisos)
+  const [parametros] = useSearchParams();
+  const [pestanaActiva, setPestanaActiva] = useState(() => {
+    const pedida = parametros.get('seccion');
+    return PESTANAS.includes(pedida) && (pedida !== 'ia' || usuario?.rol === 'docente') ? pedida : 'apariencia';
+  });
   // El tema se aplica al arrancar la app (main.jsx); aquí solo se cambia
   const [modoOscuro, setModoOscuro] = useState(() => document.documentElement.classList.contains('dark'));
 
@@ -207,6 +271,13 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
             <span className="material-symbols-outlined">palette</span> Apariencia
           </button>
           
+          <button 
+            onClick={() => setPestanaActiva('notificaciones')}
+            className={`flex items-center gap-3 px-6 py-4 text-left font-bold transition-colors cursor-pointer outline-none border-none ${pestanaActiva === 'notificaciones' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-l-4 border-blue-600' : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+          >
+            <span className="material-symbols-outlined">notifications</span> Notificaciones
+          </button>
+
           {usuario?.rol === 'docente' && (
             <button 
               onClick={() => setPestanaActiva('ia')}
@@ -257,6 +328,16 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
                   <div className={`w-6 h-6 bg-white rounded-full absolute top-1 transition-transform shadow-md ${modoOscuro ? 'translate-x-9' : 'translate-x-1'}`}></div>
                 </button>
               </div>
+            </div>
+          )}
+
+          {/* --- PESTAÑA: NOTIFICACIONES --- */}
+          {pestanaActiva === 'notificaciones' && (
+            <div className="animate-fade-in">
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Notificaciones</h3>
+              <p className="text-gray-500 dark:text-gray-400 mb-8">Los avisos siempre aparecen en la campana de la barra superior. Aquí eliges si también te llegan por correo a {usuario?.correo}.</p>
+
+              <PreferenciasNotificaciones usuario={usuario} notificar={notificar} />
             </div>
           )}
 

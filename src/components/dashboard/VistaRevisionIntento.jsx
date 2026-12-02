@@ -161,6 +161,12 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
                   {posicion !== indice && (
                     <span className="block text-xs font-medium text-gray-400 dark:text-gray-500 mt-1">Pregunta {indice + 1} del examen original</span>
                   )}
+                  {pregunta.version_equivalente && (
+                    <span className="inline-block mt-1 px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 text-xs font-bold"
+                      title="Le tocó la versión equivalente de esta pregunta: mide lo mismo y se califica igual">
+                      Versión equivalente
+                    </span>
+                  )}
                 </h3>
                 {visibles ? (
                   <span className={`flex items-center gap-1 text-sm font-bold whitespace-nowrap ${acerto ? 'text-green-600 dark:text-green-400' : parcial ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>

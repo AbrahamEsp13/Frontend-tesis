@@ -22,8 +22,14 @@ export function usePractica(practicaId) {
     setEstado((previo) => (previo.id === practicaId ? { ...previo, datos: { ...previo.datos, practica } } : previo));
   };
 
+  /** 4.2: califica la respuesta corta de la pregunta `indice`. Devuelve { texto, puntaje, comentario, estado }. */
+  const corregirCorta = async (indice, respuesta) => {
+    const { correccion } = await api.corregirCortaPractica(practicaId, indice, respuesta);
+    return correccion;
+  };
+
   const actual = estado.id === practicaId;
-  return { datos: actual ? estado.datos : null, error: actual ? estado.error : null, terminar };
+  return { datos: actual ? estado.datos : null, error: actual ? estado.error : null, terminar, corregirCorta };
 }
 
 export default usePractica;

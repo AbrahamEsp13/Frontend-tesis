@@ -3,7 +3,10 @@ import EncabezadoHoja from './EncabezadoHoja';
 import { puntosDePregunta } from '../../utils/calificar';
 import { textoPaginas } from '../../utils/fuente';
 import { letra, letraCorrecta, opcionesSinLetra } from '../../utils/exportarExamen';
-import { ALTO_FILA, ANCHO, DIAMETRO, FILAS_POR_COLUMNA, MARCA, MARCA_GRANDE, MARGEN_ARRIBA, X_PRIMER_CIRCULO, disposicionHoja } from '../../utils/hojaRespuestas';
+import {
+  ALTO_FILA, ANCHO, DIAMETRO, FILAS_POR_COLUMNA, LETRAS_VERSION, MARCA, MARCA_GRANDE, MARGEN_ARRIBA,
+  VERSION_PASO, VERSION_X, VERSION_Y, X_PRIMER_CIRCULO, disposicionHoja,
+} from '../../utils/hojaRespuestas';
 import { esCorta } from '../../utils/tipos';
 
 /** Renglones para escribir la respuesta corta (4.2). */
@@ -56,7 +59,7 @@ function Preguntas({ examen }) {
  * arriba a la izquierda) y círculos en posiciones fijas (utils/hojaRespuestas.js = lectura_hojas.py).
  * Las letras van en gris claro para que no cuenten como marca.
  */
-function HojaRespuestasLegible({ geometria }) {
+function HojaRespuestasLegible({ geometria, version, totalVersiones }) {
   const marcas = [
     { x: 0, y: 0, lado: MARCA_GRANDE },
     { x: ANCHO - MARCA, y: 0, lado: MARCA },
@@ -74,6 +77,21 @@ function HojaRespuestasLegible({ geometria }) {
         {marcas.map((m, i) => (
           <span key={i} className="absolute bg-black" style={{ left: mm(m.x), top: mm(m.y), width: mm(m.lado), height: mm(m.lado) }}></span>
         ))}
+        {/* 2.6: la versión, ya rellena (la lee la foto); no la debe tocar el alumno */}
+        {version && (
+          <>
+            <span className="absolute text-right font-bold text-[8.5pt] leading-none" style={{ left: mm(VERSION_X - 24), width: mm(19), top: mm(VERSION_Y - 1.5) }}>
+              Versión
+            </span>
+            {LETRAS_VERSION.slice(0, totalVersiones).split('').map((l, j) => (
+              <span key={l} className={`absolute rounded-full border border-black flex items-center justify-center text-[6.5pt] font-bold ${l === version ? 'bg-black' : ''}`}
+                style={{ left: mm(VERSION_X + j * VERSION_PASO - DIAMETRO / 2), top: mm(VERSION_Y - DIAMETRO / 2), width: mm(DIAMETRO), height: mm(DIAMETRO),
+                  color: l === version ? '#fff' : '#c0c0c0', boxSizing: 'border-box' }}>
+                {l}
+              </span>
+            ))}
+          </>
+        )}
         {geometria.centros.map((circulos, i) => {
           // Posición del renglón (también para las cortas, que no tienen círculos)
           const x0 = Math.floor(i / FILAS_POR_COLUMNA) * geometria.anchoColumna + X_PRIMER_CIRCULO;
@@ -104,10 +122,10 @@ function HojaRespuestasLegible({ geometria }) {
 }
 
 /** Hoja de respuestas: la legible con foto si cabe; si no (muchas preguntas u opciones), una lista simple. */
-function HojaRespuestas({ examen }) {
+function HojaRespuestas({ examen, totalVersiones }) {
   const preguntas = examen.preguntas_json;
   const geometria = disposicionHoja(preguntas.map((p) => (p.opciones || []).length));
-  if (geometria) return <HojaRespuestasLegible geometria={geometria} />;
+  if (geometria) return <HojaRespuestasLegible geometria={geometria} version={examen.version} totalVersiones={totalVersiones} />;
   const columnas = preguntas.length > 40 ? 3 : preguntas.length > 15 ? 2 : 1;
   return (
     <>
@@ -165,19 +183,27 @@ function Clave({ examen }) {
 /**
  * Lo que se imprime. secciones = { examen, respuestas, clave } (booleanos); cada sección empieza en
  * una hoja nueva con su encabezado. Solo usa colores fijos: la hoja siempre es blanca.
+ * versiones (2.6): [{ letra, preguntas_json }] si hay más de una; se imprime el examen y la hoja de cada
+ * versión, y al final las claves de todas (para separarlas antes de repartir).
  */
-function DocumentoExamen({ formato, examen, docente, secciones }) {
+function DocumentoExamen({ formato, examen, docente, secciones, versiones = null }) {
+  const lista = versiones?.length > 1
+    ? versiones.map((v) => ({ ...examen, preguntas_json: v.preguntas_json, version: v.letra }))
+    : [examen];
+  const total = lista.length;
   const partes = [
-    secciones.examen && { clave: 'examen', contenido: <Preguntas examen={examen} /> },
-    secciones.respuestas && { clave: 'respuestas', contenido: <HojaRespuestas examen={examen} /> },
-    secciones.clave && { clave: 'clave', contenido: <Clave examen={examen} /> },
+    ...lista.flatMap((ex) => [
+      secciones.examen && { clave: `examen-${ex.version}`, variante: 'examen', examen: ex, contenido: <Preguntas examen={ex} /> },
+      secciones.respuestas && { clave: `respuestas-${ex.version}`, variante: 'respuestas', examen: ex, contenido: <HojaRespuestas examen={ex} totalVersiones={total} /> },
+    ]),
+    ...lista.map((ex) => secciones.clave && { clave: `clave-${ex.version}`, variante: 'clave', examen: ex, contenido: <Clave examen={ex} /> }),
   ].filter(Boolean);
 
   return (
     <div className="bg-white text-gray-900 font-sans">
       {partes.map((parte, i) => (
         <section key={parte.clave} style={i > 0 ? saltoDePagina : undefined}>
-          <EncabezadoHoja formato={formato} examen={examen} docente={docente} variante={parte.clave} />
+          <EncabezadoHoja formato={formato} examen={parte.examen} docente={docente} variante={parte.variante} />
           {parte.contenido}
         </section>
       ))}

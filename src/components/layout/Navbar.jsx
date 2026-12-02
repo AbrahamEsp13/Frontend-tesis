@@ -1,4 +1,5 @@
 import React from 'react';
+import Notificaciones from './Notificaciones';
 
 const botonIcono = 'w-11 h-11 flex items-center justify-center rounded-full text-gray-500 dark:text-gray-300 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-400';
 const opcionMenu = 'w-full text-left px-5 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors font-medium cursor-pointer flex items-center gap-3 border-none bg-transparent outline-none focus-visible:bg-gray-100 dark:focus-visible:bg-gray-700';
@@ -13,6 +14,10 @@ function Navbar({
   setMenuUsuarioAbierto,
   cerrarSesion,
   abrirMenuMovil,
+  notificaciones,
+  notificacionesAbiertas,
+  setNotificacionesAbiertas,
+  abrirNotificacion,
 }) {
   const irA = (vista) => {
     setVista(vista);
@@ -38,9 +43,17 @@ function Navbar({
 
       {!modoExamenActivo && (
         <div className="flex items-center gap-1 sm:gap-3">
-          <button type="button" aria-label="Notificaciones" className={`${botonIcono} hidden sm:flex`}>
-            <span className="material-symbols-outlined">notifications</span>
-          </button>
+          {notificaciones && (
+            <Notificaciones
+              notificaciones={notificaciones}
+              abierto={notificacionesAbiertas}
+              setAbierto={(abrir) => {
+                setNotificacionesAbiertas(abrir);
+                if (abrir) setMenuUsuarioAbierto(false);
+              }}
+              abrir={abrirNotificacion}
+            />
+          )}
           <button type="button" aria-label="Ayuda" className={`${botonIcono} hidden sm:flex`}>
             <span className="material-symbols-outlined">help</span>
           </button>
@@ -48,7 +61,10 @@ function Navbar({
           <div className="relative">
             <button
               type="button"
-              onClick={() => setMenuUsuarioAbierto(!menuUsuarioAbierto)}
+              onClick={() => {
+                setMenuUsuarioAbierto(!menuUsuarioAbierto);
+                setNotificacionesAbiertas?.(false);
+              }}
               aria-label="Menú de la cuenta"
               aria-expanded={menuUsuarioAbierto}
               className="rounded-full bg-transparent border-none p-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
