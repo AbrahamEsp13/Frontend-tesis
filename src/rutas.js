@@ -5,6 +5,7 @@ export const RUTAS = {
   comunidad: '/app/comunidad',
   nuevo: '/app/nuevo',
   historial: '/app/historial',
+  banco: '/app/banco',
   clases: '/app/clases',
   formatos: '/app/formatos',
   panel_estudiante: '/app/evaluaciones',

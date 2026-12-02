@@ -7,7 +7,7 @@ import SesionProvider from './context/SesionProvider';
 import VistaPerfil from './components/dashboard/VistaPerfil';
 import {
   InicioSegunRol, SoloRol,
-  RutaInicioDocente, RutaComunidad, RutaCrearExamen, RutaHistorial, RutaClases,
+  RutaInicioDocente, RutaComunidad, RutaCrearExamen, RutaHistorial, RutaBanco, RutaClases,
   RutaMisEvaluaciones, RutaConfiguracion, RutaExamen, RutaResultados,
   RutaMisResultados, RutaRevisionPropia, RutaRevisionDocente, RutaPractica, RutaFormatos, RutaCalificarHojas,
 } from './pages/app/rutas';
@@ -35,6 +35,7 @@ const router = createBrowserRouter([
       { path: 'comunidad', element: <SoloRol rol="docente"><RutaComunidad /></SoloRol> },
       { path: 'nuevo', element: <SoloRol rol="docente"><RutaCrearExamen /></SoloRol> },
       { path: 'historial', element: <SoloRol rol="docente"><RutaHistorial /></SoloRol> },
+      { path: 'banco', element: <SoloRol rol="docente"><RutaBanco /></SoloRol> },
       { path: 'resultados/:id', element: <SoloRol rol="docente"><RutaResultados /></SoloRol> },
       { path: 'resultados/:id/intento/:intentoId', element: <SoloRol rol="docente"><RutaRevisionDocente /></SoloRol> },
       { path: 'resultados/:id/hojas', element: <SoloRol rol="docente"><RutaCalificarHojas /></SoloRol> },

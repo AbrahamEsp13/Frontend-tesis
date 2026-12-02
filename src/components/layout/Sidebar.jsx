@@ -5,6 +5,7 @@ const OPCIONES = {
     { vista: 'inicio', icono: 'home', texto: 'Inicio' },
     { vista: 'nuevo', icono: 'add_circle', texto: 'Crear Cuestionario' },
     { vista: 'historial', icono: 'quiz', texto: 'Historial de Exámenes' },
+    { vista: 'banco', icono: 'inventory_2', texto: 'Banco de preguntas' },
     { vista: 'clases', icono: 'school', texto: 'Clases' },
     { vista: 'formatos', icono: 'print', texto: 'Formatos de impresión' },
     { vista: 'comunidad', icono: 'groups', texto: 'Comunidad' },

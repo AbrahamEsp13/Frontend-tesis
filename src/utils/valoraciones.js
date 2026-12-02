@@ -9,4 +9,5 @@ export const MOTIVOS_VALORACION = [
 ];
 
 /** Las preguntas agregadas a mano no se valoran (no las generó la IA). */
-export const esGenerada = (pregunta) => pregunta.origen !== 'manual';
+// Tampoco las copiadas del banco (4.9): su valoración es la de la pregunta original
+export const esGenerada = (pregunta) => pregunta.origen !== 'manual' && pregunta.origen !== 'banco';

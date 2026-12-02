@@ -10,6 +10,9 @@ import { useMisResultados, useRevisionIntento } from '../../hooks/useMisResultad
 import { reportarPregunta, corregirRespuestaCorta } from '../../api/cuestionarios';
 
 import VistaComunidad from '../../components/dashboard/VistaComunidad';
+import VistaBanco from '../../components/dashboard/VistaBanco';
+import { crearExamenDesdeBanco } from '../../api/banco';
+import { listarCuestionarios } from '../../api/cuestionarios';
 import VistaInicioDocente from '../../components/dashboard/VistaInicioDocente';
 import { useResumenDocente } from '../../hooks/useResumenDocente';
 import VistaCrearExamen from '../../components/dashboard/VistaCrearExamen';
@@ -126,6 +129,25 @@ export function RutaHistorial() {
       alConfigurar={() => historial.cargar()}
     />
   );
+}
+
+/** Banco de preguntas (4.9): al crear el examen se abre en el editor, como borrador. */
+export function RutaBanco() {
+  const { abrirExamen, historial } = useOutletContext();
+  const navigate = useNavigate();
+  const crear = async (datos) => {
+    try {
+      const { id } = await crearExamenDesdeBanco(datos);
+      historial.cargar();
+      const registro = (await listarCuestionarios()).find((r) => r.id === id);
+      if (registro) abrirExamen(registro, { editar: true });
+      else navigate(RUTAS.historial);
+      return true;
+    } catch (err) {
+      return err.message;
+    }
+  };
+  return <VistaBanco crear={crear} irACrear={() => navigate(RUTAS.nuevo)} />;
 }
 
 /** Resultados de un examen: el examen sale del historial (trae la clave) y los intentos del backend. */
