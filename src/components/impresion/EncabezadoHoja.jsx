@@ -6,12 +6,21 @@ import { CAMPOS_ALUMNO, HOJA_BLANCA } from '../../utils/formatos';
 
 const CAMPOS_HOJA_RESPUESTAS = ['nombre', 'grupo', 'numero_lista', 'fecha', 'calificacion'];
 
-function CampoAlumno({ campo }) {
+function CampoAlumno({ campo, compacto = false }) {
   if (campo.recuadro) {
     return (
       <div className="flex items-end gap-2">
         <span className="font-bold">{campo.texto}:</span>
-        <span className="inline-block w-[22mm] h-[10mm] border border-gray-800 rounded-sm"></span>
+        <span className={`inline-block border border-gray-800 rounded-sm ${compacto ? 'w-[18mm] h-[8mm]' : 'w-[22mm] h-[10mm]'}`}></span>
+      </div>
+    );
+  }
+  if (compacto) {
+    // En un renglón que se reparte: el nombre se lleva la mayor parte
+    return (
+      <div className="flex items-end gap-2" style={{ flex: campo.ancho === 'completo' ? '3 1 70mm' : '1 1 24mm' }}>
+        <span className="font-bold whitespace-nowrap">{campo.texto}:</span>
+        <span className="flex-1 border-b border-gray-800 min-w-[12mm] h-[5mm]"></span>
       </div>
     );
   }
@@ -74,11 +83,17 @@ function EncabezadoHoja({ formato, examen, docente, variante = 'examen' }) {
       )}
       {detalles.length > 0 && <p className="text-[9.5pt] text-center text-gray-700 mt-[1mm]">{detalles.join('   ·   ')}</p>}
 
-      {campos.length > 0 && (
+      {/* En la hoja de respuestas los datos van en un renglón compacto (5.4): así el encabezado y
+          el recuadro de 20 renglones caben en la misma hoja */}
+      {campos.length > 0 && (variante === 'respuestas' ? (
+        <div className="flex flex-wrap items-end gap-x-[5mm] gap-y-[2.5mm] mt-[4mm] text-[10pt]">
+          {campos.map((campo) => <CampoAlumno key={campo.valor} campo={campo} compacto />)}
+        </div>
+      ) : (
         <div className="grid grid-cols-2 gap-x-[8mm] gap-y-[3mm] mt-[5mm] text-[10pt]">
           {campos.map((campo) => <CampoAlumno key={campo.valor} campo={campo} />)}
         </div>
-      )}
+      ))}
 
       {variante === 'examen' && datos.instrucciones && (
         <p className="mt-[4mm] text-[9.5pt] border border-gray-400 rounded-sm px-[3mm] py-[2mm] whitespace-pre-line">

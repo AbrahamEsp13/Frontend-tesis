@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SeccionDocumento } from './DocumentoExamen';
+import MedirParte from './MedirParte';
 import Boton from '../ui/Boton';
 import {
   MARGENES, PX_POR_MM, areaUtil, nombreParte, paginar, papelDe, partesDocumento, textosMargen,
@@ -10,56 +11,19 @@ const mm = (valor) => `${valor}mm`;
 // Lo mismo que ponen las reglas @page de ZonaImpresion en los márgenes
 const ESTILO_MARGEN = { fontFamily: 'sans-serif', fontSize: '8pt', color: '#555', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
 
-/**
- * Dibuja una parte fuera de la vista con el ancho real de la hoja y mide sus bloques (data-bloque).
- * Vuelve a medir si cambia de alto (p. ej. cuando termina de cargar el logo del formato).
- */
-function MedirParte({ parte, formato, docente, anchoMm, alMedir }) {
-  const ref = useRef(null);
-  const alMedirRef = useRef(alMedir);
-  useEffect(() => { alMedirRef.current = alMedir; });
-
-  useLayoutEffect(() => {
-    const seccion = ref.current?.firstElementChild;
-    if (!seccion) return undefined;
-    const medir = () => {
-      const origen = seccion.getBoundingClientRect().top;
-      const bloques = [...seccion.querySelectorAll('[data-bloque]')]
-        .map((el) => {
-          const r = el.getBoundingClientRect();
-          return { arriba: r.top - origen, abajo: r.bottom - origen };
-        })
-        .sort((a, b) => a.arriba - b.arriba);
-      const encabezado = seccion.querySelector('[data-repetir]')?.getBoundingClientRect();
-      const repetir = encabezado ? { arriba: encabezado.top - origen, abajo: encabezado.bottom - origen } : null;
-      alMedirRef.current(parte.clave, { bloques, altoTotal: seccion.getBoundingClientRect().height, repetir });
-    };
-    medir();
-    const observador = new ResizeObserver(medir);
-    observador.observe(seccion);
-    return () => observador.disconnect();
-  }, [parte.clave]);
-
-  return (
-    <div ref={ref} className="bg-white text-gray-900 font-impresion" style={{ width: mm(anchoMm) }}>
-      <SeccionDocumento parte={parte} formato={formato} docente={docente} />
-    </div>
-  );
-}
-
 /** Un pedazo de la parte: la ventana [desde, hasta] en px. */
-function Ventana({ parte, desde, hasta, formato, docente }) {
+function Ventana({ parte, desde, hasta, formato, docente, diseno }) {
   return (
     <div className="overflow-hidden" style={{ height: hasta - desde }}>
       <div style={{ transform: `translateY(${-desde}px)` }}>
-        <SeccionDocumento parte={parte} formato={formato} docente={docente} />
+        <SeccionDocumento parte={parte} formato={formato} docente={docente} diseno={diseno} />
       </div>
     </div>
   );
 }
 
 /** Una hoja a escala: el pedazo de la parte que le toca y los textos de los márgenes. */
-function Pagina({ pagina, numero, total, papel, area, escala, margen, formato, docente }) {
+function Pagina({ pagina, numero, total, papel, area, escala, margen, formato, docente, diseno }) {
   const { parte, repetir } = pagina;
   const anchoPx = papel.ancho * PX_POR_MM;
   const altoPx = papel.alto * PX_POR_MM;
@@ -87,8 +51,8 @@ function Pagina({ pagina, numero, total, papel, area, escala, margen, formato, d
           className="absolute bg-white text-gray-900 font-impresion"
           style={{ left: mm(MARGENES.izquierda), top: mm(MARGENES.arriba), width: mm(area.ancho) }}
         >
-          {pagina.repite && <Ventana parte={parte} desde={repetir.arriba} hasta={repetir.abajo} formato={formato} docente={docente} />}
-          <Ventana parte={parte} desde={pagina.desde} hasta={pagina.hasta} formato={formato} docente={docente} />
+          {pagina.repite && <Ventana parte={parte} desde={repetir.arriba} hasta={repetir.abajo} formato={formato} docente={docente} diseno={diseno} />}
+          <Ventana parte={parte} desde={pagina.desde} hasta={pagina.hasta} formato={formato} docente={docente} diseno={diseno} />
         </div>
       </div>
     </div>
@@ -99,11 +63,11 @@ function Pagina({ pagina, numero, total, papel, area, escala, margen, formato, d
  * Vista previa de impresión (5.3): todas las hojas tal como saldrán, con número de página,
  * antes de abrir el diálogo del navegador. Reparte cada parte en páginas con las mismas reglas
  * que la impresión (utils/impresion.js); el navegador puede mover algún salto por unos milímetros.
- * trabajo = { formato, examen, docente, secciones, tamano, versiones } (el de ZonaImpresion).
+ * trabajo = { formato, examen, docente, secciones, tamano, versiones, diseno } (el de ZonaImpresion).
  */
 function VistaPreviaImpresion({ trabajo, imprimiendo, alImprimir, alCerrar }) {
   const id = useId();
-  const { formato, examen, docente, secciones, tamano, versiones } = trabajo;
+  const { formato, examen, docente, secciones, tamano, versiones, diseno } = trabajo;
   const partes = useMemo(() => partesDocumento({ examen, secciones, versiones }), [examen, secciones, versiones]);
   const papel = papelDe(tamano);
   const area = areaUtil(tamano);
@@ -147,7 +111,15 @@ function VistaPreviaImpresion({ trabajo, imprimiendo, alImprimir, alCerrar }) {
       {/* Partes medidas fuera de la vista */}
       <div className="absolute top-0 left-[-10000px] invisible" aria-hidden="true">
         {partes.map((parte) => (
-          <MedirParte key={parte.clave} parte={parte} formato={formato} docente={docente} anchoMm={area.ancho} alMedir={alMedir} />
+          <MedirParte
+            key={parte.clave}
+            parte={parte}
+            formato={formato}
+            docente={docente}
+            diseno={diseno}
+            anchoMm={area.ancho}
+            alMedir={(medida) => alMedir(parte.clave, medida)}
+          />
         ))}
       </div>
 
@@ -209,6 +181,7 @@ function VistaPreviaImpresion({ trabajo, imprimiendo, alImprimir, alCerrar }) {
                   margen={margen}
                   formato={formato}
                   docente={docente}
+                  diseno={diseno}
                 />
               ))}
             </div>

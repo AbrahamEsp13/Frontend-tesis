@@ -92,3 +92,80 @@ export function paginar({ bloques, altoTotal, altoPagina, repetir = null }) {
   if (altoTotal > inicio + margen || paginas.length === 0) cerrar(Math.max(altoTotal, inicio));
   return paginas;
 }
+
+// ===== Diseño del examen impreso (5.4): letra, columnas de preguntas y de opciones =====
+// Solo cambia el examen. La hoja de respuestas conserva su geometría, porque la lee la foto.
+
+export const LETRAS = [
+  { valor: 'chica', texto: 'Chica' },
+  { valor: 'normal', texto: 'Normal' },
+  { valor: 'grande', texto: 'Grande', detalle: 'Para alumnos con baja visión' },
+];
+export const COLUMNAS_PREGUNTAS = [
+  { valor: 1, texto: 'Una columna' },
+  { valor: 2, texto: 'Dos columnas' },
+];
+export const ACOMODOS_OPCIONES = [
+  { valor: 'renglon', texto: 'Una por renglón' },
+  { valor: 'compactas', texto: 'En columnas si son cortas' },
+];
+
+export const DISENO_PREDETERMINADO = { letra: 'normal', columnas: 1, opciones: 'renglon' };
+
+/** Medidas de cada letra: texto (pt) y, en mm, separación entre preguntas, círculo y renglón de respuesta corta. */
+export const ESCALAS_LETRA = {
+  chica: { pt: 9, separacion: 3.5, circulo: 4, renglon: 6.5 },
+  normal: { pt: 10.5, separacion: 5, circulo: 4.5, renglon: 7 },
+  grande: { pt: 13, separacion: 6, circulo: 5.5, renglon: 9 },
+};
+
+export const SEPARACION_COLUMNAS = 8; // mm entre las dos columnas de preguntas
+export const SANGRIA_OPCIONES = 6; // mm
+const SEPARACION_OPCIONES = 4; // mm entre columnas de opciones
+const MM_POR_PT = 25.4 / 72;
+const ANCHO_LETRA = 0.55; // ancho promedio de un carácter, en em (holgado para no partir renglones)
+
+/** Diseño completo y válido a partir de uno guardado o parcial. */
+export function disenoValido(diseno) {
+  const d = { ...DISENO_PREDETERMINADO, ...(diseno ?? {}) };
+  return {
+    letra: ESCALAS_LETRA[d.letra] ? d.letra : DISENO_PREDETERMINADO.letra,
+    columnas: d.columnas === 2 ? 2 : 1,
+    opciones: d.opciones === 'compactas' ? 'compactas' : 'renglon',
+  };
+}
+
+/** Ancho en mm de cada pregunta según el diseño (una o dos columnas). */
+export function anchoPregunta(diseno, anchoArea = areaUtil('carta').ancho) {
+  return diseno.columnas === 2 ? (anchoArea - SEPARACION_COLUMNAS) / 2 : anchoArea;
+}
+
+/**
+ * En cuántas columnas van las opciones de una pregunta: las más que quepan con cada opción en
+ * un solo renglón (4, o 3 si son tres; luego 2), o 1 si alguna es larga o el diseño no lo pide.
+ */
+export function columnasOpciones(opciones, diseno, anchoMm) {
+  const n = opciones.length;
+  if (diseno.opciones !== 'compactas' || n < 2) return 1;
+  const { pt, circulo } = ESCALAS_LETRA[diseno.letra];
+  const largo = Math.max(...opciones.map((op) => String(op ?? '').length));
+  const necesita = largo * pt * MM_POR_PT * ANCHO_LETRA + circulo + 2; // texto + círculo + separación
+  const disponible = anchoMm - SANGRIA_OPCIONES;
+  const candidatas = [...new Set([Math.min(n === 3 ? 3 : 4, n), 2])];
+  return candidatas.find((k) => (disponible - SEPARACION_OPCIONES * (k - 1)) / k >= necesita) ?? 1;
+}
+
+const CLAVE_DISENO = 'quizai_diseno_impresion';
+
+/** Último diseño que usó el docente en este navegador. */
+export const disenoGuardado = () => {
+  try { return disenoValido(JSON.parse(localStorage.getItem(CLAVE_DISENO))); } catch { return { ...DISENO_PREDETERMINADO }; }
+};
+
+export const guardarDiseno = (diseno) => {
+  try { localStorage.setItem(CLAVE_DISENO, JSON.stringify(disenoValido(diseno))); } catch { /* sin almacenamiento */ }
+};
+
+/** Clave de un diseño con el papel y el formato con que se midió (para guardar su conteo de páginas). */
+export const claveConteo = (diseno, tamano, formato) =>
+  `${diseno.letra}-${diseno.columnas}-${diseno.opciones}-${tamano}-${formato?.id ?? 'blanca'}`;

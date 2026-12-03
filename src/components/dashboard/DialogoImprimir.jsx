@@ -5,12 +5,16 @@ import Boton from '../ui/Boton';
 import MiniaturaHoja from '../impresion/MiniaturaHoja';
 import ZonaImpresion from '../impresion/ZonaImpresion';
 import VistaPreviaImpresion from '../impresion/VistaPreviaImpresion';
+import ContarPaginas from '../impresion/ContarPaginas';
 import { useFormatos } from '../../hooks/useFormatos';
 import { useSesion } from '../../context/sesion';
 import { HOJA_BLANCA, TAMANOS } from '../../utils/formatos';
 import { exportarCsvPreguntas, exportarExamen, exportarGift } from '../../utils/exportarExamen';
 import { RUTAS } from '../../rutas';
 import { crearVersionesImpresas, versionesImpresas } from '../../api/cuestionarios';
+import {
+  ACOMODOS_OPCIONES, COLUMNAS_PREGUNTAS, LETRAS, claveConteo, disenoGuardado, guardarDiseno,
+} from '../../utils/impresion';
 
 const CANTIDADES = [1, 2, 3, 4];
 const SIN_VERSIONES = { cantidad: 1, barajar_preguntas: true, barajar_opciones: true, equivalentes: false };
@@ -19,6 +23,36 @@ const SIN_VERSIONES = { cantidad: 1, barajar_preguntas: true, barajar_opciones: 
 const configuracionDe = (guardada) => ({ ...SIN_VERSIONES, ...(guardada ?? {}) });
 const mismaConfiguracion = (a, b) => a.cantidad === b.cantidad && (a.cantidad === 1 || (
   a.barajar_preguntas === b.barajar_preguntas && a.barajar_opciones === b.barajar_opciones && !!a.equivalentes === !!b.equivalentes));
+
+const textoPaginas = (n) => (n == null ? '...' : `${n} ${n === 1 ? 'página' : 'páginas'}`);
+
+/** Opciones de un aspecto del diseño (5.4), cada una con las páginas que ocuparía el examen. */
+function OpcionesDiseno({ titulo, opciones, valor, elegir, paginas }) {
+  return (
+    <div className="mb-3">
+      <span className="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1.5">{titulo}</span>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={titulo}>
+        {opciones.map((op) => {
+          const activa = op.valor === valor;
+          return (
+            <button
+              key={op.valor}
+              type="button"
+              role="radio"
+              aria-checked={activa}
+              onClick={() => elegir(op.valor)}
+              title={op.detalle}
+              className={`text-left px-3 py-1.5 rounded-lg border-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400 ${activa ? 'border-marca-600 bg-marca-50 dark:bg-marca-900/30' : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800'}`}
+            >
+              <span className="block text-sm font-bold text-gray-800 dark:text-gray-100">{op.texto}</span>
+              <span className="block text-xs text-gray-500 dark:text-gray-400">{textoPaginas(paginas(op.valor))}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 const SECCIONES = [
   { valor: 'examen', texto: 'Examen para los alumnos', detalle: 'Preguntas con opciones A, B, C, D; sin respuestas.' },
@@ -41,6 +75,14 @@ function DialogoImprimir({ examen, cerrar }) {
   const [tamano, setTamano] = useState('carta');
   const [imprimiendo, setImprimiendo] = useState(false);
   const [previa, setPrevia] = useState(false); // 5.3: vista previa de todas las hojas antes de imprimir
+  // 5.4: letra y columnas del examen; se recuerda la última elección en este navegador
+  const [diseno, setDiseno] = useState(disenoGuardado);
+  const [conteos, setConteos] = useState({}); // claveConteo -> páginas del examen
+  const cambiarDiseno = (campo, valor) => {
+    const nuevo = { ...diseno, [campo]: valor };
+    setDiseno(nuevo);
+    guardarDiseno(nuevo);
+  };
   // 2.6: versiones impresas (A, B, C, D) guardadas en el servidor; null mientras cargan
   const [impresas, setImpresas] = useState(null);
   const [eleccion, setEleccion] = useState(SIN_VERSIONES);
@@ -80,7 +122,16 @@ function DialogoImprimir({ examen, cerrar }) {
   const formato = seleccionado === HOJA_BLANCA.id ? null : formatos.find((f) => f.id === seleccionado) ?? null;
   const algunaSeccion = Object.values(secciones).some(Boolean);
   const docente = usuario?.nombre ?? '';
-  const trabajo = { formato, examen, docente, secciones, tamano, versiones: impresas?.versiones };
+  const trabajo = { formato, examen, docente, secciones, tamano, versiones: impresas?.versiones, diseno };
+  // Diseños por medir: el elegido y los que resultan de cambiar uno solo de sus aspectos
+  const alternativas = [
+    ...LETRAS.map((op) => ({ ...diseno, letra: op.valor })),
+    ...COLUMNAS_PREGUNTAS.map((op) => ({ ...diseno, columnas: op.valor })),
+    ...ACOMODOS_OPCIONES.map((op) => ({ ...diseno, opciones: op.valor })),
+  ];
+  const porMedir = [...new Map(alternativas.map((d) => [claveConteo(d, tamano, formato), d])).values()];
+  const paginasCon = (campo) => (valor) => conteos[claveConteo({ ...diseno, [campo]: valor }, tamano, formato)];
+  const paginasExamen = conteos[claveConteo(diseno, tamano, formato)];
 
   return (
     <Modal abierto ancho="xl" className="rounded-3xl p-6 sm:p-8" aria-labelledby={`${id}-titulo`}>
@@ -146,6 +197,31 @@ function DialogoImprimir({ examen, cerrar }) {
             <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">La clave sale en las últimas hojas: sepárala antes de repartir los exámenes.</p>
           )}
         </fieldset>
+
+        {/* DISEÑO DEL EXAMEN (5.4) */}
+        {secciones.examen && (
+          <fieldset className="mb-5 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
+            <legend className="text-sm font-bold text-gray-700 dark:text-gray-200 px-1">Diseño del examen</legend>
+            {!cargando && (
+              <ContarPaginas
+                examen={examen}
+                formato={formato}
+                docente={docente}
+                tamano={tamano}
+                disenos={porMedir}
+                alContar={(clave, paginas) => setConteos((c) => (c[clave] === paginas ? c : { ...c, [clave]: paginas }))}
+              />
+            )}
+            <OpcionesDiseno titulo="Letra" opciones={LETRAS} valor={diseno.letra} elegir={(v) => cambiarDiseno('letra', v)} paginas={paginasCon('letra')} />
+            <OpcionesDiseno titulo="Preguntas" opciones={COLUMNAS_PREGUNTAS} valor={diseno.columnas} elegir={(v) => cambiarDiseno('columnas', v)} paginas={paginasCon('columnas')} />
+            <OpcionesDiseno titulo="Opciones de respuesta" opciones={ACOMODOS_OPCIONES} valor={diseno.opciones} elegir={(v) => cambiarDiseno('opciones', v)} paginas={paginasCon('opciones')} />
+            <p className="text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
+              Cada examen ocupa <strong className="text-gray-800 dark:text-gray-100">{textoPaginas(paginasExamen)}</strong>
+              {impresas?.versiones?.length > 1 ? ' (versión A)' : ''}, sin contar la hoja de respuestas ni la clave.
+              La letra grande sirve para alumnos con baja visión. La hoja de respuestas no cambia: la calificación con foto necesita su tamaño.
+            </p>
+          </fieldset>
+        )}
 
         {/* VERSIONES (2.6) */}
         <fieldset className="mb-5 p-4 rounded-xl border border-gray-200 dark:border-gray-700">

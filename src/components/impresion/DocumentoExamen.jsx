@@ -8,51 +8,101 @@ import {
   VERSION_PASO, VERSION_X, VERSION_Y, X_PRIMER_CIRCULO, disposicionHoja,
 } from '../../utils/hojaRespuestas';
 import { esCorta } from '../../utils/tipos';
-import { partesDocumento } from '../../utils/impresion';
+import {
+  ESCALAS_LETRA, SANGRIA_OPCIONES, SEPARACION_COLUMNAS, anchoPregunta, columnasOpciones, disenoValido, partesDocumento,
+} from '../../utils/impresion';
 
 // data-bloque marca lo que no se debe partir entre dos páginas; la vista previa (5.3) lo mide
 // para repartir cada parte en páginas como lo hace el navegador al imprimir. data-repetir marca el
 // encabezado de la tabla de la clave, que el navegador repite en cada página.
 
 /** Renglones para escribir la respuesta corta (4.2). */
-function Renglones({ cantidad = 3 }) {
+function Renglones({ cantidad = 3, alto = 7 }) {
   return (
-    <div className="mt-[2mm] ml-[6mm] space-y-[1mm]">
-      {Array.from({ length: cantidad }, (_, i) => <div key={i} className="h-[7mm] border-b border-gray-500"></div>)}
+    <div className="mt-[2mm] space-y-[1mm]" style={{ marginLeft: mm(SANGRIA_OPCIONES) }}>
+      {Array.from({ length: cantidad }, (_, i) => <div key={i} className="border-b border-gray-500" style={{ height: mm(alto) }}></div>)}
     </div>
   );
 }
 
+const mm = (valor) => `${valor}mm`;
 const textoPuntos = (p) => `${puntosDePregunta(p)} ${puntosDePregunta(p) === 1 ? 'pt' : 'pts'}`;
 const saltoDePagina = { breakBefore: 'page' };
+const sinPartir = { breakInside: 'avoid' };
 
-function Circulo({ children, grande = false }) {
+/** Círculo con letra. `diametro` en mm; la letra crece con él. */
+function Circulo({ children, grande = false, diametro = grande ? 6.5 : 4.5 }) {
   return (
-    <span className={`inline-flex shrink-0 items-center justify-center rounded-full border border-gray-900 font-bold ${grande ? 'w-[6.5mm] h-[6.5mm] text-[8pt]' : 'w-[4.5mm] h-[4.5mm] text-[7pt]'}`}>
+    <span
+      className="inline-flex shrink-0 items-center justify-center rounded-full border border-gray-900 font-bold"
+      style={{ width: mm(diametro), height: mm(diametro), fontSize: `${(diametro * 1.55).toFixed(1)}pt` }}
+    >
       {children}
     </span>
   );
 }
 
-/** El examen para el alumno: preguntas numeradas y opciones con letra, sin la clave. */
-function Preguntas({ examen }) {
+/** Una pregunta con sus opciones (en una o varias columnas, 5.4) o sus renglones. */
+function Pregunta({ pregunta: p, numero, diseno, ancho }) {
+  const escala = ESCALAS_LETRA[diseno.letra];
+  const opciones = esCorta(p) ? [] : opcionesSinLetra(p);
+  const columnas = columnasOpciones(opciones, diseno, ancho);
   return (
-    <ol className="text-[10.5pt] space-y-[5mm]">
-      {examen.preguntas_json.map((p, i) => (
-        <li key={i} data-bloque style={{ breakInside: 'avoid' }}>
-          <p className="font-semibold leading-snug">
-            {i + 1}. {p.pregunta} <span className="font-normal text-gray-600 text-[9pt]">({textoPuntos(p)})</span>
-          </p>
-          {esCorta(p) ? <Renglones /> : (
-            <ul className="mt-[2mm] ml-[6mm] space-y-[1.5mm]">
-              {opcionesSinLetra(p).map((op, j) => (
-                <li key={j} className="flex items-start gap-[2mm] leading-snug">
-                  <Circulo>{letra(j)}</Circulo>
-                  <span>{op}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+    <>
+      <p className="font-semibold leading-snug">
+        {numero}. {p.pregunta} <span className="font-normal text-gray-600 text-[0.86em]">({textoPuntos(p)})</span>
+      </p>
+      {esCorta(p) ? <Renglones alto={escala.renglon} /> : (
+        <ul
+          className="mt-[2mm] grid gap-x-[4mm] gap-y-[1.5mm]"
+          style={{ marginLeft: mm(SANGRIA_OPCIONES), gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}
+        >
+          {opciones.map((op, j) => (
+            <li key={j} className="flex items-start gap-[2mm] leading-snug">
+              <Circulo diametro={escala.circulo}>{letra(j)}</Circulo>
+              <span>{op}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/**
+ * El examen para el alumno: preguntas numeradas y opciones con letra, sin la clave.
+ * Con dos columnas (5.4) van en filas de dos (1 y 2, 3 y 4...): cada fila es un bloque que no se
+ * parte, así la vista previa reparte las páginas igual que el navegador.
+ */
+function Preguntas({ examen, diseno: guardado }) {
+  const diseno = disenoValido(guardado);
+  const escala = ESCALAS_LETRA[diseno.letra];
+  const ancho = anchoPregunta(diseno);
+  const preguntas = examen.preguntas_json;
+  const separacion = (i) => ({ marginTop: i ? mm(escala.separacion) : 0 });
+
+  if (diseno.columnas === 2) {
+    const filas = Array.from({ length: Math.ceil(preguntas.length / 2) }, (_, k) => preguntas.slice(k * 2, k * 2 + 2));
+    return (
+      <div style={{ fontSize: `${escala.pt}pt` }}>
+        {filas.map((fila, k) => (
+          <div key={k} data-bloque className="grid grid-cols-2" style={{ ...sinPartir, ...separacion(k), columnGap: mm(SEPARACION_COLUMNAS) }}>
+            {fila.map((p, j) => (
+              <div key={j} className="min-w-0">
+                <Pregunta pregunta={p} numero={k * 2 + j + 1} diseno={diseno} ancho={ancho} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <ol style={{ fontSize: `${escala.pt}pt` }}>
+      {preguntas.map((p, i) => (
+        <li key={i} data-bloque style={{ ...sinPartir, ...separacion(i) }}>
+          <Pregunta pregunta={p} numero={i + 1} diseno={diseno} ancho={ancho} />
         </li>
       ))}
     </ol>
@@ -187,19 +237,19 @@ function Clave({ examen }) {
 }
 
 const CONTENIDOS = {
-  examen: (parte) => <Preguntas examen={parte.examen} />,
+  examen: (parte, diseno) => <Preguntas examen={parte.examen} diseno={diseno} />,
   respuestas: (parte) => <HojaRespuestas examen={parte.examen} totalVersiones={parte.totalVersiones} />,
   clave: (parte) => <Clave examen={parte.examen} />,
 };
 
 /** Una parte del documento (ver partesDocumento en utils/impresion.js): su encabezado y su contenido. */
-export function SeccionDocumento({ parte, formato, docente, style }) {
+export function SeccionDocumento({ parte, formato, docente, diseno, style }) {
   return (
     <section style={style}>
       <div data-bloque>
         <EncabezadoHoja formato={formato} examen={parte.examen} docente={docente} variante={parte.variante} />
       </div>
-      {CONTENIDOS[parte.variante](parte)}
+      {CONTENIDOS[parte.variante](parte, diseno)}
     </section>
   );
 }
@@ -207,13 +257,14 @@ export function SeccionDocumento({ parte, formato, docente, style }) {
 /**
  * Lo que se imprime. secciones = { examen, respuestas, clave } (booleanos); cada parte empieza en
  * una hoja nueva con su encabezado. Solo usa colores fijos: la hoja siempre es blanca.
+ * diseno (5.4): letra y columnas del examen; ver DISENO_PREDETERMINADO en utils/impresion.js.
  */
-function DocumentoExamen({ formato, examen, docente, secciones, versiones = null }) {
+function DocumentoExamen({ formato, examen, docente, secciones, versiones = null, diseno }) {
   const partes = partesDocumento({ examen, secciones, versiones });
   return (
     <div className="bg-white text-gray-900 font-impresion">
       {partes.map((parte, i) => (
-        <SeccionDocumento key={parte.clave} parte={parte} formato={formato} docente={docente} style={i > 0 ? saltoDePagina : undefined} />
+        <SeccionDocumento key={parte.clave} parte={parte} formato={formato} docente={docente} diseno={diseno} style={i > 0 ? saltoDePagina : undefined} />
       ))}
     </div>
   );
