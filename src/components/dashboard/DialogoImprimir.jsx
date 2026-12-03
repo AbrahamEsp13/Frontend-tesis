@@ -11,6 +11,7 @@ import { useSesion } from '../../context/sesion';
 import { HOJA_BLANCA, TAMANOS } from '../../utils/formatos';
 import { exportarCsvPreguntas, exportarExamen, exportarGift } from '../../utils/exportarExamen';
 import { RUTAS } from '../../rutas';
+import { esCorta } from '../../utils/tipos';
 import { crearVersionesImpresas, versionesImpresas } from '../../api/cuestionarios';
 import {
   ACOMODOS_OPCIONES, COLUMNAS_PREGUNTAS, LETRAS, claveConteo, disenoGuardado, guardarDiseno,
@@ -219,6 +220,7 @@ function DialogoImprimir({ examen, cerrar }) {
               Cada examen ocupa <strong className="text-gray-800 dark:text-gray-100">{textoPaginas(paginasExamen)}</strong>
               {impresas?.versiones?.length > 1 ? ' (versión A)' : ''}, sin contar la hoja de respuestas ni la clave.
               La letra grande sirve para alumnos con baja visión. La hoja de respuestas no cambia: la calificación con foto necesita su tamaño.
+              {(examen.preguntas_json ?? []).some(esCorta) && ' El espacio para cada respuesta corta (renglones o recuadro) se ajusta al editar el examen.'}
             </p>
           </fieldset>
         )}

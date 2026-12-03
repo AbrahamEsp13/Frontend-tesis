@@ -426,6 +426,7 @@ function VistaExamen({
                   valor={respuestasUsuario[index] ?? ''}
                   onCambiar={(texto) => seleccionarOpcion(index, texto)}
                   onCambiarModelo={(texto) => actualizarPregunta(index, 'respuesta_correcta', texto)}
+                  onCambiarEspacio={(espacio) => actualizarPregunta(index, 'espacio_impreso', espacio)}
                   corta={pregunta.calificacion_corta}
                   deshabilitado={entregando}
                 />

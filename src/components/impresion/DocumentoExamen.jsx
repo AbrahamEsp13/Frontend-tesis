@@ -9,18 +9,25 @@ import {
 } from '../../utils/hojaRespuestas';
 import { esCorta } from '../../utils/tipos';
 import {
-  ESCALAS_LETRA, SANGRIA_OPCIONES, SEPARACION_COLUMNAS, anchoPregunta, columnasOpciones, disenoValido, partesDocumento,
+  ESCALAS_LETRA, SANGRIA_OPCIONES, SEPARACION_COLUMNAS, anchoPregunta, columnasOpciones, disenoValido, espacioDe, partesDocumento,
 } from '../../utils/impresion';
 
 // data-bloque marca lo que no se debe partir entre dos páginas; la vista previa (5.3) lo mide
 // para repartir cada parte en páginas como lo hace el navegador al imprimir. data-repetir marca el
 // encabezado de la tabla de la clave, que el navegador repite en cada página.
 
-/** Renglones para escribir la respuesta corta (4.2). */
-function Renglones({ cantidad = 3, alto = 7 }) {
+/**
+ * Espacio para escribir la respuesta corta (4.2): renglones o un recuadro libre del mismo alto (5.5).
+ * `alto` es el de cada renglón según la letra (5.4).
+ */
+function EspacioRespuesta({ renglones = 3, recuadro = false, alto = 7 }) {
+  if (recuadro) {
+    const total = renglones * alto + (renglones - 1); // lo mismo que ocuparían los renglones con su separación
+    return <div className="mt-[2mm] border border-gray-500 rounded-sm" style={{ marginLeft: mm(SANGRIA_OPCIONES), height: mm(total) }}></div>;
+  }
   return (
     <div className="mt-[2mm] space-y-[1mm]" style={{ marginLeft: mm(SANGRIA_OPCIONES) }}>
-      {Array.from({ length: cantidad }, (_, i) => <div key={i} className="border-b border-gray-500" style={{ height: mm(alto) }}></div>)}
+      {Array.from({ length: renglones }, (_, i) => <div key={i} className="border-b border-gray-500" style={{ height: mm(alto) }}></div>)}
     </div>
   );
 }
@@ -52,7 +59,7 @@ function Pregunta({ pregunta: p, numero, diseno, ancho }) {
       <p className="font-semibold leading-snug">
         {numero}. {p.pregunta} <span className="font-normal text-gray-600 text-[0.86em]">({textoPuntos(p)})</span>
       </p>
-      {esCorta(p) ? <Renglones alto={escala.renglon} /> : (
+      {esCorta(p) ? <EspacioRespuesta {...espacioDe(p)} alto={escala.renglon} /> : (
         <ul
           className="mt-[2mm] grid gap-x-[4mm] gap-y-[1.5mm]"
           style={{ marginLeft: mm(SANGRIA_OPCIONES), gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}

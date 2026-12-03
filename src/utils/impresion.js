@@ -169,3 +169,20 @@ export const guardarDiseno = (diseno) => {
 /** Clave de un diseño con el papel y el formato con que se midió (para guardar su conteo de páginas). */
 export const claveConteo = (diseno, tamano, formato) =>
   `${diseno.letra}-${diseno.columnas}-${diseno.opciones}-${tamano}-${formato?.id ?? 'blanca'}`;
+
+// ===== Espacio de las respuestas cortas en el examen impreso (5.5) =====
+// Se guarda en la pregunta: espacio_impreso = { renglones: 1 a 10, recuadro: bool }. Sin él, 3 renglones.
+// Con recuadro, el alumno escribe libre (o dibuja) en un recuadro del alto de esos renglones.
+
+export const MAX_RENGLONES = 10;
+export const ESPACIO_PREDETERMINADO = { renglones: 3, recuadro: false };
+
+/** Espacio para responder una pregunta de respuesta corta, siempre válido. */
+export function espacioDe(pregunta) {
+  const guardado = pregunta?.espacio_impreso ?? {};
+  const renglones = Math.round(Number(guardado.renglones));
+  return {
+    renglones: renglones >= 1 && renglones <= MAX_RENGLONES ? renglones : ESPACIO_PREDETERMINADO.renglones,
+    recuadro: guardado.recuadro === true,
+  };
+}
