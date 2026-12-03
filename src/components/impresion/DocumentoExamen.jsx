@@ -9,7 +9,8 @@ import {
 } from '../../utils/hojaRespuestas';
 import { esCorta } from '../../utils/tipos';
 import {
-  ESCALAS_LETRA, SANGRIA_OPCIONES, SEPARACION_COLUMNAS, anchoPregunta, columnasOpciones, disenoValido, espacioDe, partesDocumento,
+  CLAVE_COMPACTA, ESCALAS_LETRA, SANGRIA_OPCIONES, SEPARACION_COLUMNAS, anchoPregunta, bloquesClaveCompacta, columnasOpciones,
+  disenoValido, espacioDe, partesDocumento,
 } from '../../utils/impresion';
 
 // data-bloque marca lo que no se debe partir entre dos páginas; la vista previa (5.3) lo mide
@@ -243,10 +244,61 @@ function Clave({ examen }) {
   );
 }
 
+/**
+ * Clave compacta (5.6): la letra correcta de cada pregunta en cada versión, en bloques lado a lado,
+ * para calificar a mano rápido. Las respuestas cortas dicen "Abierta" (se califican con la clave completa).
+ */
+function ClaveCompacta({ versiones }) {
+  const total = Math.max(...versiones.map((v) => v.preguntas_json.length));
+  const bloques = bloquesClaveCompacta(total, versiones.length);
+  const varias = versiones.length > 1;
+  const celda = (p) => {
+    if (!p) return '';
+    if (esCorta(p)) return <span className="italic font-normal text-[7.5pt] text-gray-600">Abierta</span>;
+    return letraCorrecta(p) || '?';
+  };
+  const { anchoNumero, anchoVersion, separacion } = CLAVE_COMPACTA;
+  return (
+    <>
+      <p data-bloque className="text-[9pt] mb-[4mm]">
+        {varias
+          ? 'Respuesta correcta de cada pregunta en cada versión. La versión de cada alumno está marcada en su hoja de respuestas.'
+          : 'Respuesta correcta de cada pregunta.'}
+        {' '}Las respuestas abiertas se califican con la clave completa.
+      </p>
+      <div data-bloque className="flex flex-wrap items-start" style={{ gap: `4mm ${mm(separacion)}`, ...sinPartir }}>
+        {bloques.map(([desde, hasta]) => (
+          <table key={desde} className="border-collapse text-[10pt] text-center" style={{ tableLayout: 'fixed', width: mm(anchoNumero + versiones.length * anchoVersion) }}>
+            <colgroup>
+              <col style={{ width: mm(anchoNumero) }} />
+              {versiones.map((v) => <col key={v.version ?? 'unica'} style={{ width: mm(anchoVersion) }} />)}
+            </colgroup>
+            <thead>
+              <tr className="border-b-2 border-gray-900 text-[8.5pt]">
+                <th className="py-[1mm] text-right pr-[2mm]">#</th>
+                {versiones.map((v) => <th key={v.version ?? 'unica'} className="py-[1mm]">{varias ? v.version : 'Resp.'}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: hasta - desde }, (_, k) => desde + k).map((i) => (
+                <tr key={i} className={`border-b ${i % 5 === 4 ? 'border-gray-500' : 'border-gray-300'}`} style={{ height: mm(6) }}>
+                  <td className="text-right pr-[2mm] text-[9pt] text-gray-600">{i + 1}</td>
+                  {versiones.map((v) => <td key={v.version ?? 'unica'} className="font-bold">{celda(v.preguntas_json[i])}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))}
+      </div>
+    </>
+  );
+}
+
 const CONTENIDOS = {
   examen: (parte, diseno) => <Preguntas examen={parte.examen} diseno={diseno} />,
   respuestas: (parte) => <HojaRespuestas examen={parte.examen} totalVersiones={parte.totalVersiones} />,
   clave: (parte) => <Clave examen={parte.examen} />,
+  clave_compacta: (parte) => <ClaveCompacta versiones={parte.versiones} />,
 };
 
 /** Una parte del documento (ver partesDocumento en utils/impresion.js): su encabezado y su contenido. */

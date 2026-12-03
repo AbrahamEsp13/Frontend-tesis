@@ -59,6 +59,7 @@ const SECCIONES = [
   { valor: 'examen', texto: 'Examen para los alumnos', detalle: 'Preguntas con opciones A, B, C, D; sin respuestas.' },
   { valor: 'respuestas', texto: 'Hoja de respuestas', detalle: 'Círculos para rellenar; así el cuadernillo se reutiliza.' },
   { valor: 'clave', texto: 'Clave del docente', detalle: 'Respuestas, puntos, retroalimentación y página del material.' },
+  { valor: 'clave_compacta', texto: 'Clave compacta', detalle: 'Una hoja con la letra de cada pregunta ("1-B, 2-D..."), todas las versiones lado a lado.' },
 ];
 
 /**
@@ -72,7 +73,7 @@ function DialogoImprimir({ examen, cerrar }) {
   const { usuario } = useSesion();
   const { formatos, cargando } = useFormatos();
   const [elegido, setElegido] = useState(null); // null = el predeterminado (o Hoja blanca)
-  const [secciones, setSecciones] = useState({ examen: true, respuestas: false, clave: false });
+  const [secciones, setSecciones] = useState({ examen: true, respuestas: false, clave: false, clave_compacta: false });
   const [tamano, setTamano] = useState('carta');
   const [imprimiendo, setImprimiendo] = useState(false);
   const [previa, setPrevia] = useState(false); // 5.3: vista previa de todas las hojas antes de imprimir
@@ -183,7 +184,7 @@ function DialogoImprimir({ examen, cerrar }) {
         {/* QUÉ IMPRIMIR */}
         <fieldset className="mb-5">
           <legend className="text-sm font-bold text-gray-700 dark:text-gray-200 mb-2">¿Qué imprimir?</legend>
-          <div className="grid sm:grid-cols-3 gap-2">
+          <div className="grid sm:grid-cols-2 gap-2">
             {SECCIONES.map((s) => (
               <label key={s.valor} className={`flex items-start gap-2 p-3 rounded-xl border-2 cursor-pointer ${secciones[s.valor] ? 'border-marca-500 bg-marca-50 dark:bg-marca-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
                 <input type="checkbox" checked={secciones[s.valor]} onChange={(e) => setSecciones({ ...secciones, [s.valor]: e.target.checked })} className="mt-1 accent-marca-600" />
@@ -194,7 +195,7 @@ function DialogoImprimir({ examen, cerrar }) {
               </label>
             ))}
           </div>
-          {secciones.clave && (secciones.examen || secciones.respuestas) && (
+          {(secciones.clave || secciones.clave_compacta) && (secciones.examen || secciones.respuestas) && (
             <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">La clave sale en las últimas hojas: sepárala antes de repartir los exámenes.</p>
           )}
         </fieldset>

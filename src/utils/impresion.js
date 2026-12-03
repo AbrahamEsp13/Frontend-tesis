@@ -25,8 +25,9 @@ export function areaUtil(tamano) {
 
 /**
  * Partes del documento en el orden en que se imprimen. Cada parte empieza en una hoja nueva.
- * secciones = { examen, respuestas, clave }; versiones (2.6) = [{ letra, preguntas_json }] o null.
- * Con varias versiones salen el examen y la hoja de cada una, y al final las claves de todas.
+ * secciones = { examen, respuestas, clave, clave_compacta }; versiones (2.6) = [{ letra, preguntas_json }] o null.
+ * Con varias versiones salen el examen y la hoja de cada una; después, la clave compacta (5.6, una sola
+ * con todas las versiones) y las claves completas de cada versión.
  */
 export function partesDocumento({ examen, secciones, versiones = null }) {
   const lista = versiones?.length > 1
@@ -39,16 +40,17 @@ export function partesDocumento({ examen, secciones, versiones = null }) {
       secciones.examen && parte('examen', ex),
       secciones.respuestas && parte('respuestas', ex),
     ]),
+    secciones.clave_compacta && { ...parte('clave_compacta', examen), versiones: lista },
     ...lista.map((ex) => secciones.clave && parte('clave', ex)),
   ].filter(Boolean);
 }
 
-const NOMBRES_PARTE = { examen: 'Examen', respuestas: 'Hoja de respuestas', clave: 'Clave del docente' };
+const NOMBRES_PARTE = { examen: 'Examen', respuestas: 'Hoja de respuestas', clave: 'Clave del docente', clave_compacta: 'Clave compacta' };
 
 /** "Examen · versión B" para la lista de la vista previa. */
 export function nombreParte(parte) {
   const nombre = NOMBRES_PARTE[parte.variante];
-  return parte.totalVersiones > 1 ? `${nombre} · versión ${parte.examen.version}` : nombre;
+  return parte.totalVersiones > 1 && parte.variante !== 'clave_compacta' ? `${nombre} · versión ${parte.examen.version}` : nombre;
 }
 
 /**
@@ -185,4 +187,25 @@ export function espacioDe(pregunta) {
     renglones: renglones >= 1 && renglones <= MAX_RENGLONES ? renglones : ESPACIO_PREDETERMINADO.renglones,
     recuadro: guardado.recuadro === true,
   };
+}
+
+// ===== Clave compacta (5.6) =====
+// Una hoja con la letra correcta de cada pregunta en cada versión, para calificar a mano rápido.
+// Bloques de renglones lado a lado: # | A | B | C | D.
+
+export const CLAVE_COMPACTA = { anchoNumero: 9, anchoVersion: 10, separacion: 6, minimoRenglones: 10 }; // mm
+
+/**
+ * Cómo repartir las preguntas en bloques de la clave compacta: [[desde, hasta)], todos del mismo alto
+ * salvo el último. Caben tantos bloques por renglón como permita el ancho con esas versiones.
+ */
+export function bloquesClaveCompacta(totalPreguntas, totalVersiones, anchoMm = areaUtil('carta').ancho) {
+  if (totalPreguntas <= 0) return [];
+  const { anchoNumero, anchoVersion, separacion, minimoRenglones } = CLAVE_COMPACTA;
+  const anchoBloque = anchoNumero + Math.max(1, totalVersiones) * anchoVersion;
+  const porRenglon = Math.max(1, Math.floor((anchoMm + separacion) / (anchoBloque + separacion)));
+  // Pocos bloques altos antes que muchos de dos o tres preguntas
+  const renglones = Math.max(Math.min(minimoRenglones, totalPreguntas), Math.ceil(totalPreguntas / porRenglon));
+  return Array.from({ length: Math.ceil(totalPreguntas / renglones) }, (_, k) =>
+    [k * renglones, Math.min(totalPreguntas, (k + 1) * renglones)]);
 }

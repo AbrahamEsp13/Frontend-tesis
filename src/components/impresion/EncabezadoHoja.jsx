@@ -34,7 +34,7 @@ function CampoAlumno({ campo, compacto = false }) {
 
 /**
  * Encabezado de la primera hoja según el formato del docente (o "Hoja blanca" si formato es null).
- * variante: 'examen' (todo), 'respuestas' (sin instrucciones ni firma), 'clave' (sin campos del alumno).
+ * variante: 'examen' (todo), 'respuestas' (sin instrucciones ni firma), 'clave' y 'clave_compacta' (sin campos del alumno).
  */
 function EncabezadoHoja({ formato, examen, docente, variante = 'examen' }) {
   const { datos, logo_izquierdo: logoIzquierdo, logo_derecho: logoDerecho } = formato ?? HOJA_BLANCA;
@@ -43,7 +43,8 @@ function EncabezadoHoja({ formato, examen, docente, variante = 'examen' }) {
   const hayEscuela = !!(datos.escuela || lineas.length || logoIzquierdo || logoDerecho);
   const total = (examen.preguntas_json ?? []).reduce((suma, p) => suma + puntosDePregunta(p), 0);
 
-  const campos = variante === 'clave' ? [] : CAMPOS_ALUMNO.filter((c) =>
+  const paraDocente = variante === 'clave' || variante === 'clave_compacta';
+  const campos = paraDocente ? [] : CAMPOS_ALUMNO.filter((c) =>
     (datos.campos ?? []).includes(c.valor) && (variante === 'examen' || CAMPOS_HOJA_RESPUESTAS.includes(c.valor)));
 
   // 2.6: con versiones impresas, cada hoja dice la suya
@@ -51,6 +52,7 @@ function EncabezadoHoja({ formato, examen, docente, variante = 'examen' }) {
   const subtitulo = {
     respuestas: 'Hoja de respuestas',
     clave: 'Clave de respuestas (para el docente)',
+    clave_compacta: 'Clave compacta (para el docente)',
   }[variante];
   const detalles = [
     mostrar.materia && examen.materia,
