@@ -9,6 +9,8 @@ import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { enOrdenDelIntento, textoOpcion } from '../../utils/orden';
 import { esCorta, fraccionDeAcierto, fraccionEnIntento } from '../../utils/tipos';
 import RespuestaCorta from '../ui/RespuestaCorta';
+import Boton from '../ui/Boton';
+import Tarjeta from '../ui/Tarjeta';
 
 const PUNTAJES = [{ valor: 0, texto: '0' }, { valor: 0.5, texto: '½' }, { valor: 1, texto: '1' }];
 
@@ -36,7 +38,7 @@ function CorregirCorta({ corta, corregir }) {
         const actual = corta && corta.estado !== 'pendiente' && Number(corta.puntaje) === p.valor;
         return (
           <button key={p.valor} type="button" disabled={guardando} aria-pressed={actual} onClick={() => elegir(p.valor)}
-            className={`w-10 h-9 rounded-lg border-2 font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-50 ${actual ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}>
+            className={`w-10 h-9 rounded-lg border-2 font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400 disabled:opacity-50 ${actual ? 'border-marca-600 bg-marca-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}>
             {p.texto}
           </button>
         );
@@ -45,8 +47,6 @@ function CorregirCorta({ corta, corregir }) {
     </div>
   );
 }
-
-const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
 
 /**
  * Revisión de solo lectura de un intento entregado: respuestas elegidas, clave y retroalimentación.
@@ -57,17 +57,17 @@ const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 da
 function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, corregirCorta }) {
   if (error) {
     return (
-      <div className={`${tarjeta} p-10 text-center`}>
+      <Tarjeta relleno="ninguno" className="p-10 text-center">
         <p className="text-red-600 dark:text-red-400 font-bold mb-6">{error}</p>
-        <button onClick={volver} className="py-2.5 px-5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-xl font-bold cursor-pointer border-none outline-none">{textoVolver}</button>
-      </div>
+        <Boton variante="secundario" onClick={volver}>{textoVolver}</Boton>
+      </Tarjeta>
     );
   }
   if (!revision) {
     return (
-      <div className={`${tarjeta} flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20`}>
+      <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
         <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando revisión...
-      </div>
+      </Tarjeta>
     );
   }
 
@@ -83,8 +83,8 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
   return (
     <div className="max-w-4xl mx-auto">
       {/* RESUMEN */}
-      <div className={`${tarjeta} p-6 mb-6`}>
-        <button onClick={volver} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-blue-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-3">
+      <Tarjeta className="mb-6">
+        <button onClick={volver} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-marca-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-3">
           <span className="material-symbols-outlined text-[18px]">arrow_back</span> {textoVolver}
         </button>
         <div className="flex flex-wrap justify-between items-start gap-6">
@@ -135,14 +135,14 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
         )}
         {!visibles && (
           <p className="mt-4 flex items-start gap-2 text-sm text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-gray-900/40 border border-gray-200 dark:border-gray-700 rounded-xl p-3">
-            <span className="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400" aria-hidden="true">visibility_off</span>
+            <span className="material-symbols-outlined text-[18px] text-marca-600 dark:text-marca-400" aria-hidden="true">visibility_off</span>
             {textoRespuestasOcultas(examen.configuracion)}
           </p>
         )}
         {practicar && visibles && aciertos < preguntas.length && (
           <BotonPracticar intentoId={intento.id} className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-700" />
         )}
-      </div>
+      </Tarjeta>
 
       {/* PREGUNTAS */}
       <div className="space-y-5 pb-16">
@@ -154,10 +154,10 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
           const acerto = fraccion >= 1;
           const parcial = fraccion > 0 && fraccion < 1;
           return (
-            <div key={indice} className={`${tarjeta} p-6 border-l-4 ${!visibles ? 'border-l-gray-300 dark:border-l-gray-600' : acerto ? 'border-l-green-500' : parcial ? 'border-l-amber-500' : 'border-l-red-500'}`}>
+            <Tarjeta key={indice} className={`border-l-4 ${!visibles ? 'border-l-gray-300 dark:border-l-gray-600' : acerto ? 'border-l-green-500' : parcial ? 'border-l-amber-500' : 'border-l-red-500'}`}>
               <div className="flex justify-between gap-4 mb-4">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                  <span className="text-blue-600 dark:text-blue-400 mr-2">{posicion + 1}.</span>{pregunta.pregunta}
+                  <span className="text-marca-600 dark:text-marca-400 mr-2">{posicion + 1}.</span>{pregunta.pregunta}
                   {posicion !== indice && (
                     <span className="block text-xs font-medium text-gray-400 dark:text-gray-500 mt-1">Pregunta {indice + 1} del examen original</span>
                   )}
@@ -189,7 +189,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
                   const esCorrecta = opcion === pregunta.respuesta_correcta;
                   const esElegida = opcion === elegida;
                   const estilo = !visibles
-                    ? (esElegida ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 font-bold' : 'border-gray-100 dark:border-gray-700 text-gray-500 dark:text-gray-400')
+                    ? (esElegida ? 'border-marca-500 bg-marca-50 dark:bg-marca-900/20 text-marca-800 dark:text-marca-300 font-bold' : 'border-gray-100 dark:border-gray-700 text-gray-500 dark:text-gray-400')
                     : esCorrecta
                     ? 'border-green-500 bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 font-bold'
                     : esElegida
@@ -232,7 +232,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
                   />
                 </div>
               )}
-            </div>
+            </Tarjeta>
           );
         })}
       </div>

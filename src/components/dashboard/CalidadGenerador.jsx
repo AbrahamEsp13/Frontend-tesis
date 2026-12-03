@@ -42,7 +42,7 @@ function CalidadGenerador() {
   return (
     <section className="pt-6 border-t border-gray-100 dark:border-gray-700" aria-labelledby="titulo-calidad">
       <h3 id="titulo-calidad" className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white mb-1">
-        <span className="material-symbols-outlined text-blue-500">fact_check</span> Calidad de las preguntas generadas
+        <span className="material-symbols-outlined text-marca-500">fact_check</span> Calidad de las preguntas generadas
       </h3>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
         Según tus valoraciones. En la vista previa de cada examen responde "¿Te sirve esta pregunta?" para alimentar estos datos.

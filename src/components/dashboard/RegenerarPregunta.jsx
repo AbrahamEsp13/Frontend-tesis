@@ -1,6 +1,8 @@
 import React, { useId, useState } from 'react';
 import { regenerarPregunta } from '../../api/cuestionarios';
 import FuenteDocumento from '../ui/FuenteDocumento';
+import Boton from '../ui/Boton';
+import Campo from '../ui/Campo';
 
 // Deben coincidir con Motivo en el backend (regeneracion.py)
 const MOTIVOS = [
@@ -57,9 +59,9 @@ function RegenerarPregunta({ examenId, pregunta, reemplazar }) {
 
   if (!abierto) {
     return (
-      <button type="button" onClick={() => setAbierto(true)} className="flex items-center gap-1.5 py-2 px-3.5 rounded-lg border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 text-sm font-bold cursor-pointer bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-purple-400">
-        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">autorenew</span> Regenerar con IA
-      </button>
+      <Boton variante="contornoIa" icono="autorenew" onClick={() => setAbierto(true)}>
+        Regenerar con IA
+      </Boton>
     );
   }
 
@@ -70,9 +72,7 @@ function RegenerarPregunta({ examenId, pregunta, reemplazar }) {
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">autorenew</span>
           {propuesta ? 'Propuesta de la IA' : 'Regenerar esta pregunta'}
         </h4>
-        <button type="button" onClick={cerrar} aria-label="Cerrar" className="flex text-purple-400 hover:text-purple-700 bg-transparent border-none cursor-pointer p-0">
-          <span className="material-symbols-outlined text-[20px]">close</span>
-        </button>
+        <Boton variante="sutil" tamano="sm" icono="close" onClick={cerrar} aria-label="Cerrar" />
       </div>
 
       {!propuesta ? (
@@ -95,20 +95,20 @@ function RegenerarPregunta({ examenId, pregunta, reemplazar }) {
               </button>
             ))}
           </div>
-          <label htmlFor={`${id}-indicaciones`} className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">Indicación para la IA (opcional)</label>
-          <input
+          <Campo
             id={`${id}-indicaciones`}
+            etiqueta="Indicación para la IA (opcional)"
+            tamano="sm"
+            classNameContenedor="mb-3"
             value={indicaciones}
             maxLength={300}
             onChange={(e) => setIndicaciones(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (!generando) generar(); } }}
             placeholder="Por ejemplo: plantéala como un caso práctico"
-            className="w-full p-2.5 mb-3 text-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg outline-none focus:border-purple-500 dark:text-white"
           />
-          <button type="button" onClick={generar} disabled={generando} className="flex items-center gap-2 py-2 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold text-sm cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-purple-300 disabled:opacity-60 disabled:cursor-wait">
-            <span className={`material-symbols-outlined text-[18px] ${generando ? 'animate-spin' : ''}`} aria-hidden="true">{generando ? 'progress_activity' : 'auto_awesome'}</span>
-            {generando ? 'Generando...' : 'Generar otra versión'}
-          </button>
+          <Boton variante="ia" icono="auto_awesome" onClick={generar} cargando={generando} textoCargando="Generando...">
+            Generar otra versión
+          </Boton>
         </>
       ) : (
         <div aria-live="polite">
@@ -135,16 +135,11 @@ function RegenerarPregunta({ examenId, pregunta, reemplazar }) {
           )}
           <FuenteDocumento fuente={propuesta.fuente} className="mb-3" />
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={usar} className="flex items-center gap-1.5 py-2 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold text-sm cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-purple-300">
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">check</span> Usar esta
-            </button>
-            <button type="button" onClick={generar} disabled={generando || restantes === 0} className="flex items-center gap-1.5 py-2 px-4 bg-white dark:bg-gray-800 border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300 rounded-lg font-bold text-sm cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-purple-400 disabled:opacity-50">
-              <span className={`material-symbols-outlined text-[18px] ${generando ? 'animate-spin' : ''}`} aria-hidden="true">{generando ? 'progress_activity' : 'refresh'}</span>
-              {generando ? 'Generando...' : 'Otra'}
-            </button>
-            <button type="button" onClick={cerrar} className="py-2 px-4 bg-transparent text-gray-600 dark:text-gray-300 rounded-lg font-bold text-sm cursor-pointer border-none outline-none hover:underline">
-              Descartar
-            </button>
+            <Boton variante="ia" icono="check" onClick={usar}>Usar esta</Boton>
+            <Boton variante="secundario" icono="refresh" onClick={generar} disabled={restantes === 0} cargando={generando} textoCargando="Generando...">
+              Otra
+            </Boton>
+            <Boton variante="sutil" onClick={cerrar}>Descartar</Boton>
           </div>
           {restantes !== null && <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">Te quedan {restantes} regeneraciones hoy.</p>}
         </div>

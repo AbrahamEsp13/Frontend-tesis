@@ -12,6 +12,8 @@ import { formatearReloj } from '../../utils/configuracion';
 import { textoOpcion } from '../../utils/orden';
 import { TIPOS_PREGUNTA, esCorta, esVerdaderoFalso, estaRespondida, fraccionDeAcierto, nombreTipo, tipoDe } from '../../utils/tipos';
 import RespuestaCorta from '../ui/RespuestaCorta';
+import Boton from '../ui/Boton';
+import Insignia from '../ui/Insignia';
 
 /** Indicador del guardado automático de las respuestas en curso. */
 const ESTADOS_GUARDADO = {
@@ -175,7 +177,7 @@ function VistaExamen({
     <div className={`mx-auto ${modoExamenActivo ? 'max-w-4xl py-6' : 'max-w-4xl'}`}>
       
       {/* CABECERA DEL EXAMEN */}
-      <div className={`bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-8 mb-6 ${modoExamenActivo ? 'border-b-4 border-b-blue-600 shadow-sm' : 'border border-gray-100 dark:border-gray-700 shadow-sm'}`}>
+      <div className={`bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-8 mb-6 ${modoExamenActivo ? 'border-b-4 border-b-marca-600 shadow-sm' : 'border border-gray-100 dark:border-gray-700 shadow-sm'}`}>
         <div className="flex flex-wrap justify-between items-start gap-4 mb-4">
           <div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-2">{examenActivo.nombre_examen || examenActivo.nombre_documento}</h2>
@@ -187,7 +189,7 @@ function VistaExamen({
           
           {/* Reloj en vivo para el estudiante */}
           {modoExamenActivo && !examenTerminado && restante === null && (
-            <div role="timer" aria-label={`Tiempo transcurrido: ${formatearTiempo(tiempoSegundos)}`} className="flex items-center gap-2 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-4 py-2 rounded-xl font-bold border border-blue-100 dark:border-blue-800 text-lg">
+            <div role="timer" aria-label={`Tiempo transcurrido: ${formatearTiempo(tiempoSegundos)}`} className="flex items-center gap-2 bg-marca-50 dark:bg-marca-900/30 text-marca-700 dark:text-marca-300 px-4 py-2 rounded-xl font-bold border border-marca-100 dark:border-marca-800 text-lg">
               <span className="material-symbols-outlined" aria-hidden="true">timer</span>
               <span aria-hidden="true">{formatearTiempo(tiempoSegundos)}</span>
             </div>
@@ -199,7 +201,7 @@ function VistaExamen({
               aria-label={`Tiempo restante: ${formatearReloj(restante)}`}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold border text-lg ${pocoTiempo
                 ? 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800 animate-pulse'
-                : 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-100 dark:border-blue-800'}`}
+                : 'bg-marca-50 dark:bg-marca-900/30 text-marca-700 dark:text-marca-300 border-marca-100 dark:border-marca-800'}`}
             >
               <span className="material-symbols-outlined" aria-hidden="true">hourglass_bottom</span>
               <span aria-hidden="true">{formatearReloj(restante)}</span>
@@ -211,17 +213,17 @@ function VistaExamen({
 
           {rol === 'docente' && !modoExamenActivo && (
             <div className="flex items-center gap-3">
-              <button onClick={salirDelExamen} className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold rounded-xl transition-colors outline-none cursor-pointer">
+              <Boton variante="secundario" onClick={salirDelExamen}>
                 Volver
-              </button>
+              </Boton>
               {modoEdicion ? (
-                <button onClick={guardarEdicionEnBackend} className="flex items-center gap-2 px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition-colors shadow-md outline-none cursor-pointer">
-                  <span className="material-symbols-outlined text-[20px]">save</span> Guardar
-                </button>
+                <Boton variante="exito" icono="save" onClick={guardarEdicionEnBackend}>
+                  Guardar
+                </Boton>
               ) : (
-                <button onClick={() => { examenActivo.publicado ? setModalAlertaEdicion(true) : setModoEdicion(true) }} className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors shadow-md outline-none cursor-pointer">
-                  <span className="material-symbols-outlined text-[20px]">edit</span> Editar
-                </button>
+                <Boton icono="edit" onClick={() => { examenActivo.publicado ? setModalAlertaEdicion(true) : setModoEdicion(true) }}>
+                  Editar
+                </Boton>
               )}
             </div>
           )}
@@ -242,7 +244,7 @@ function VistaExamen({
       {/* PANTALLA DE RESULTADOS DEL ESTUDIANTE */}
       {examenTerminado && rol === 'estudiante' && (
         <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 sm:p-10 mb-8 text-center border border-gray-100 dark:border-gray-700 shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-blue-500 to-purple-600"></div>
+          <div className="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-marca-500 to-purple-600"></div>
           <h2 ref={tituloResultado} tabIndex={-1} className="text-3xl font-extrabold text-gray-900 dark:text-white mb-2 outline-none">
             Evaluación Finalizada<span className="sr-only">. Calificación {calificacionBase10} de 10.</span>
           </h2>
@@ -268,19 +270,19 @@ function VistaExamen({
           <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mb-10">
             {/* Tarjeta 1: Puntos */}
             <div className="bg-white dark:bg-gray-900/50 p-5 rounded-xl border border-gray-200 dark:border-gray-700 w-40 sm:w-48 shadow-sm">
-              <div className="text-3xl font-bold text-blue-800 dark:text-blue-300">{resultados.obtenido} <span className="text-xl text-gray-400">/ {resultados.total}</span></div>
+              <div className="text-3xl font-bold text-marca-800 dark:text-marca-300">{resultados.obtenido} <span className="text-xl text-gray-400">/ {resultados.total}</span></div>
               <div className="text-gray-400 font-bold text-xs uppercase tracking-wider mt-2">Puntos Netos</div>
             </div>
             
             {/* Tarjeta 2: Precisión */}
             <div className="bg-white dark:bg-gray-900/50 p-5 rounded-xl border border-gray-200 dark:border-gray-700 w-40 sm:w-48 shadow-sm">
-              <div className="text-3xl font-bold text-blue-800 dark:text-blue-300">{porcentaje}%</div>
+              <div className="text-3xl font-bold text-marca-800 dark:text-marca-300">{porcentaje}%</div>
               <div className="text-gray-400 font-bold text-xs uppercase tracking-wider mt-2">Precisión</div>
             </div>
 
             {/* Tarjeta 3: Cronómetro */}
             <div className="bg-white dark:bg-gray-900/50 p-5 rounded-xl border border-gray-200 dark:border-gray-700 w-40 sm:w-48 shadow-sm">
-              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{formatearTiempo(tiempoSegundos)}</div>
+              <div className="text-3xl font-bold text-marca-600 dark:text-marca-400">{formatearTiempo(tiempoSegundos)}</div>
               <div className="text-gray-400 font-bold text-xs uppercase tracking-wider mt-2">Tiempo Total</div>
             </div>
           </div>
@@ -289,7 +291,7 @@ function VistaExamen({
           <div className="max-w-xl mx-auto mb-8 text-left bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-2xl p-5">
             {!correccionVisible ? (
               <p className="flex items-start gap-2 text-gray-700 dark:text-gray-200">
-                <span className="material-symbols-outlined text-blue-600 dark:text-blue-400" aria-hidden="true">visibility_off</span>
+                <span className="material-symbols-outlined text-marca-600 dark:text-marca-400" aria-hidden="true">visibility_off</span>
                 <span>{textoSinCorreccion}</span>
               </p>
             ) : falladas.length === 0 ? (
@@ -300,7 +302,7 @@ function VistaExamen({
             ) : (
               <>
                 <p className="flex items-start gap-2 text-gray-700 dark:text-gray-200">
-                  <span className="material-symbols-outlined text-blue-600 dark:text-blue-400" aria-hidden="true">menu_book</span>
+                  <span className="material-symbols-outlined text-marca-600 dark:text-marca-400" aria-hidden="true">menu_book</span>
                   <span>
                     Fallaste {falladas.length} {falladas.length === 1 ? 'pregunta' : 'preguntas'}. Debajo de cada una verás la
                     retroalimentación y, cuando exista, el párrafo de tu material donde está la respuesta.
@@ -317,13 +319,13 @@ function VistaExamen({
                   </p>
                 )}
                 <div className="mt-4 flex flex-wrap items-start gap-3">
-                <button
+                <Boton
+                  variante="secundario"
+                  icono="arrow_downward"
                   onClick={() => irAPregunta(falladas.find((i) => seguridad[i] === true) ?? falladas[0])}
-                  className="flex items-center gap-1.5 py-2 px-4 bg-white dark:bg-gray-800 border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg font-bold text-sm cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                 >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span>
                   Ver la primera que fallé
-                </button>
+                </Boton>
                 {intentoId && <BotonPracticar intentoId={intentoId} />}
                 </div>
               </>
@@ -331,17 +333,16 @@ function VistaExamen({
           </div>
 
           <div className="flex flex-wrap justify-center gap-4">
-            <button onClick={salirDelExamen} className="px-8 py-3.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-bold rounded-xl transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer text-lg border border-gray-200 dark:border-gray-600">
+            <Boton variante="secundario" tamano="xl" onClick={salirDelExamen}>
               Volver al Inicio
-            </button>
-            <button onClick={reiniciarExamen} className="px-8 py-3.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-bold rounded-xl transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer text-lg border border-gray-200 dark:border-gray-600">
+            </Boton>
+            <Boton variante="secundario" tamano="xl" onClick={reiniciarExamen}>
               Reintentar Examen
-            </button>
+            </Boton>
             {revisarIntento && (
-              <button onClick={revisarIntento} className="flex items-center gap-2 px-8 py-3.5 bg-blue-600 text-white hover:bg-blue-700 font-bold rounded-xl transition-colors shadow-md outline-none focus-visible:ring-2 focus-visible:ring-blue-300 cursor-pointer text-lg">
-                <span className="material-symbols-outlined" aria-hidden="true">fact_check</span>
+              <Boton tamano="xl" icono="fact_check" onClick={revisarIntento}>
                 Revisar en Mis resultados
-              </button>
+              </Boton>
             )}
           </div>
         </div>
@@ -357,11 +358,11 @@ function VistaExamen({
             aria-labelledby={`enunciado-${index}`}
             onFocusCapture={() => setActual(index)}
             onPointerDown={() => setActual(index)}
-            className={`scroll-mt-24 outline-none ${respondiendo && actual === index ? 'ring-2 ring-blue-200 dark:ring-blue-900' : ''} bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-8 border ${conCorreccion ? (fraccion(pregunta, index) >= 1 ? 'border-green-200 dark:border-green-800 shadow-sm' : 'border-red-200 dark:border-red-800 shadow-sm') : 'border-gray-100 dark:border-gray-700 shadow-sm'}`}>
+            className={`scroll-mt-24 outline-none ${respondiendo && actual === index ? 'ring-2 ring-marca-200 dark:ring-marca-900' : ''} bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-8 border ${conCorreccion ? (fraccion(pregunta, index) >= 1 ? 'border-green-200 dark:border-green-800 shadow-sm' : 'border-red-200 dark:border-red-800 shadow-sm') : 'border-gray-100 dark:border-gray-700 shadow-sm'}`}>
             
             <div className="flex justify-between items-start mb-6 gap-3 sm:gap-4">
               <div className="flex gap-3 sm:gap-4 w-full min-w-0">
-                <div aria-hidden="true" className="w-10 h-10 shrink-0 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-full flex items-center justify-center font-bold text-lg">
+                <div aria-hidden="true" className="w-10 h-10 shrink-0 bg-marca-100 dark:bg-marca-900/40 text-marca-700 dark:text-marca-300 rounded-full flex items-center justify-center font-bold text-lg">
                   {index + 1}
                 </div>
                 <div className="w-full">
@@ -381,16 +382,16 @@ function VistaExamen({
                           if (valor < 1) valor = 1;     // Límite mínimo
                           actualizarPregunta(index, 'puntuacion', valor);
                         }}
-                        className="w-16 p-1 text-center border border-gray-300 dark:border-gray-600 rounded font-bold text-blue-600 dark:text-blue-400 bg-white dark:bg-gray-900 outline-none focus:border-blue-500"
+                        className="w-16 p-1 text-center border border-gray-300 dark:border-gray-600 rounded font-bold text-marca-600 dark:text-marca-400 bg-white dark:bg-gray-900 outline-none focus:border-marca-500"
                       />
                     </div>
                   ) : (
                     <div className="mb-2">
-                      <span className="inline-block bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold px-2.5 py-1 rounded-full border border-blue-100 dark:border-blue-800">
+                      <Insignia color="azul">
                        {pregunta.puntuacion || 1} {Number(pregunta.puntuacion || 1) === 1 ? 'Punto' : 'Puntos'}
-                      </span>
+                      </Insignia>
                       {tipoDe(pregunta) !== 'opcion_multiple' && (
-                        <span className="inline-block ml-2 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs font-bold px-2.5 py-1 rounded-full">{nombreTipo(pregunta)}</span>
+                        <Insignia className="ml-2">{nombreTipo(pregunta)}</Insignia>
                       )}
                     </div>
                   )}
@@ -400,7 +401,7 @@ function VistaExamen({
                     <textarea 
                       value={pregunta.pregunta} 
                       onChange={(e) => actualizarPregunta(index, 'pregunta', e.target.value)}
-                      className="w-full p-4 border border-blue-300 rounded-xl mb-4 text-lg font-bold text-gray-900 dark:text-white bg-blue-50/30 dark:bg-blue-900/20 dark:border-blue-700 outline-none focus:ring-2 focus:ring-blue-500 resize-none min-h-[100px]"
+                      className="w-full p-4 border border-marca-300 rounded-xl mb-4 text-lg font-bold text-gray-900 dark:text-white bg-marca-50/30 dark:bg-marca-900/20 dark:border-marca-700 outline-none focus:ring-2 focus:ring-marca-500 resize-none min-h-[100px]"
                     />
                   ) : (
                     <h3 id={`enunciado-${index}`} className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mt-1">
@@ -411,9 +412,7 @@ function VistaExamen({
               </div>
 
               {modoEdicion && (
-                <button onClick={() => eliminarPregunta(index)} className="w-10 h-10 shrink-0 flex items-center justify-center bg-red-50 dark:bg-red-900/20 text-red-500 hover:bg-red-100 dark:hover:bg-red-900/40 hover:text-red-700 rounded-full cursor-pointer transition-colors outline-none" title="Eliminar pregunta">
-                  <span className="material-symbols-outlined text-[20px]">delete</span>
-                </button>
+                <Boton variante="sutilPeligro" icono="delete" onClick={() => eliminarPregunta(index)} title="Eliminar pregunta" aria-label="Eliminar pregunta" className="shrink-0" />
               )}
             </div>
 
@@ -448,19 +447,19 @@ function VistaExamen({
                 const hayEleccion = pregunta.opciones.includes(respuestasUsuario[index]);
                 const tabulable = esSeleccionada || (!hayEleccion && i === 0);
 
-                let clasesOpcion = "w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-3 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ";
+                let clasesOpcion = "w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-3 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400 ";
                 
                 if (modoEdicion) {
                   clasesOpcion += esCorrecta ? "border-green-500 bg-green-50 dark:bg-green-900/20" : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 hover:border-gray-300";
                 } else if (examenTerminado && !conCorreccion) {
                   // Sin corrección: solo se marca lo que eligió
-                  clasesOpcion += esSeleccionada ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 cursor-default" : "border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 opacity-60 cursor-default";
+                  clasesOpcion += esSeleccionada ? "border-marca-500 bg-marca-50 dark:bg-marca-900/30 cursor-default" : "border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 opacity-60 cursor-default";
                 } else if (examenTerminado) {
                   if (esCorrecta) clasesOpcion += "border-green-500 bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 font-bold";
                   else if (esSeleccionada && !esCorrecta) clasesOpcion += "border-red-500 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300";
                   else clasesOpcion += "border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 opacity-50 cursor-not-allowed";
                 } else {
-                  clasesOpcion += esSeleccionada ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 shadow-sm" : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 hover:border-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50";
+                  clasesOpcion += esSeleccionada ? "border-marca-500 bg-marca-50 dark:bg-marca-900/30 shadow-sm" : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 hover:border-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50";
                 }
 
                 return (
@@ -478,7 +477,7 @@ function VistaExamen({
                     
                     {modoEdicion ? (
                     <div className={clasesOpcion}>
-                      <div className={`w-5 h-5 rounded-full border-2 flex shrink-0 items-center justify-center ${esCorrecta ? 'border-blue-600 bg-blue-600' : 'border-gray-300'}`}>
+                      <div className={`w-5 h-5 rounded-full border-2 flex shrink-0 items-center justify-center ${esCorrecta ? 'border-marca-600 bg-marca-600' : 'border-gray-300'}`}>
                         {esCorrecta ? <div className="w-2 h-2 bg-white rounded-full"></div> : null}
                       </div>
                       {esVerdaderoFalso(pregunta) ? (
@@ -512,7 +511,7 @@ function VistaExamen({
                       )}
                       <div className={`w-5 h-5 rounded-full border-2 flex shrink-0 items-center justify-center ${
                         conCorreccion ? (esCorrecta ? 'border-green-500 bg-green-500' : (esSeleccionada ? 'border-red-500 bg-red-500' : 'border-gray-300')) :
-                        (esSeleccionada || (modoEdicion && esCorrecta) ? 'border-blue-600 bg-blue-600' : 'border-gray-300')
+                        (esSeleccionada || (modoEdicion && esCorrecta) ? 'border-marca-600 bg-marca-600' : 'border-gray-300')
                       }`}>
                         {(conCorreccion && esCorrecta) || (esSeleccionada && !conCorreccion) ? <div className="w-2 h-2 bg-white rounded-full"></div> : null}
                       </div>
@@ -622,10 +621,9 @@ function VistaExamen({
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             {TIPOS_PREGUNTA.map((tipo) => (
-              <button key={tipo.valor} type="button" onClick={() => agregarPreguntaVacia(tipo.valor)}
-                className="flex items-center gap-1.5 py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:border-blue-400 hover:text-blue-600 font-bold text-sm cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{tipo.icono}</span> {tipo.texto}
-              </button>
+              <Boton key={tipo.valor} variante="secundario" icono={tipo.icono} onClick={() => agregarPreguntaVacia(tipo.valor)}>
+                {tipo.texto}
+              </Boton>
             ))}
           </div>
         </div>
@@ -642,15 +640,24 @@ function VistaExamen({
               <button
                 type="button"
                 onClick={() => irAPregunta(primeraSinResponder)}
-                className="py-1.5 px-3 rounded-lg border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                className="py-1.5 px-3 rounded-lg border border-marca-300 dark:border-marca-700 text-marca-700 dark:text-marca-300 hover:bg-marca-50 dark:hover:bg-marca-900/30 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400"
               >
                 Ir a la pregunta {primeraSinResponder + 1}
               </button>
             )}
           </div>
-          <button onClick={intentarEntregarEvaluacion} disabled={entregando} className="w-full max-w-md py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-2xl transition-colors shadow-lg shadow-green-500/30 text-lg outline-none focus-visible:ring-2 focus-visible:ring-green-300 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
-            {entregando ? 'Calificando...' : 'Entregar Evaluación'}
-          </button>
+          <Boton
+            variante="exito"
+            tamano="xl"
+            destacado
+            anchoCompleto
+            onClick={intentarEntregarEvaluacion}
+            cargando={entregando}
+            textoCargando="Calificando..."
+            className="max-w-md"
+          >
+            Entregar Evaluación
+          </Boton>
         </div>
       )}
     </div>

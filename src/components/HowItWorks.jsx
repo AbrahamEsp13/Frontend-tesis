@@ -51,7 +51,7 @@ const HowItWorks = ({ onComenzar }) => {
                                     transition={{ delay: 0.1 * (i + 1) }}
                                     className="flex gap-6"
                                 >
-                                    <span className="text-2xl font-bold text-blue-600" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                                    <span className="text-2xl font-bold text-marca-600" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                                     <div>
                                         <h3 className="text-xl font-bold text-gray-900 mb-2">{paso.titulo}</h3>
                                         <p className="text-gray-600 leading-relaxed">{paso.texto}</p>
@@ -81,13 +81,13 @@ const HowItWorks = ({ onComenzar }) => {
                                             <span className="text-gray-600">{item.etiqueta}</span>
                                             <span className="font-bold text-gray-900">{item.aciertos}% de aciertos</span>
                                         </div>
-                                        <div className="w-full bg-blue-100 rounded-full h-2.5 overflow-hidden">
+                                        <div className="w-full bg-marca-100 rounded-full h-2.5 overflow-hidden">
                                             <motion.div
                                                 initial={{ width: 0 }}
                                                 whileInView={{ width: `${item.aciertos}%` }}
                                                 viewport={{ once: true }}
                                                 transition={{ duration: 1.5, delay: 0.5, ease: 'easeOut' }}
-                                                className={`${item.alerta ? 'bg-red-500' : 'bg-blue-600'} h-2.5 rounded-full`}
+                                                className={`${item.alerta ? 'bg-red-500' : 'bg-marca-600'} h-2.5 rounded-full`}
                                             ></motion.div>
                                         </div>
                                     </div>
@@ -110,15 +110,15 @@ const HowItWorks = ({ onComenzar }) => {
                     initial={{ opacity: 0, y: 40 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-3xl p-12 md:p-20 text-center shadow-2xl shadow-blue-600/20"
+                    className="bg-gradient-to-br from-marca-600 to-marca-700 rounded-3xl p-12 md:p-20 text-center shadow-2xl shadow-marca-600/20"
                 >
                     <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-6">
                         ¿Listo para tu primera evaluación?
                     </h2>
-                    <p className="text-blue-100 text-lg md:text-xl max-w-2xl mx-auto mb-10">
+                    <p className="text-marca-100 text-lg md:text-xl max-w-2xl mx-auto mb-10">
                         Crea tu cuenta como docente o estudiante. Solo necesitas un PDF para empezar.
                     </p>
-                    <button onClick={onComenzar} className="bg-white text-blue-600 font-bold py-4 px-8 rounded-lg hover:bg-blue-50 transition-colors shadow-lg cursor-pointer">
+                    <button onClick={onComenzar} className="bg-white text-marca-600 font-bold py-4 px-8 rounded-lg hover:bg-marca-50 transition-colors shadow-lg cursor-pointer">
                         Crear mi cuenta
                     </button>
                 </motion.div>

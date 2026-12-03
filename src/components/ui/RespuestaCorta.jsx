@@ -24,7 +24,7 @@ function RespuestaCorta({ id, pregunta, modo, valor = '', onCambiar, onCambiarMo
           disabled={deshabilitado}
           onChange={(e) => onCambiar(e.target.value)}
           placeholder="Escribe tu respuesta..."
-          className="w-full p-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-400 resize-y"
+          className="w-full p-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 outline-none focus:border-marca-500 focus-visible:ring-2 focus-visible:ring-marca-400 resize-y"
         />
         <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 text-right">{valor.length}/{MAX_TEXTO}</p>
       </div>

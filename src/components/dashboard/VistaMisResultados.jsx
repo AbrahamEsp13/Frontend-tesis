@@ -1,7 +1,8 @@
 import React from 'react';
+import Boton from '../ui/Boton';
+import Tarjeta from '../ui/Tarjeta';
 import { APROBATORIA, formatearFecha, formatearTiempo } from '../../utils/estadisticas';
 
-const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
 const colorCalificacion = (c) => (c >= APROBATORIA ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400');
 
 function VistaMisResultados({ porExamen, cargando, error, revisar, irAEvaluaciones }) {
@@ -12,7 +13,7 @@ function VistaMisResultados({ porExamen, cargando, error, revisar, irAEvaluacion
 
   return (
     <div>
-      <div className={`${tarjeta} p-6 mb-8`}>
+      <Tarjeta className="mb-8">
         <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-1">Mis Resultados</h2>
         <p className="text-gray-500 dark:text-gray-400">Tus calificaciones por evaluación. Abre cualquier intento para revisar tus respuestas y la retroalimentación.</p>
         {porExamen.length > 0 && (
@@ -22,31 +23,31 @@ function VistaMisResultados({ porExamen, cargando, error, revisar, irAEvaluacion
             <div><span className="text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wider text-xs block">Promedio (mejores)</span><span className={`text-2xl font-black ${colorCalificacion(promedioMejores)}`}>{promedioMejores.toFixed(1)}</span></div>
           </div>
         )}
-      </div>
+      </Tarjeta>
 
       {cargando && !porExamen.length ? (
-        <div className={`${tarjeta} flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20`}>
+        <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
           <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando tus resultados...
-        </div>
+        </Tarjeta>
       ) : error ? (
-        <div className={`${tarjeta} p-10 text-center text-red-600 dark:text-red-400 font-bold`}>{error}</div>
+        <Tarjeta relleno="ninguno" className="p-10 text-center text-red-600 dark:text-red-400 font-bold">{error}</Tarjeta>
       ) : !porExamen.length ? (
-        <div className={`${tarjeta} flex flex-col items-center text-center p-16`}>
+        <Tarjeta relleno="ninguno" className="flex flex-col items-center text-center p-16">
           <span className="material-symbols-outlined text-6xl text-gray-300 dark:text-gray-600 mb-4">grading</span>
           <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Aún no has entregado evaluaciones</h3>
           <p className="text-gray-500 dark:text-gray-400 max-w-md mb-6">Cuando entregues una evaluación, aquí verás tu calificación y podrás revisar tus respuestas.</p>
-          <button onClick={irAEvaluaciones} className="py-3 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer border-none outline-none">
+          <Boton onClick={irAEvaluaciones}>
             Ir a mis evaluaciones
-          </button>
-        </div>
+          </Boton>
+        </Tarjeta>
       ) : (
         <div className="space-y-5">
           {porExamen.map((grupo) => (
-            <div key={grupo.cuestionarioId} className={`${tarjeta} p-6`}>
+            <Tarjeta key={grupo.cuestionarioId}>
               <div className="flex flex-wrap justify-between items-start gap-4 mb-4">
                 <div>
                   <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                    <span className="material-symbols-outlined text-blue-500">assignment</span> {grupo.nombre}
+                    <span className="material-symbols-outlined text-marca-500">assignment</span> {grupo.nombre}
                   </h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                     {grupo.materia || 'Materia General'} · {grupo.intentos.length} {grupo.intentos.length === 1 ? 'intento' : 'intentos'}
@@ -74,13 +75,13 @@ function VistaMisResultados({ porExamen, cargando, error, revisar, irAEvaluacion
                       <span className="material-symbols-outlined text-[16px]">timer</span>{formatearTiempo(intento.tiempo_segundos)}
                     </span>
                     <span className={`font-black text-lg w-12 text-right ${colorCalificacion(intento.calificacion)}`}>{intento.calificacion.toFixed(1)}</span>
-                    <button onClick={() => revisar(intento.id)} className="flex items-center gap-1 py-1.5 px-3 bg-white dark:bg-gray-800 border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg font-bold cursor-pointer outline-none">
-                      <span className="material-symbols-outlined text-[18px]">visibility</span> Revisar
-                    </button>
+                    <Boton variante="secundario" tamano="sm" icono="visibility" onClick={() => revisar(intento.id)}>
+                      Revisar
+                    </Boton>
                   </li>
                 ))}
               </ul>
-            </div>
+            </Tarjeta>
           ))}
         </div>
       )}

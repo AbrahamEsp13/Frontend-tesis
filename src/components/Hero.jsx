@@ -13,7 +13,7 @@ const Hero = ({ onComenzar }) => {
                 transition={{ duration: 0.8, ease: "easeOut" }}
                 className="w-full md:w-1/2 flex flex-col items-start"
             >
-                <span className="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide mb-6">
+                <span className="bg-marca-100 text-marca-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide mb-6">
                     Evaluaciones hechas con tu material
                 </span>
 
@@ -27,11 +27,11 @@ const Hero = ({ onComenzar }) => {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-6">
-                    <button onClick={onComenzar} className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors shadow-sm cursor-pointer">
+                    <button onClick={onComenzar} className="bg-marca-600 hover:bg-marca-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors shadow-sm cursor-pointer">
                         Comienza gratis
                     </button>
 
-                    <a href="#how-it-works" className="text-blue-600 font-semibold hover:text-blue-800 transition-colors flex items-center gap-2 cursor-pointer">
+                    <a href="#how-it-works" className="text-marca-600 font-semibold hover:text-marca-800 transition-colors flex items-center gap-2 cursor-pointer">
                         Mira cómo funciona
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M12 5l7 7-7 7" />

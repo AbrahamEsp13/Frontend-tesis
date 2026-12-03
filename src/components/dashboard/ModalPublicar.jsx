@@ -1,9 +1,9 @@
 import React, { useEffect, useId, useState } from 'react';
 import Modal from '../ui/Modal';
+import Boton from '../ui/Boton';
+import Campo from '../ui/Campo';
 import { listarClases, crearClase } from '../../api/clases';
 import { clasesDeCuestionario } from '../../api/cuestionarios';
-
-const campo = 'flex-1 min-w-0 p-3 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-blue-500 text-gray-900 dark:text-white';
 
 /**
  * Publicar y asignar en un paso: el docente marca las clases que verán el examen.
@@ -70,7 +70,7 @@ function ModalPublicar({ cuestionarioId, onPublicar, onCancelar }) {
 
   return (
     <Modal abierto ancho="md" className="rounded-2xl p-8 dark:bg-gray-800 dark:border-gray-700" aria-labelledby={idTitulo}>
-      <div className="flex items-center justify-center mx-auto rounded-full w-16 h-16 mb-4 bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400">
+      <div className="flex items-center justify-center mx-auto rounded-full w-16 h-16 mb-4 bg-marca-100 text-marca-600 dark:bg-marca-900/40 dark:text-marca-400">
         <span className="material-symbols-outlined text-3xl">rocket_launch</span>
       </div>
       <h3 id={idTitulo} className="text-xl font-bold mb-2 text-center text-gray-900 dark:text-white">Publicar evaluación</h3>
@@ -92,8 +92,8 @@ function ModalPublicar({ cuestionarioId, onPublicar, onCancelar }) {
                   const marcada = elegidas.has(clase.id);
                   return (
                     <li key={clase.id}>
-                      <label className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${marcada ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}`}>
-                        <input type="checkbox" checked={marcada} onChange={() => alternar(clase.id)} className="w-5 h-5 accent-blue-600 cursor-pointer" />
+                      <label className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${marcada ? 'border-marca-500 bg-marca-50 dark:bg-marca-900/20' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}`}>
+                        <input type="checkbox" checked={marcada} onChange={() => alternar(clase.id)} className="w-5 h-5 accent-marca-600 cursor-pointer" />
                         <span className="flex-1 min-w-0">
                           <span className="block font-bold text-gray-900 dark:text-white truncate">{clase.nombre}</span>
                           <span className="block text-xs text-gray-500 dark:text-gray-400">
@@ -116,8 +116,8 @@ function ModalPublicar({ cuestionarioId, onPublicar, onCancelar }) {
                 </p>
               )}
               <div className="flex gap-2">
-                <input
-                  className={campo}
+                <Campo
+                  className="flex-1 min-w-0"
                   placeholder="Nombre de la clase (p. ej. Programación 3A)"
                   aria-label="Nombre de la nueva clase"
                   value={nombreNueva}
@@ -125,15 +125,15 @@ function ModalPublicar({ cuestionarioId, onPublicar, onCancelar }) {
                   onChange={(e) => setNombreNueva(e.target.value)}
                   autoFocus
                 />
-                <button type="submit" disabled={!nombreNueva.trim() || creando} className="px-4 rounded-xl bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 font-bold text-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed border-none outline-none">
-                  {creando ? 'Creando...' : 'Crear'}
-                </button>
+                <Boton type="submit" disabled={!nombreNueva.trim()} cargando={creando} textoCargando="Creando...">
+                  Crear
+                </Boton>
               </div>
             </form>
           ) : (
-            <button type="button" onClick={() => setMostrarFormulario(true)} className="flex items-center gap-1.5 mb-4 text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline bg-transparent border-none cursor-pointer outline-none p-0">
-              <span className="material-symbols-outlined text-[18px]">add</span> Nueva clase
-            </button>
+            <Boton variante="texto" tamano="sm" icono="add" onClick={() => setMostrarFormulario(true)} className="mb-4">
+              Nueva clase
+            </Boton>
           )}
         </>
       )}
@@ -145,12 +145,10 @@ function ModalPublicar({ cuestionarioId, onPublicar, onCancelar }) {
       )}
 
       <div className="flex gap-3">
-        <button type="button" onClick={onCancelar} className="flex-1 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-bold cursor-pointer transition-colors border-none outline-none">
-          Cancelar
-        </button>
-        <button type="button" onClick={() => onPublicar([...elegidas])} disabled={!puedePublicar} className="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-md cursor-pointer transition-colors border-none outline-none disabled:opacity-40 disabled:cursor-not-allowed">
+        <Boton variante="secundario" onClick={onCancelar} className="flex-1">Cancelar</Boton>
+        <Boton onClick={() => onPublicar([...elegidas])} disabled={!puedePublicar} className="flex-1">
           {elegidas.size > 1 ? `Publicar en ${elegidas.size} clases` : 'Publicar'}
-        </button>
+        </Boton>
       </div>
     </Modal>
   );

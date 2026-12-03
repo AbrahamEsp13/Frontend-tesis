@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Logo from './ui/Logo';
 
 const Navbar = ({ onOpenAuth }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -41,21 +42,21 @@ const Navbar = ({ onOpenAuth }) => {
 
                 {/* LADO IZQUIERDO: Logo y Enlaces */}
                 <div className="flex items-center space-x-10">
-                    <span onClick={scrollToTop} className="text-blue-600 font-bold text-xl cursor-pointer relative z-50">
-                        QuizAI
-                    </span>
+                    <button type="button" onClick={scrollToTop} aria-label="QuizAI: volver arriba" className="flex relative z-50 cursor-pointer bg-transparent border-none p-0 outline-none rounded-lg focus-visible:ring-2 focus-visible:ring-marca-400">
+                        <Logo tamano="sm" />
+                    </button>
 
                     {/* Enlaces de Escritorio (Agrupados junto al logo) */}
                     <div className="hidden md:flex items-center space-x-6">
-                        <a href="#features" className="text-gray-700 hover:text-blue-600 transition-colors font-medium">Características</a>
-                        <a href="#how-it-works" className="text-gray-700 hover:text-blue-600 transition-colors font-medium">Cómo funciona</a>
+                        <a href="#features" className="text-gray-700 hover:text-marca-600 transition-colors font-medium">Características</a>
+                        <a href="#how-it-works" className="text-gray-700 hover:text-marca-600 transition-colors font-medium">Cómo funciona</a>
                     </div>
                 </div>
 
                 {/* LADO DERECHO: Login / Sign Up */}
                 <div className="hidden md:flex items-center space-x-6">
                     <button onClick={() => onOpenAuth('login')} className="text-gray-600 hover:text-gray-900 transition-colors font-medium">Iniciar sesión</button>
-                    <button onClick={() => onOpenAuth('signup')} className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-5 rounded-lg transition-colors shadow-md">
+                    <button onClick={() => onOpenAuth('signup')} className="bg-marca-600 hover:bg-marca-700 text-white font-medium py-2 px-5 rounded-lg transition-colors shadow-md">
                         Registrarse
                     </button>
                 </div>
@@ -113,7 +114,7 @@ const Navbar = ({ onOpenAuth }) => {
                                     setIsOpen(false);
                                     onOpenAuth('signup');
                                 }}
-                                className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors w-full text-center mt-2 shadow-sm cursor-pointer">
+                                className="bg-marca-600 hover:bg-marca-700 text-white font-bold py-3 px-4 rounded-lg transition-colors w-full text-center mt-2 shadow-sm cursor-pointer">
                                 Registrarse
                             </button>
                         </div>

@@ -4,7 +4,7 @@ import Modal from './Modal';
 // Las clases van completas (no armadas con plantillas) para que Tailwind las detecte.
 const COLORES = {
   red:    { icono: 'bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300',       boton: 'bg-red-600 hover:bg-red-700',       sombra: 'shadow-red-500/30' },
-  blue:   { icono: 'bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300',     boton: 'bg-blue-600 hover:bg-blue-700',     sombra: 'shadow-blue-500/30' },
+  blue:   { icono: 'bg-marca-100 text-marca-600 dark:bg-marca-900/40 dark:text-marca-300',     boton: 'bg-marca-600 hover:bg-marca-700',     sombra: 'shadow-marca-500/30' },
   green:  { icono: 'bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-300',   boton: 'bg-green-600 hover:bg-green-700',   sombra: 'shadow-green-500/30' },
   yellow: { icono: 'bg-yellow-100 text-yellow-600 dark:bg-yellow-900/40 dark:text-yellow-300', boton: 'bg-yellow-500 hover:bg-yellow-600', sombra: 'shadow-yellow-500/30' },
 };
@@ -80,11 +80,11 @@ function Dialogo({
 
       <div className={v.botones}>
         {onCancelar && (
-          <button onClick={onCancelar} className={`${v.boton} bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-bold cursor-pointer transition-colors border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}>
+          <button onClick={onCancelar} className={`${v.boton} bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-bold cursor-pointer transition-colors border-none outline-none focus-visible:ring-2 focus-visible:ring-marca-400`}>
             {textoCancelar}
           </button>
         )}
-        <button onClick={onConfirmar} className={`${v.boton} ${c.boton} ${v.sombraConfirmar(c)} text-white font-bold cursor-pointer transition-colors border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}>
+        <button onClick={onConfirmar} className={`${v.boton} ${c.boton} ${v.sombraConfirmar(c)} text-white font-bold cursor-pointer transition-colors border-none outline-none focus-visible:ring-2 focus-visible:ring-marca-400`}>
           {textoConfirmar}
         </button>
       </div>

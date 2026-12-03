@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { crearPractica, cupoPracticas } from '../../api/practicas';
 import { rutaPractica } from '../../rutas';
+import Boton from './Boton';
 
 /**
  * "Practicar lo que fallé" (2.3): genera una práctica con los errores del intento y la abre.
@@ -37,17 +38,9 @@ function BotonPracticar({ intentoId, className = '' }) {
 
   return (
     <div className={className}>
-      <button
-        type="button"
-        onClick={practicar}
-        disabled={generando || agotado}
-        className="flex items-center gap-2 py-2.5 px-5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-purple-300 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-      >
-        <span className={`material-symbols-outlined text-[20px] ${generando ? 'animate-spin' : ''}`} aria-hidden="true">
-          {generando ? 'progress_activity' : 'model_training'}
-        </span>
-        {generando ? 'Preparando tu práctica...' : 'Practicar lo que fallé'}
-      </button>
+      <Boton variante="ia" icono="model_training" onClick={practicar} disabled={agotado} cargando={generando} textoCargando="Preparando tu práctica...">
+        Practicar lo que fallé
+      </Boton>
       <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
         {error
           ? <span className="text-red-600 dark:text-red-400 font-bold">{error}</span>

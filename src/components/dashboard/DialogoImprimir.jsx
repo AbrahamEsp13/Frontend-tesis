@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../ui/Modal';
+import Boton from '../ui/Boton';
 import MiniaturaHoja from '../impresion/MiniaturaHoja';
 import ZonaImpresion from '../impresion/ZonaImpresion';
 import { useFormatos } from '../../hooks/useFormatos';
@@ -23,8 +24,6 @@ const SECCIONES = [
   { valor: 'respuestas', texto: 'Hoja de respuestas', detalle: 'Círculos para rellenar; así el cuadernillo se reutiliza.' },
   { valor: 'clave', texto: 'Clave del docente', detalle: 'Respuestas, puntos, retroalimentación y página del material.' },
 ];
-
-const botonArchivo = 'flex items-center gap-2 py-2.5 px-4 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 font-bold text-sm cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400';
 
 /**
  * Imprimir o exportar un examen (4.5). Se elige el formato (uno del docente u "Hoja blanca"),
@@ -91,7 +90,7 @@ function DialogoImprimir({ examen, cerrar }) {
 
       <div onKeyDown={(e) => { if (e.key === 'Escape') cerrar(); }}>
         <h3 id={`${id}-titulo`} className="text-2xl font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
-          <span className="material-symbols-outlined text-blue-500" aria-hidden="true">print</span> Imprimir o exportar
+          <span className="material-symbols-outlined text-marca-500" aria-hidden="true">print</span> Imprimir o exportar
         </h3>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">{examen.nombre_examen || examen.nombre_documento}</p>
 
@@ -99,9 +98,9 @@ function DialogoImprimir({ examen, cerrar }) {
         <fieldset className="mb-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
             <legend className="text-sm font-bold text-gray-700 dark:text-gray-200">Formato de la hoja</legend>
-            <button type="button" onClick={() => { cerrar(); navigate(RUTAS.formatos); }} className="text-sm font-bold text-blue-600 dark:text-blue-400 bg-transparent border-none cursor-pointer hover:underline p-0">
+            <Boton variante="texto" tamano="sm" onClick={() => { cerrar(); navigate(RUTAS.formatos); }}>
               {formatos.length ? 'Administrar formatos' : 'Crear un formato con el logo de tu escuela'}
-            </button>
+            </Boton>
           </div>
           {cargando ? (
             <p className="text-sm text-gray-500 dark:text-gray-400">Cargando tus formatos...</p>
@@ -110,7 +109,7 @@ function DialogoImprimir({ examen, cerrar }) {
               {opciones.map((op) => {
                 const activo = seleccionado === op.id;
                 return (
-                  <label key={op.id} className={`shrink-0 p-2 rounded-xl border-2 cursor-pointer ${activo ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
+                  <label key={op.id} className={`shrink-0 p-2 rounded-xl border-2 cursor-pointer ${activo ? 'border-marca-500 bg-marca-50 dark:bg-marca-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
                     <input type="radio" name={`${id}-formato`} className="sr-only" checked={activo} onChange={() => setElegido(op.id)} />
                     <MiniaturaHoja formato={op.id === HOJA_BLANCA.id ? null : op} examen={examen} docente={docente} ancho={190} alto={105} />
                     <span className="block mt-1.5 text-xs font-bold text-gray-800 dark:text-gray-100 max-w-[190px] truncate">
@@ -128,8 +127,8 @@ function DialogoImprimir({ examen, cerrar }) {
           <legend className="text-sm font-bold text-gray-700 dark:text-gray-200 mb-2">¿Qué imprimir?</legend>
           <div className="grid sm:grid-cols-3 gap-2">
             {SECCIONES.map((s) => (
-              <label key={s.valor} className={`flex items-start gap-2 p-3 rounded-xl border-2 cursor-pointer ${secciones[s.valor] ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
-                <input type="checkbox" checked={secciones[s.valor]} onChange={(e) => setSecciones({ ...secciones, [s.valor]: e.target.checked })} className="mt-1 accent-blue-600" />
+              <label key={s.valor} className={`flex items-start gap-2 p-3 rounded-xl border-2 cursor-pointer ${secciones[s.valor] ? 'border-marca-500 bg-marca-50 dark:bg-marca-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
+                <input type="checkbox" checked={secciones[s.valor]} onChange={(e) => setSecciones({ ...secciones, [s.valor]: e.target.checked })} className="mt-1 accent-marca-600" />
                 <span>
                   <span className="block text-sm font-bold text-gray-900 dark:text-white">{s.texto}</span>
                   <span className="block text-xs text-gray-500 dark:text-gray-400">{s.detalle}</span>
@@ -152,7 +151,7 @@ function DialogoImprimir({ examen, cerrar }) {
               <div className="flex flex-wrap items-center gap-2 mb-3" role="radiogroup" aria-label="Número de versiones">
                 {CANTIDADES.map((n) => (
                   <button key={n} type="button" role="radio" aria-checked={eleccion.cantidad === n} onClick={() => cambiar('cantidad', n)}
-                    className={`px-3 py-1.5 rounded-lg border-2 text-sm font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${eleccion.cantidad === n ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}>
+                    className={`px-3 py-1.5 rounded-lg border-2 text-sm font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400 ${eleccion.cantidad === n ? 'border-marca-600 bg-marca-600 text-white' : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}>
                     {n === 1 ? 'Una sola' : `${n} (A a ${'ABCD'[n - 1]})`}
                   </button>
                 ))}
@@ -160,16 +159,16 @@ function DialogoImprimir({ examen, cerrar }) {
               {eleccion.cantidad > 1 && (
                 <div className="space-y-1.5 mb-2">
                   <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
-                    <input type="checkbox" checked={eleccion.barajar_preguntas} onChange={(e) => cambiar('barajar_preguntas', e.target.checked)} className="accent-blue-600" />
+                    <input type="checkbox" checked={eleccion.barajar_preguntas} onChange={(e) => cambiar('barajar_preguntas', e.target.checked)} className="accent-marca-600" />
                     Otro orden de las preguntas
                   </label>
                   <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
-                    <input type="checkbox" checked={eleccion.barajar_opciones} onChange={(e) => cambiar('barajar_opciones', e.target.checked)} className="accent-blue-600" />
+                    <input type="checkbox" checked={eleccion.barajar_opciones} onChange={(e) => cambiar('barajar_opciones', e.target.checked)} className="accent-marca-600" />
                     Otro orden de las opciones
                   </label>
                   {tieneEquivalentes && (
                     <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
-                      <input type="checkbox" checked={!!eleccion.equivalentes} onChange={(e) => cambiar('equivalentes', e.target.checked)} className="accent-blue-600" />
+                      <input type="checkbox" checked={!!eleccion.equivalentes} onChange={(e) => cambiar('equivalentes', e.target.checked)} className="accent-marca-600" />
                       Usar las preguntas equivalentes (la B lleva todas)
                     </label>
                   )}
@@ -181,10 +180,9 @@ function DialogoImprimir({ examen, cerrar }) {
               </p>
               {versionesPendientes && (
                 <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <button type="button" onClick={crearVersiones} disabled={creando}
-                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer border-none disabled:opacity-60">
-                    {creando ? 'Creando...' : eleccion.cantidad === 1 ? 'Quitar las versiones' : guardada.cantidad > 1 ? 'Crear versiones nuevas' : 'Crear versiones'}
-                  </button>
+                  <Boton onClick={crearVersiones} cargando={creando} textoCargando="Creando...">
+                    {eleccion.cantidad === 1 ? 'Quitar las versiones' : guardada.cantidad > 1 ? 'Crear versiones nuevas' : 'Crear versiones'}
+                  </Boton>
                   {guardada.cantidad > 1 && (
                     <span className="text-xs text-amber-700 dark:text-amber-400 flex-1 min-w-[14rem]">
                       Reemplaza las versiones actuales: las hojas B, C y D que ya imprimiste dejarán de coincidir al calificarlas.
@@ -202,7 +200,7 @@ function DialogoImprimir({ examen, cerrar }) {
           <span className="text-sm font-bold text-gray-700 dark:text-gray-200">Tamaño de hoja:</span>
           {TAMANOS.map((t) => (
             <label key={t.valor} className="flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
-              <input type="radio" name={`${id}-tamano`} checked={tamano === t.valor} onChange={() => setTamano(t.valor)} className="accent-blue-600" /> {t.texto}
+              <input type="radio" name={`${id}-tamano`} checked={tamano === t.valor} onChange={() => setTamano(t.valor)} className="accent-marca-600" /> {t.texto}
             </label>
           ))}
         </fieldset>
@@ -213,28 +211,27 @@ function DialogoImprimir({ examen, cerrar }) {
         </p>
 
         <div className="flex gap-3 mb-8">
-          <button type="button" onClick={cerrar} className="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-bold cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
-            Cerrar
-          </button>
-          <button type="button" disabled={!algunaSeccion || imprimiendo || cargando || !impresas || versionesPendientes}
-            title={versionesPendientes ? 'Primero crea las versiones que elegiste' : undefined} onClick={() => setImprimiendo(true)} className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-50 disabled:cursor-not-allowed">
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">print</span> Imprimir / PDF
-          </button>
+          <Boton variante="secundario" onClick={cerrar} className="flex-1">Cerrar</Boton>
+          <Boton
+            icono="print"
+            disabled={!algunaSeccion || imprimiendo || cargando || !impresas || versionesPendientes}
+            title={versionesPendientes ? 'Primero crea las versiones que elegiste' : undefined}
+            onClick={() => setImprimiendo(true)}
+            className="flex-1"
+          >
+            Imprimir / PDF
+          </Boton>
         </div>
 
         {/* ARCHIVOS */}
         <div className="border-t border-gray-100 dark:border-gray-700 pt-5">
           <h4 className="text-sm font-bold text-gray-700 dark:text-gray-200 mb-3">Exportar archivo</h4>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => exportarGift(examen)} className={botonArchivo} title="Banco de preguntas > Importar > Formato GIFT">
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">school</span> Moodle (GIFT)
-            </button>
-            <button type="button" onClick={() => exportarCsvPreguntas(examen)} className={botonArchivo}>
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">table</span> Preguntas en CSV
-            </button>
-            <button type="button" onClick={() => exportarExamen(examen)} className={botonArchivo}>
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">description</span> Clave en texto (.txt)
-            </button>
+            <Boton variante="secundario" icono="school" onClick={() => exportarGift(examen)} title="Banco de preguntas > Importar > Formato GIFT">
+              Moodle (GIFT)
+            </Boton>
+            <Boton variante="secundario" icono="table" onClick={() => exportarCsvPreguntas(examen)}>Preguntas en CSV</Boton>
+            <Boton variante="secundario" icono="description" onClick={() => exportarExamen(examen)}>Clave en texto (.txt)</Boton>
           </div>
         </div>
       </div>

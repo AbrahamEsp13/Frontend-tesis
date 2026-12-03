@@ -22,7 +22,7 @@ export function SelectorSeguridad({ valor, onCambiar, deshabilitado = false }) {
             aria-pressed={marcada}
             disabled={deshabilitado}
             onClick={() => onCambiar(op.valor)}
-            className={`flex items-center gap-1.5 py-1.5 px-3 rounded-full border-2 text-xs font-bold cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50 ${marcada ? op.activo : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:border-gray-300'}`}
+            className={`flex items-center gap-1.5 py-1.5 px-3 rounded-full border-2 text-xs font-bold cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-marca-400 disabled:cursor-not-allowed disabled:opacity-50 ${marcada ? op.activo : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:border-gray-300'}`}
           >
             <span className="material-symbols-outlined text-[16px]">{op.icono}</span> {op.texto}
           </button>

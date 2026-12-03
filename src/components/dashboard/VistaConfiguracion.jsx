@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { guardarPreferenciasNotificaciones } from '../../api/notificaciones';
 import Dialogo from '../ui/Dialogo';
+import Boton from '../ui/Boton';
+import Tarjeta from '../ui/Tarjeta';
+import Campo from '../ui/Campo';
 import * as apiUsuarios from '../../api/usuarios';
 import { useSesion } from '../../context/sesion';
 import { COMPLEJIDADES, COMPLEJIDAD_PREDETERMINADA } from '../../utils/complejidad';
@@ -41,32 +44,32 @@ function PreferenciasIA({ usuario, notificar }) {
                 role="radio"
                 aria-checked={activo}
                 onClick={() => setElegida(nivel.valor)}
-                className={`w-full flex items-start gap-4 text-left p-4 rounded-2xl border-2 cursor-pointer outline-none transition-colors ${activo ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 hover:border-gray-300'}`}
+                className={`w-full flex items-start gap-4 text-left p-4 rounded-2xl border-2 cursor-pointer outline-none transition-colors ${activo ? 'border-marca-500 bg-marca-50 dark:bg-marca-900/20' : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 hover:border-gray-300'}`}
               >
-                <span className={`material-symbols-outlined mt-0.5 ${activo ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}`}>{nivel.icono}</span>
+                <span className={`material-symbols-outlined mt-0.5 ${activo ? 'text-marca-600 dark:text-marca-400' : 'text-gray-400'}`}>{nivel.icono}</span>
                 <span className="flex-1">
                   <span className="block font-bold text-gray-900 dark:text-white">
                     {nivel.nombre} {nivel.valor === COMPLEJIDAD_PREDETERMINADA && <span className="text-xs font-medium text-gray-400">(recomendado)</span>}
                   </span>
                   <span className="block text-sm text-gray-500 dark:text-gray-400">{nivel.descripcion}</span>
                 </span>
-                {activo && <span className="material-symbols-outlined text-blue-600 dark:text-blue-400">check_circle</span>}
+                {activo && <span className="material-symbols-outlined text-marca-600 dark:text-marca-400">check_circle</span>}
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800 flex items-start gap-3">
-        <span className="material-symbols-outlined text-blue-600 dark:text-blue-400 mt-0.5">info</span>
-        <p className="text-sm text-blue-800 dark:text-blue-300">
+      <div className="p-4 bg-marca-50 dark:bg-marca-900/20 rounded-xl border border-marca-100 dark:border-marca-800 flex items-start gap-3">
+        <span className="material-symbols-outlined text-marca-600 dark:text-marca-400 mt-0.5">info</span>
+        <p className="text-sm text-marca-800 dark:text-marca-300">
           Este nivel aparecerá seleccionado al crear un examen. Puedes cambiarlo para un examen en particular sin modificar tu preferencia.
         </p>
       </div>
 
-      <button onClick={guardar} disabled={enviando || elegida === guardada} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors cursor-pointer outline-none border-none disabled:opacity-50 disabled:cursor-not-allowed">
-        {enviando ? 'Guardando...' : elegida === guardada ? 'Guardado' : 'Guardar preferencias'}
-      </button>
+      <Boton onClick={guardar} disabled={elegida === guardada} cargando={enviando} textoCargando="Guardando...">
+        {elegida === guardada ? 'Guardado' : 'Guardar preferencias'}
+      </Boton>
 
       <CalidadGenerador />
     </div>
@@ -74,7 +77,6 @@ function PreferenciasIA({ usuario, notificar }) {
 }
 
 const MIN_PASSWORD = 8;
-const campoPassword = 'w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-blue-500 dark:text-white';
 
 function CambiarPassword({ usuario, notificar }) {
   const [actual, setActual] = useState('');
@@ -105,22 +107,13 @@ function CambiarPassword({ usuario, notificar }) {
 
   return (
     <form onSubmit={enviar} className="space-y-5 max-w-md">
-      <div>
-        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Contraseña actual</label>
-        <input type="password" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} className={campoPassword} />
-      </div>
-      <div>
-        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nueva contraseña</label>
-        <input type="password" autoComplete="new-password" placeholder={`Mínimo ${MIN_PASSWORD} caracteres`} value={nueva} onChange={(e) => setNueva(e.target.value)} className={campoPassword} />
-      </div>
-      <div>
-        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Confirmar nueva contraseña</label>
-        <input type="password" autoComplete="new-password" value={confirmacion} onChange={(e) => setConfirmacion(e.target.value)} className={campoPassword} />
-      </div>
+      <Campo etiqueta="Contraseña actual" type="password" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} />
+      <Campo etiqueta="Nueva contraseña" type="password" autoComplete="new-password" placeholder={`Mínimo ${MIN_PASSWORD} caracteres`} value={nueva} onChange={(e) => setNueva(e.target.value)} />
+      <Campo etiqueta="Confirmar nueva contraseña" type="password" autoComplete="new-password" value={confirmacion} onChange={(e) => setConfirmacion(e.target.value)} />
       {error && <p className="text-sm text-red-600 dark:text-red-400 font-medium">{error}</p>}
-      <button type="submit" disabled={!listo || enviando} className="px-6 py-3 bg-gray-800 hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 text-white font-bold rounded-xl transition-colors cursor-pointer outline-none border-none disabled:opacity-50 disabled:cursor-not-allowed">
-        {enviando ? 'Actualizando...' : 'Actualizar Contraseña'}
-      </button>
+      <Boton type="submit" tamano="lg" disabled={!listo} cargando={enviando} textoCargando="Actualizando...">
+        Actualizar Contraseña
+      </Boton>
     </form>
   );
 }
@@ -154,9 +147,9 @@ function EliminarCuenta({ usuario, notificar, alEliminar }) {
     <div className="mt-12 pt-8 border-t border-red-100 dark:border-red-900/30">
       <h4 className="font-bold text-red-600 dark:text-red-400 mb-2">Zona de Peligro</h4>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Se borrarán tu cuenta y {queSeBorra}. No hay vuelta atrás.</p>
-      <button onClick={() => setAbierto(true)} className="px-6 py-3 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-red-600 dark:text-red-400 font-bold rounded-xl transition-colors cursor-pointer border border-red-200 dark:border-red-800/50 outline-none">
+      <Boton variante="textoPeligro" onClick={() => setAbierto(true)}>
         Eliminar cuenta permanentemente
-      </button>
+      </Boton>
 
       <Dialogo
         abierto={abierto}
@@ -169,14 +162,14 @@ function EliminarCuenta({ usuario, notificar, alEliminar }) {
         onCancelar={cerrar}
       >
         <span className="block mb-4">Se borrarán tu cuenta y {queSeBorra}. <strong className="text-gray-700 dark:text-gray-200">No se puede deshacer.</strong></span>
-        <input
+        <Campo
           type="password"
           autoComplete="current-password"
           placeholder="Escribe tu contraseña para confirmar"
+          aria-label="Contraseña"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') eliminar(); }}
-          className="w-full p-3 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-red-500 text-gray-900 dark:text-white"
         />
       </Dialogo>
     </div>
@@ -206,7 +199,7 @@ function PreferenciasNotificaciones({ usuario, notificar }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4 p-6 border border-gray-200 dark:border-gray-700 rounded-2xl bg-gray-50 dark:bg-gray-900/50">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300 shrink-0">
+          <div className="w-12 h-12 rounded-full flex items-center justify-center bg-marca-100 text-marca-600 dark:bg-marca-900/40 dark:text-marca-300 shrink-0">
             <span className="material-symbols-outlined text-2xl" aria-hidden="true">mail</span>
           </div>
           <div>
@@ -225,7 +218,7 @@ function PreferenciasNotificaciones({ usuario, notificar }) {
           aria-labelledby="titulo-avisos-correo"
           disabled={guardando}
           onClick={alternar}
-          className={`w-16 h-8 rounded-full transition-colors relative cursor-pointer outline-none border-none shrink-0 focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-60 ${activo ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'}`}
+          className={`w-16 h-8 rounded-full transition-colors relative cursor-pointer outline-none border-none shrink-0 focus-visible:ring-2 focus-visible:ring-marca-400 disabled:opacity-60 ${activo ? 'bg-marca-600' : 'bg-gray-300 dark:bg-gray-600'}`}
         >
           <div className={`w-6 h-6 bg-white rounded-full absolute top-1 transition-transform shadow-md ${activo ? 'translate-x-9' : 'translate-x-1'}`}></div>
         </button>
@@ -266,14 +259,14 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
           
           <button 
             onClick={() => setPestanaActiva('apariencia')}
-            className={`flex items-center gap-3 px-6 py-4 text-left font-bold transition-colors cursor-pointer outline-none border-none ${pestanaActiva === 'apariencia' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-l-4 border-blue-600' : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+            className={`flex items-center gap-3 px-6 py-4 text-left font-bold transition-colors cursor-pointer outline-none border-none ${pestanaActiva === 'apariencia' ? 'bg-marca-50 dark:bg-marca-900/30 text-marca-700 dark:text-marca-400 border-l-4 border-marca-600' : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
           >
             <span className="material-symbols-outlined">palette</span> Apariencia
           </button>
           
           <button 
             onClick={() => setPestanaActiva('notificaciones')}
-            className={`flex items-center gap-3 px-6 py-4 text-left font-bold transition-colors cursor-pointer outline-none border-none ${pestanaActiva === 'notificaciones' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-l-4 border-blue-600' : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+            className={`flex items-center gap-3 px-6 py-4 text-left font-bold transition-colors cursor-pointer outline-none border-none ${pestanaActiva === 'notificaciones' ? 'bg-marca-50 dark:bg-marca-900/30 text-marca-700 dark:text-marca-400 border-l-4 border-marca-600' : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
           >
             <span className="material-symbols-outlined">notifications</span> Notificaciones
           </button>
@@ -281,7 +274,7 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
           {usuario?.rol === 'docente' && (
             <button 
               onClick={() => setPestanaActiva('ia')}
-              className={`flex items-center gap-3 px-6 py-4 text-left font-bold transition-colors cursor-pointer outline-none border-none ${pestanaActiva === 'ia' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-l-4 border-blue-600' : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+              className={`flex items-center gap-3 px-6 py-4 text-left font-bold transition-colors cursor-pointer outline-none border-none ${pestanaActiva === 'ia' ? 'bg-marca-50 dark:bg-marca-900/30 text-marca-700 dark:text-marca-400 border-l-4 border-marca-600' : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
             >
               <span className="material-symbols-outlined">psychology</span> Preferencias IA
             </button>
@@ -289,7 +282,7 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
           
           <button 
             onClick={() => setPestanaActiva('seguridad')}
-            className={`flex items-center gap-3 px-6 py-4 text-left font-bold transition-colors cursor-pointer outline-none border-none ${pestanaActiva === 'seguridad' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-l-4 border-blue-600' : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+            className={`flex items-center gap-3 px-6 py-4 text-left font-bold transition-colors cursor-pointer outline-none border-none ${pestanaActiva === 'seguridad' ? 'bg-marca-50 dark:bg-marca-900/30 text-marca-700 dark:text-marca-400 border-l-4 border-marca-600' : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
           >
             <span className="material-symbols-outlined">lock</span> Seguridad
           </button>
@@ -299,7 +292,7 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
 
       {/* ÁREA DE CONTENIDO */}
       <div className="w-full md:w-3/4">
-        <div className="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 min-h-[400px]">
+        <Tarjeta relleno="lg" className="min-h-[400px]">
           
           {/* --- PESTAÑA: APARIENCIA --- */}
           {pestanaActiva === 'apariencia' && (
@@ -323,7 +316,7 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
                 {/* INTERRUPTOR (TOGGLE) */}
                 <button 
                   onClick={alternarTema}
-                  className={`w-16 h-8 rounded-full transition-colors relative cursor-pointer outline-none border-none ${modoOscuro ? 'bg-blue-600' : 'bg-gray-300'}`}
+                  className={`w-16 h-8 rounded-full transition-colors relative cursor-pointer outline-none border-none ${modoOscuro ? 'bg-marca-600' : 'bg-gray-300'}`}
                 >
                   <div className={`w-6 h-6 bg-white rounded-full absolute top-1 transition-transform shadow-md ${modoOscuro ? 'translate-x-9' : 'translate-x-1'}`}></div>
                 </button>
@@ -362,7 +355,7 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
             </div>
           )}
 
-        </div>
+        </Tarjeta>
       </div>
     </div>
   );

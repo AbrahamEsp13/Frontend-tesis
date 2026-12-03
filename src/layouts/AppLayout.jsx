@@ -1,7 +1,8 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useNavigate, useLocation, useBlocker, Navigate, Outlet } from 'react-router-dom';
 import { useSesion } from '../context/sesion';
-import { RUTAS, rutaExamen, rutaResultados, vistaDesdeRuta } from '../rutas';
+import { RUTAS, rutaExamen, rutaResultados, vistaDesdeRuta, tituloDesdeRuta } from '../rutas';
+import { useTituloPagina } from '../hooks/useTituloPagina';
 
 // --- LÓGICA (hooks y utilidades) ---
 import { useHistorial } from '../hooks/useHistorial';
@@ -51,7 +52,7 @@ function CondicionesExamen({ registro }) {
     <ul className="text-left space-y-2 mb-6">
       {condiciones.map((c) => (
         <li key={c.icono} className="flex items-start gap-2 text-gray-700 dark:text-gray-200">
-          <span className="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[20px]" aria-hidden="true">{c.icono}</span>
+          <span className="material-symbols-outlined text-marca-600 dark:text-marca-400 text-[20px]" aria-hidden="true">{c.icono}</span>
           <span>{c.texto}</span>
         </li>
       ))}
@@ -69,6 +70,7 @@ function AppLayout() {
   // --- NAVEGACIÓN ---
   // Navbar, Sidebar y VistaHistorialDocente trabajan con nombres de vista; aquí se traducen a URLs.
   const vista = vistaDesdeRuta(location.pathname);
+  useTituloPagina(tituloDesdeRuta(location.pathname));
   const setVista = useCallback((nombre) => navigate(RUTAS[nombre]), [navigate]);
   const [menuUsuarioAbierto, setMenuUsuarioAbierto] = useState(false);
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false); // menú de secciones en el celular
@@ -384,7 +386,7 @@ function AppLayout() {
         onCancelar={() => setModalConfirmarInicio({ abierto: false, registro: null })}
       >
         <p className="text-gray-600 dark:text-gray-300 text-base mb-3">Has seleccionado el examen:</p>
-        <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800 text-blue-800 dark:text-blue-200 font-bold p-4 rounded-xl text-lg mb-8 flex items-center justify-center gap-2">
+        <div className="bg-marca-50 dark:bg-marca-900/30 border border-marca-100 dark:border-marca-800 text-marca-800 dark:text-marca-200 font-bold p-4 rounded-xl text-lg mb-8 flex items-center justify-center gap-2">
           <span className="material-symbols-outlined">description</span> {modalConfirmarInicio.registro?.nombre_examen || modalConfirmarInicio.registro?.nombre_documento}
         </div>
         <CondicionesExamen registro={modalConfirmarInicio.registro} />

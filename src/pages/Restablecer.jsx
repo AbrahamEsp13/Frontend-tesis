@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { restablecerPassword, verificarEnlace } from '../api/auth';
+import Boton from '../components/ui/Boton';
+import { useTituloPagina } from '../hooks/useTituloPagina';
 
 const MIN_PASSWORD = 8;
-const campo = 'w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white';
+const campo = 'w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-marca-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white';
 
 /**
  * 4.7: página del enlace que llega por correo. Comprueba el enlace, pide la contraseña nueva dos
@@ -11,6 +13,7 @@ const campo = 'w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 f
  * como la página de inicio.
  */
 function Restablecer() {
+  useTituloPagina('Restablecer contraseña');
   const [parametros] = useSearchParams();
   const token = parametros.get('token') ?? '';
   const [estado, setEstado] = useState(token ? 'verificando' : 'invalido'); // verificando | listo | invalido | hecho
@@ -54,7 +57,7 @@ function Restablecer() {
   return (
     <main className="min-h-screen bg-gray-50 flex items-center justify-center p-4 font-sans">
       <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-8">
-        <Link to="/" className="text-blue-600 font-bold text-xl block mb-6">QuizAI</Link>
+        <Link to="/" className="text-marca-600 font-bold text-xl block mb-6">QuizAI</Link>
 
         {estado === 'verificando' && <p className="text-gray-500 font-bold">Comprobando el enlace...</p>}
 
@@ -62,7 +65,7 @@ function Restablecer() {
           <>
             <h1 className="text-2xl font-extrabold text-gray-900 mb-3">Este enlace no sirve</h1>
             <p className="text-gray-600 mb-6" role="alert">{error}</p>
-            <Link to="/?entrar=1" className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl">Ir a iniciar sesión</Link>
+            <Boton como={Link} to="/?entrar=1" tamano="lg">Ir a iniciar sesión</Boton>
           </>
         )}
 
@@ -83,9 +86,9 @@ function Restablecer() {
                 value={confirmacion} onChange={(e) => setConfirmacion(e.target.value)} className={campo} />
             </div>
             {error && <p className="text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl p-3" role="alert">{error}</p>}
-            <button type="submit" disabled={enviando} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-600/30 cursor-pointer disabled:opacity-60">
-              {enviando ? 'Guardando...' : 'Guardar contraseña'}
-            </button>
+            <Boton type="submit" tamano="lg" anchoCompleto destacado cargando={enviando} textoCargando="Guardando...">
+              Guardar contraseña
+            </Boton>
             <p className="text-xs text-gray-500">Al cambiarla se cerrará tu sesión en los demás dispositivos.</p>
           </form>
         )}
@@ -94,7 +97,7 @@ function Restablecer() {
           <>
             <h1 className="text-2xl font-extrabold text-gray-900 mb-3">Contraseña actualizada</h1>
             <p className="text-gray-600 mb-6">Ya puedes iniciar sesión con tu contraseña nueva.</p>
-            <Link to="/?entrar=1" className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl">Iniciar sesión</Link>
+            <Boton como={Link} to="/?entrar=1" tamano="lg">Iniciar sesión</Boton>
           </>
         )}
       </div>

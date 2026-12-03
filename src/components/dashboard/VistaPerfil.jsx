@@ -1,6 +1,8 @@
 import { actualizarPerfil } from '../../api/usuarios';
 import React, { useState, useEffect } from 'react';
 import { useSesion } from '../../context/sesion';
+import Tarjeta from '../ui/Tarjeta';
+import Campo from '../ui/Campo';
 
 function VistaPerfil() {
   const { usuario, actualizarUsuario } = useSesion();
@@ -87,7 +89,7 @@ function VistaPerfil() {
   if (!usuario) {
     return (
       <div className="flex justify-center items-center h-64 mt-10">
-        <span className="material-symbols-outlined animate-spin text-4xl text-blue-600">sync</span>
+        <span className="material-symbols-outlined animate-spin text-4xl text-marca-600">sync</span>
         <p className="ml-3 text-gray-500 font-bold">Cargando perfil...</p>
       </div>
     );
@@ -95,10 +97,10 @@ function VistaPerfil() {
 
   return (
     <div className="max-w-4xl mx-auto mt-8">
-      <div className="bg-white dark:bg-gray-800 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+      <Tarjeta relleno="ninguno" className="overflow-hidden">
         
         {/* Cabecera / Banner */}
-        <div className="h-40 bg-gradient-to-r from-blue-600 to-indigo-700 relative">
+        <div className="h-40 bg-gradient-to-r from-marca-600 to-indigo-700 relative">
           <div className="absolute -bottom-16 left-10 flex items-end gap-6">
             
             {/* Contenedor de Foto de Perfil y Botones */}
@@ -114,7 +116,7 @@ function VistaPerfil() {
               {modoEdicion && (
                 <>
                   {/* Botón 1: Subir Foto (Derecha) */}
-                  <label className="absolute bottom-0 right-0 bg-blue-600 w-10 h-10 rounded-full flex items-center justify-center text-white border-2 border-white cursor-pointer hover:bg-blue-700 transition-colors shadow-sm z-10 title='Subir foto'">
+                  <label className="absolute bottom-0 right-0 bg-marca-600 w-10 h-10 rounded-full flex items-center justify-center text-white border-2 border-white cursor-pointer hover:bg-marca-700 transition-colors shadow-sm z-10" title="Subir foto">
                     <span className="material-symbols-outlined text-xl">photo_camera</span>
                     <input type="file" accept="image/*" className="hidden" onChange={manejarSubidaFoto} />
                   </label>
@@ -139,7 +141,7 @@ function VistaPerfil() {
                             src={url} 
                             alt={`Avatar ${index}`} 
                             onClick={() => seleccionarAvatar(url)}
-                            className="w-12 h-12 rounded-full cursor-pointer hover:scale-110 hover:ring-2 hover:ring-blue-500 transition-all bg-gray-50 dark:bg-gray-700 p-1 border border-gray-100 dark:border-gray-600 shadow-sm"
+                            className="w-12 h-12 rounded-full cursor-pointer hover:scale-110 hover:ring-2 hover:ring-marca-500 transition-all bg-gray-50 dark:bg-gray-700 p-1 border border-gray-100 dark:border-gray-600 shadow-sm"
                           />
                         ))}
                       </div>
@@ -151,7 +153,7 @@ function VistaPerfil() {
 
             <div className="mb-4">
               <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white break-words">{usuario.nombre}</h2>
-              <p className="text-blue-600 font-bold uppercase tracking-wider text-sm">{usuario.rol === 'docente' ? 'Profesor' : 'Estudiante'}</p>
+              <p className="text-marca-600 font-bold uppercase tracking-wider text-sm">{usuario.rol === 'docente' ? 'Profesor' : 'Estudiante'}</p>
             </div>
           </div>
           
@@ -166,7 +168,7 @@ function VistaPerfil() {
                 <button onClick={() => { setModoEdicion(false); setMostrarAvatares(false); }} className="px-5 py-2.5 bg-white/20 hover:bg-white/30 text-white rounded-xl font-bold backdrop-blur-sm transition-all border border-white/30 cursor-pointer">
                   Cancelar
                 </button>
-                <button onClick={guardarCambios} disabled={cargando} className="flex items-center gap-2 px-5 py-2.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl font-bold transition-all shadow-lg disabled:opacity-50 cursor-pointer">
+                <button onClick={guardarCambios} disabled={cargando} className="flex items-center gap-2 px-5 py-2.5 bg-white text-marca-700 hover:bg-marca-50 rounded-xl font-bold transition-all shadow-lg disabled:opacity-50 cursor-pointer">
                   {cargando ? <span className="material-symbols-outlined animate-spin text-[20px]">sync</span> : <span className="material-symbols-outlined text-[20px]">save</span>}
                   Guardar
                 </button>
@@ -187,65 +189,57 @@ function VistaPerfil() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nombre Completo</label>
-                <input 
-                  type="text" 
-                  value={formData.nombre} 
-                  onChange={(e) => setFormData({...formData, nombre: e.target.value})}
-                  disabled={!modoEdicion}
-                  className="w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800 dark:text-gray-100"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Correo Institucional / Principal</label>
-                <input 
-                  type="email" 
-                  value={usuario.correo} 
-                  disabled={true} 
-                  className="w-full p-3.5 bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl outline-none text-gray-500 dark:text-gray-400 cursor-not-allowed font-medium"
-                />
-              </div>
+              <Campo
+                etiqueta="Nombre Completo"
+                type="text"
+                value={formData.nombre}
+                onChange={(e) => setFormData({...formData, nombre: e.target.value})}
+                disabled={!modoEdicion}
+                className="font-medium"
+              />
+              <Campo
+                etiqueta="Correo Institucional / Principal"
+                type="email"
+                value={usuario.correo}
+                disabled={true}
+                className="font-medium"
+              />
             </div>
 
             <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Institución Educativa</label>
-                <input 
-                  type="text" 
-                  value={formData.institucion} 
-                  onChange={(e) => setFormData({...formData, institucion: e.target.value})}
-                  disabled={!modoEdicion}
-                  placeholder="Ej. Facultad de Ingeniería"
-                  className="w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800 dark:text-gray-100"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{usuario.rol === 'docente' ? 'Especialidad / Departamento' : 'Carrera'}</label>
-                <input 
-                  type="text" 
-                  value={formData.especialidad} 
-                  onChange={(e) => setFormData({...formData, especialidad: e.target.value})}
-                  disabled={!modoEdicion}
-                  placeholder="Ej. Ingeniería en Software"
-                  className="w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800 dark:text-gray-100"
-                />
-              </div>
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Biografía / Acerca de mí</label>
-              <textarea 
-                value={formData.biografia} 
-                onChange={(e) => setFormData({...formData, biografia: e.target.value})}
+              <Campo
+                etiqueta="Institución Educativa"
+                type="text"
+                value={formData.institucion}
+                onChange={(e) => setFormData({...formData, institucion: e.target.value})}
                 disabled={!modoEdicion}
-                placeholder="Cuenta un poco sobre ti, tus intereses o tu experiencia académica..."
-                className="w-full p-4 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed min-h-[120px] resize-none font-medium text-gray-800 dark:text-gray-100"
+                placeholder="Ej. Facultad de Ingeniería"
+                className="font-medium"
+              />
+              <Campo
+                etiqueta={usuario.rol === 'docente' ? 'Especialidad / Departamento' : 'Carrera'}
+                type="text"
+                value={formData.especialidad}
+                onChange={(e) => setFormData({...formData, especialidad: e.target.value})}
+                disabled={!modoEdicion}
+                placeholder="Ej. Ingeniería en Software"
+                className="font-medium"
               />
             </div>
+
+            <Campo
+              como="textarea"
+              etiqueta="Biografía / Acerca de mí"
+              value={formData.biografia}
+              onChange={(e) => setFormData({...formData, biografia: e.target.value})}
+              disabled={!modoEdicion}
+              placeholder="Cuenta un poco sobre ti, tus intereses o tu experiencia académica..."
+              className="min-h-[120px] resize-none font-medium"
+              classNameContenedor="md:col-span-2"
+            />
           </div>
         </div>
-      </div>
+      </Tarjeta>
     </div>
   );
 }

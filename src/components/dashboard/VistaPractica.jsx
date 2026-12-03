@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import FuenteDocumento from '../ui/FuenteDocumento';
 import BotonPracticar from '../ui/BotonPracticar';
 import RespuestaCorta from '../ui/RespuestaCorta';
+import Boton from '../ui/Boton';
+import Tarjeta from '../ui/Tarjeta';
 import { esCorta, nombreTipo } from '../../utils/tipos';
-
-const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
 
 /** El estudiante está escribiendo o hay un diálogo abierto: los atajos no deben actuar. */
 const atajosBloqueados = (evento) =>
@@ -119,23 +119,23 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
 
   if (error) {
     return (
-      <div className={`${tarjeta} max-w-3xl mx-auto p-10 text-center`}>
+      <Tarjeta relleno="ninguno" className="max-w-3xl mx-auto p-10 text-center">
         <p className="text-red-600 dark:text-red-400 font-bold mb-6">{error}</p>
-        <button onClick={() => volver()} className="py-2.5 px-5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-xl font-bold cursor-pointer border-none outline-none">Mis resultados</button>
-      </div>
+        <Boton variante="secundario" onClick={() => volver()}>Mis resultados</Boton>
+      </Tarjeta>
     );
   }
   if (!datos) {
     return (
-      <div className={`${tarjeta} max-w-3xl mx-auto flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20`}>
+      <Tarjeta relleno="ninguno" className="max-w-3xl mx-auto flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
         <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando práctica...
-      </div>
+      </Tarjeta>
     );
   }
 
   const encabezado = (
     <div className="mb-6">
-      <button onClick={() => volver(practica.intento_id)} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-blue-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-3">
+      <button onClick={() => volver(practica.intento_id)} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-marca-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-3">
         <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span> Revisión del intento
       </button>
       <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
@@ -156,7 +156,7 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
     return (
       <div className="max-w-3xl mx-auto pb-16">
         {encabezado}
-        <div className={`${tarjeta} p-6 sm:p-8 mb-6`}>
+        <Tarjeta relleno="lg" className="mb-6">
           <p className="text-4xl font-black text-gray-900 dark:text-white">{aciertos} <span className="text-xl text-gray-400">de {preguntas.length}</span></p>
           <p className="text-gray-600 dark:text-gray-300 mt-1">
             {aciertos === preguntas.length
@@ -164,12 +164,12 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
               : 'Repasa la retroalimentación de las que fallaste y, si quieres, genera otra práctica.'}
           </p>
           <div className="flex flex-wrap items-start gap-4 mt-6">
-            <button onClick={() => volver(practica.intento_id)} className="py-2.5 px-5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 rounded-xl font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 border border-gray-200 dark:border-gray-600">
+            <Boton variante="secundario" onClick={() => volver(practica.intento_id)}>
               Volver a la revisión
-            </button>
+            </Boton>
             {aciertos < preguntas.length && <BotonPracticar intentoId={practica.intento_id} />}
           </div>
-        </div>
+        </Tarjeta>
 
         <ol className="space-y-3">
           {preguntas.map((p, i) => {
@@ -177,7 +177,7 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
             const calificada = cortasMostradas[String(i)];
             const acerto = acertoEn(p, i, respuestasMostradas, cortasMostradas);
             return (
-              <li key={i} className={`${tarjeta} p-5 border-l-4 ${acerto ? 'border-l-green-500' : 'border-l-red-500'}`}>
+              <Tarjeta como="li" relleno="ninguno" key={i} className={`p-5 border-l-4 ${acerto ? 'border-l-green-500' : 'border-l-red-500'}`}>
                 <p className="flex items-start gap-2 font-bold text-gray-900 dark:text-white">
                   <span className={`material-symbols-outlined text-[20px] ${acerto ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`} aria-hidden="true">
                     {acerto ? 'check_circle' : 'cancel'}
@@ -200,7 +200,7 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
                     <FuenteDocumento fuente={p.fuente} fallo />
                   </div>
                 )}
-              </li>
+              </Tarjeta>
             );
           })}
         </ol>
@@ -226,7 +226,7 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
         })}
       </div>
 
-      <section className={`${tarjeta} p-6 sm:p-8`} aria-labelledby="enunciado-practica">
+      <Tarjeta como="section" relleno="lg" aria-labelledby="enunciado-practica">
         {!corta && pregunta.tipo === 'verdadero_falso' && (
           <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">{nombreTipo(pregunta)}</p>
         )}
@@ -247,15 +247,16 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
                 onCambiar={(texto) => setBorradores((previos) => ({ ...previos, [String(actual)]: texto }))}
               />
               <div className="flex flex-wrap items-center gap-3 mt-2">
-                <button
-                  type="button"
+                <Boton
+                  variante="ia"
+                  icono="fact_check"
                   onClick={comprobar}
-                  disabled={comprobando || !(borradores[String(actual)] || '').trim()}
-                  className="flex items-center gap-2 py-2.5 px-5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-purple-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={!(borradores[String(actual)] || '').trim()}
+                  cargando={comprobando}
+                  textoCargando="Calificando..."
                 >
-                  <span className={`material-symbols-outlined text-[20px] ${comprobando ? 'animate-spin' : ''}`} aria-hidden="true">{comprobando ? 'sync' : 'fact_check'}</span>
-                  {comprobando ? 'Calificando...' : 'Comprobar respuesta'}
-                </button>
+                  Comprobar respuesta
+                </Boton>
                 <span className="text-xs text-gray-500 dark:text-gray-400">La califica la IA con la respuesta modelo; solo se comprueba una vez.</span>
               </div>
               {errorCorta && <p role="alert" className="text-sm font-bold text-red-600 dark:text-red-400 mt-2">{errorCorta}</p>}
@@ -282,7 +283,7 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
                 aria-checked={esElegida}
                 aria-disabled={respondida || undefined}
                 onClick={() => elegir(opcion)}
-                className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${respondida ? 'cursor-default' : 'cursor-pointer'} ${estilo}`}
+                className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-marca-400 ${respondida ? 'cursor-default' : 'cursor-pointer'} ${estilo}`}
               >
                 <span aria-hidden="true" className="hidden md:inline-flex w-6 h-6 shrink-0 items-center justify-center rounded-md border border-gray-200 dark:border-gray-600 text-xs font-bold text-gray-500 dark:text-gray-400">
                   {i + 1}
@@ -320,7 +321,7 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
             <FuenteDocumento fuente={pregunta.fuente} fallo={!acerto} />
           </div>
         )}
-      </section>
+      </Tarjeta>
 
       <div className="flex flex-wrap items-center justify-between gap-3 mt-6">
         <p className={`${corta ? 'invisible' : 'hidden md:block'} text-xs text-gray-500 dark:text-gray-400`}>
@@ -328,15 +329,9 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
           {' '}<kbd className="font-mono font-bold">Enter</kbd> continúa.
         </p>
         <div className="flex flex-col items-end gap-1 ml-auto">
-          <button
-            type="button"
-            onClick={siguiente}
-            disabled={!respondida}
-            className="flex items-center gap-2 py-3 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
+          <Boton tamano="lg" onClick={siguiente} disabled={!respondida} iconoFinal={esUltima ? 'flag' : 'arrow_forward'}>
             {esUltima ? 'Ver resumen' : 'Siguiente'}
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">{esUltima ? 'flag' : 'arrow_forward'}</span>
-          </button>
+          </Boton>
           {errorGuardado && <p className="text-xs font-bold text-red-600 dark:text-red-400">{errorGuardado} Intenta de nuevo.</p>}
         </div>
       </div>
