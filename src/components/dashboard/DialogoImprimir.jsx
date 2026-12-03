@@ -4,6 +4,7 @@ import Modal from '../ui/Modal';
 import Boton from '../ui/Boton';
 import MiniaturaHoja from '../impresion/MiniaturaHoja';
 import ZonaImpresion from '../impresion/ZonaImpresion';
+import VistaPreviaImpresion from '../impresion/VistaPreviaImpresion';
 import { useFormatos } from '../../hooks/useFormatos';
 import { useSesion } from '../../context/sesion';
 import { HOJA_BLANCA, TAMANOS } from '../../utils/formatos';
@@ -39,6 +40,7 @@ function DialogoImprimir({ examen, cerrar }) {
   const [secciones, setSecciones] = useState({ examen: true, respuestas: false, clave: false });
   const [tamano, setTamano] = useState('carta');
   const [imprimiendo, setImprimiendo] = useState(false);
+  const [previa, setPrevia] = useState(false); // 5.3: vista previa de todas las hojas antes de imprimir
   // 2.6: versiones impresas (A, B, C, D) guardadas en el servidor; null mientras cargan
   const [impresas, setImpresas] = useState(null);
   const [eleccion, setEleccion] = useState(SIN_VERSIONES);
@@ -78,13 +80,17 @@ function DialogoImprimir({ examen, cerrar }) {
   const formato = seleccionado === HOJA_BLANCA.id ? null : formatos.find((f) => f.id === seleccionado) ?? null;
   const algunaSeccion = Object.values(secciones).some(Boolean);
   const docente = usuario?.nombre ?? '';
+  const trabajo = { formato, examen, docente, secciones, tamano, versiones: impresas?.versiones };
 
   return (
     <Modal abierto ancho="xl" className="rounded-3xl p-6 sm:p-8" aria-labelledby={`${id}-titulo`}>
-      {imprimiendo && (
-        <ZonaImpresion
-          trabajo={{ formato, examen, docente, secciones, tamano, versiones: impresas?.versiones }}
-          alTerminar={() => setImprimiendo(false)}
+      {imprimiendo && <ZonaImpresion trabajo={trabajo} alTerminar={() => setImprimiendo(false)} />}
+      {previa && (
+        <VistaPreviaImpresion
+          trabajo={trabajo}
+          imprimiendo={imprimiendo}
+          alImprimir={() => setImprimiendo(true)}
+          alCerrar={() => setPrevia(false)}
         />
       )}
 
@@ -207,19 +213,19 @@ function DialogoImprimir({ examen, cerrar }) {
 
         <p className="text-xs text-gray-500 dark:text-gray-400 mb-4 flex items-start gap-1.5">
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
-          <span>Se abrirá el diálogo de impresión. Para obtener el PDF, elige <strong>Guardar como PDF</strong>. Si aparecen la fecha o la dirección de la página en los bordes, desactiva <strong>Encabezados y pies de página</strong> en Más opciones. Funciona mejor en Chrome o Edge.</span>
+          <span>Primero verás todas las hojas con su número de página; desde ahí se abre el diálogo de impresión. Para obtener el PDF, elige <strong>Guardar como PDF</strong>. Si aparecen la fecha o la dirección de la página en los bordes, desactiva <strong>Encabezados y pies de página</strong> en Más opciones. Funciona mejor en Chrome o Edge.</span>
         </p>
 
         <div className="flex gap-3 mb-8">
           <Boton variante="secundario" onClick={cerrar} className="flex-1">Cerrar</Boton>
           <Boton
-            icono="print"
+            icono="preview"
             disabled={!algunaSeccion || imprimiendo || cargando || !impresas || versionesPendientes}
             title={versionesPendientes ? 'Primero crea las versiones que elegiste' : undefined}
-            onClick={() => setImprimiendo(true)}
+            onClick={() => setPrevia(true)}
             className="flex-1"
           >
-            Imprimir / PDF
+            Vista previa e imprimir
           </Boton>
         </div>
 

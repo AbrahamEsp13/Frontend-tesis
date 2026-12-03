@@ -8,6 +8,11 @@ import {
   VERSION_PASO, VERSION_X, VERSION_Y, X_PRIMER_CIRCULO, disposicionHoja,
 } from '../../utils/hojaRespuestas';
 import { esCorta } from '../../utils/tipos';
+import { partesDocumento } from '../../utils/impresion';
+
+// data-bloque marca lo que no se debe partir entre dos páginas; la vista previa (5.3) lo mide
+// para repartir cada parte en páginas como lo hace el navegador al imprimir. data-repetir marca el
+// encabezado de la tabla de la clave, que el navegador repite en cada página.
 
 /** Renglones para escribir la respuesta corta (4.2). */
 function Renglones({ cantidad = 3 }) {
@@ -34,7 +39,7 @@ function Preguntas({ examen }) {
   return (
     <ol className="text-[10.5pt] space-y-[5mm]">
       {examen.preguntas_json.map((p, i) => (
-        <li key={i} style={{ breakInside: 'avoid' }}>
+        <li key={i} data-bloque style={{ breakInside: 'avoid' }}>
           <p className="font-semibold leading-snug">
             {i + 1}. {p.pregunta} <span className="font-normal text-gray-600 text-[9pt]">({textoPuntos(p)})</span>
           </p>
@@ -69,11 +74,11 @@ function HojaRespuestasLegible({ geometria, version, totalVersiones }) {
   const mm = (valor) => `${valor}mm`;
   return (
     <>
-      <p className="text-[9.5pt] mb-[4mm]">
+      <p data-bloque className="text-[9.5pt] mb-[4mm]">
         Rellena por completo el círculo de la respuesta que elijas, con pluma o lápiz oscuro. Si te equivocas, borra bien.
         No escribas ni dobles la hoja dentro del recuadro.
       </p>
-      <div className="relative mx-auto" style={{ width: mm(ANCHO), height: mm(geometria.alto), breakInside: 'avoid' }}>
+      <div data-bloque className="relative mx-auto" style={{ width: mm(ANCHO), height: mm(geometria.alto), breakInside: 'avoid' }}>
         {marcas.map((m, i) => (
           <span key={i} className="absolute bg-black" style={{ left: mm(m.x), top: mm(m.y), width: mm(m.lado), height: mm(m.lado) }}></span>
         ))}
@@ -129,10 +134,11 @@ function HojaRespuestas({ examen, totalVersiones }) {
   const columnas = preguntas.length > 40 ? 3 : preguntas.length > 15 ? 2 : 1;
   return (
     <>
-      <p className="text-[9.5pt] mb-[4mm]">Rellena por completo el círculo de la respuesta que elijas. Si te equivocas, borra bien antes de marcar otra.</p>
-      <div className="text-[10pt]" style={{ columnCount: columnas, columnGap: '10mm' }}>
+      <p data-bloque className="text-[9.5pt] mb-[4mm]">Rellena por completo el círculo de la respuesta que elijas. Si te equivocas, borra bien antes de marcar otra.</p>
+      {/* En columnas el orden del documento no sigue la altura: se mide como un solo bloque */}
+      <div data-bloque={columnas > 1 || undefined} className="text-[10pt]" style={{ columnCount: columnas, columnGap: '10mm' }}>
         {preguntas.map((p, i) => (
-          <div key={i} className="flex items-center gap-[2.5mm] py-[1.6mm] border-b border-gray-200" style={{ breakInside: 'avoid' }}>
+          <div key={i} data-bloque={columnas === 1 || undefined} className="flex items-center gap-[2.5mm] py-[1.6mm] border-b border-gray-200" style={{ breakInside: 'avoid' }}>
             <span className="w-[8mm] text-right font-bold">{i + 1}.</span>
             {esCorta(p)
               ? <span className="text-[8pt] italic text-gray-600">Respuesta escrita</span>
@@ -149,7 +155,7 @@ function Clave({ examen }) {
   return (
     <table className="w-full text-[9pt] border-collapse">
       <thead>
-        <tr className="border-b-2 border-gray-900 text-left">
+        <tr data-bloque data-repetir className="border-b-2 border-gray-900 text-left">
           <th className="py-[1.5mm] pr-[2mm] w-[8mm]">#</th>
           <th className="py-[1.5mm] pr-[2mm] w-[45mm]">Respuesta</th>
           <th className="py-[1.5mm] pr-[2mm] w-[10mm]">Pts</th>
@@ -162,7 +168,7 @@ function Clave({ examen }) {
           const opciones = opcionesSinLetra(p);
           const correcta = (p.opciones || []).indexOf(p.respuesta_correcta);
           return (
-            <tr key={i} className="border-b border-gray-300 align-top" style={{ breakInside: 'avoid' }}>
+            <tr key={i} data-bloque className="border-b border-gray-300 align-top" style={{ breakInside: 'avoid' }}>
               <td className="py-[1.5mm] pr-[2mm] font-bold">{i + 1}</td>
               <td className="py-[1.5mm] pr-[2mm]">
                 {esCorta(p)
@@ -180,32 +186,34 @@ function Clave({ examen }) {
   );
 }
 
+const CONTENIDOS = {
+  examen: (parte) => <Preguntas examen={parte.examen} />,
+  respuestas: (parte) => <HojaRespuestas examen={parte.examen} totalVersiones={parte.totalVersiones} />,
+  clave: (parte) => <Clave examen={parte.examen} />,
+};
+
+/** Una parte del documento (ver partesDocumento en utils/impresion.js): su encabezado y su contenido. */
+export function SeccionDocumento({ parte, formato, docente, style }) {
+  return (
+    <section style={style}>
+      <div data-bloque>
+        <EncabezadoHoja formato={formato} examen={parte.examen} docente={docente} variante={parte.variante} />
+      </div>
+      {CONTENIDOS[parte.variante](parte)}
+    </section>
+  );
+}
+
 /**
- * Lo que se imprime. secciones = { examen, respuestas, clave } (booleanos); cada sección empieza en
+ * Lo que se imprime. secciones = { examen, respuestas, clave } (booleanos); cada parte empieza en
  * una hoja nueva con su encabezado. Solo usa colores fijos: la hoja siempre es blanca.
- * versiones (2.6): [{ letra, preguntas_json }] si hay más de una; se imprime el examen y la hoja de cada
- * versión, y al final las claves de todas (para separarlas antes de repartir).
  */
 function DocumentoExamen({ formato, examen, docente, secciones, versiones = null }) {
-  const lista = versiones?.length > 1
-    ? versiones.map((v) => ({ ...examen, preguntas_json: v.preguntas_json, version: v.letra }))
-    : [examen];
-  const total = lista.length;
-  const partes = [
-    ...lista.flatMap((ex) => [
-      secciones.examen && { clave: `examen-${ex.version}`, variante: 'examen', examen: ex, contenido: <Preguntas examen={ex} /> },
-      secciones.respuestas && { clave: `respuestas-${ex.version}`, variante: 'respuestas', examen: ex, contenido: <HojaRespuestas examen={ex} totalVersiones={total} /> },
-    ]),
-    ...lista.map((ex) => secciones.clave && { clave: `clave-${ex.version}`, variante: 'clave', examen: ex, contenido: <Clave examen={ex} /> }),
-  ].filter(Boolean);
-
+  const partes = partesDocumento({ examen, secciones, versiones });
   return (
     <div className="bg-white text-gray-900 font-impresion">
       {partes.map((parte, i) => (
-        <section key={parte.clave} style={i > 0 ? saltoDePagina : undefined}>
-          <EncabezadoHoja formato={formato} examen={parte.examen} docente={docente} variante={parte.variante} />
-          {parte.contenido}
-        </section>
+        <SeccionDocumento key={parte.clave} parte={parte} formato={formato} docente={docente} style={i > 0 ? saltoDePagina : undefined} />
       ))}
     </div>
   );
