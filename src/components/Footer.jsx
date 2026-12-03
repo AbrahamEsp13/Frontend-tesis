@@ -1,4 +1,5 @@
 import React from 'react';
+import Logo from './ui/Logo';
 
 const Footer = () => {
     // Año actual, para no tener que cambiarlo a mano
@@ -12,9 +13,7 @@ const Footer = () => {
                 <div className="flex flex-col md:flex-row justify-between gap-12 mb-16">
 
                     <div className="max-w-sm">
-                        <span className="text-blue-600 font-bold text-xl block mb-4">
-                            QuizAI
-                        </span>
+                        <Logo tamano="sm" className="mb-4" />
                         <p className="text-gray-500 text-sm leading-relaxed">
                             Evaluaciones generadas a partir de tu material, con retroalimentación que señala
                             qué repasar y dónde encontrarlo.
@@ -26,8 +25,8 @@ const Footer = () => {
                             Plataforma
                         </h4>
                         <ul className="space-y-4">
-                            <li><a href="#features" className="text-gray-500 hover:text-blue-600 text-sm transition-colors">Características</a></li>
-                            <li><a href="#how-it-works" className="text-gray-500 hover:text-blue-600 text-sm transition-colors">Cómo funciona</a></li>
+                            <li><a href="#features" className="text-gray-500 hover:text-marca-600 text-sm transition-colors">Características</a></li>
+                            <li><a href="#how-it-works" className="text-gray-500 hover:text-marca-600 text-sm transition-colors">Cómo funciona</a></li>
                         </ul>
                     </div>
                 </div>

@@ -11,7 +11,7 @@ const BASE_CAMPO =
   'focus:bg-white dark:focus:bg-gray-900 focus:ring-2 ' +
   'disabled:opacity-60 disabled:cursor-not-allowed';
 
-const CAMPO_NORMAL = 'border-gray-200 dark:border-gray-700 focus:border-blue-500 focus:ring-blue-500/20';
+const CAMPO_NORMAL = 'border-gray-200 dark:border-gray-700 focus:border-marca-500 focus:ring-marca-500/20';
 const CAMPO_CON_ERROR = 'border-red-400 dark:border-red-500 focus:border-red-500 focus:ring-red-500/20';
 
 const TAMANOS_CAMPO = {

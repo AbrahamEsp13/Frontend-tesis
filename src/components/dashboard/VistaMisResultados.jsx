@@ -47,7 +47,7 @@ function VistaMisResultados({ porExamen, cargando, error, revisar, irAEvaluacion
               <div className="flex flex-wrap justify-between items-start gap-4 mb-4">
                 <div>
                   <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                    <span className="material-symbols-outlined text-blue-500">assignment</span> {grupo.nombre}
+                    <span className="material-symbols-outlined text-marca-500">assignment</span> {grupo.nombre}
                   </h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                     {grupo.materia || 'Materia General'} · {grupo.intentos.length} {grupo.intentos.length === 1 ? 'intento' : 'intentos'}

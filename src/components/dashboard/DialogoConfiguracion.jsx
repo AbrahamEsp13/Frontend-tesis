@@ -87,7 +87,7 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
     <Modal abierto ancho="lg" className="rounded-3xl p-6 sm:p-8" aria-labelledby={`${id}-titulo`}>
       <form onSubmit={guardar} onKeyDown={(e) => { if (e.key === 'Escape') cerrar(); }}>
         <h3 id={`${id}-titulo`} className="text-2xl font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
-          <span className="material-symbols-outlined text-blue-500" aria-hidden="true">tune</span> Configuración del examen
+          <span className="material-symbols-outlined text-marca-500" aria-hidden="true">tune</span> Configuración del examen
         </h3>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">{examen.nombre_examen || examen.nombre_documento}. Deja un campo vacío para no poner límite.</p>
 
@@ -122,11 +122,11 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
             <Etiqueta como="legend">Versiones (en línea)</Etiqueta>
             <div className="space-y-2 mt-2">
               <label className="flex items-start gap-3 cursor-pointer">
-                <input type="checkbox" checked={barajarPreguntas} onChange={(e) => setBarajarPreguntas(e.target.checked)} className="mt-1 accent-blue-600" />
+                <input type="checkbox" checked={barajarPreguntas} onChange={(e) => setBarajarPreguntas(e.target.checked)} className="mt-1 accent-marca-600" />
                 <span className="text-sm text-gray-800 dark:text-gray-100">Cambiar el orden de las <strong>preguntas</strong> para cada estudiante</span>
               </label>
               <label className="flex items-start gap-3 cursor-pointer">
-                <input type="checkbox" checked={barajarOpciones} onChange={(e) => setBarajarOpciones(e.target.checked)} className="mt-1 accent-blue-600" />
+                <input type="checkbox" checked={barajarOpciones} onChange={(e) => setBarajarOpciones(e.target.checked)} className="mt-1 accent-marca-600" />
                 <span className="text-sm text-gray-800 dark:text-gray-100">Cambiar el orden de las <strong>opciones</strong> de cada pregunta</span>
               </label>
             </div>
@@ -136,7 +136,7 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
           <fieldset>
             <Etiqueta como="legend">Preguntas equivalentes</Etiqueta>
             <label className="flex items-start gap-3 cursor-pointer mt-2">
-              <input type="checkbox" checked={equivalentes} onChange={(e) => setEquivalentes(e.target.checked)} className="mt-1 accent-blue-600" />
+              <input type="checkbox" checked={equivalentes} onChange={(e) => setEquivalentes(e.target.checked)} className="mt-1 accent-marca-600" />
               <span className="text-sm text-gray-800 dark:text-gray-100">
                 A cada estudiante le toca, en cada pregunta, la <strong>original o una versión equivalente</strong> escrita por la IA
               </span>
@@ -165,8 +165,8 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
               {MODOS_RESPUESTAS.map((m) => {
                 const deshabilitado = m.valor === 'despues_del_cierre' && !fecha;
                 return (
-                  <label key={m.valor} className={`flex items-start gap-3 p-3 rounded-xl border-2 ${modoEfectivo === m.valor ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700'} ${deshabilitado ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
-                    <input type="radio" name={`${id}-modo`} value={m.valor} checked={modoEfectivo === m.valor} disabled={deshabilitado} onChange={() => setModo(m.valor)} className="mt-1 accent-blue-600" />
+                  <label key={m.valor} className={`flex items-start gap-3 p-3 rounded-xl border-2 ${modoEfectivo === m.valor ? 'border-marca-500 bg-marca-50 dark:bg-marca-900/20' : 'border-gray-200 dark:border-gray-700'} ${deshabilitado ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
+                    <input type="radio" name={`${id}-modo`} value={m.valor} checked={modoEfectivo === m.valor} disabled={deshabilitado} onChange={() => setModo(m.valor)} className="mt-1 accent-marca-600" />
                     <span>
                       <span className="block font-bold text-gray-900 dark:text-white text-sm">{m.texto}</span>
                       <span className="block text-xs text-gray-500 dark:text-gray-400">

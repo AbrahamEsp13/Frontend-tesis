@@ -122,7 +122,7 @@ function EditorFormato({ inicial, docente, guardar, cancelar }) {
           <div className="grid grid-cols-2 gap-2">
             {DATOS_EXAMEN.map((d) => (
               <label key={d.valor} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
-                <input type="checkbox" checked={!!datos.mostrar[d.valor]} onChange={(e) => cambiarDatos('mostrar', { ...datos.mostrar, [d.valor]: e.target.checked })} className="accent-blue-600" /> {d.texto}
+                <input type="checkbox" checked={!!datos.mostrar[d.valor]} onChange={(e) => cambiarDatos('mostrar', { ...datos.mostrar, [d.valor]: e.target.checked })} className="accent-marca-600" /> {d.texto}
               </label>
             ))}
           </div>
@@ -133,7 +133,7 @@ function EditorFormato({ inicial, docente, guardar, cancelar }) {
           <div className="grid grid-cols-2 gap-2">
             {CAMPOS_ALUMNO.map((c) => (
               <label key={c.valor} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
-                <input type="checkbox" checked={datos.campos.includes(c.valor)} onChange={() => alternarCampo(c.valor)} className="accent-blue-600" /> {c.texto}
+                <input type="checkbox" checked={datos.campos.includes(c.valor)} onChange={() => alternarCampo(c.valor)} className="accent-marca-600" /> {c.texto}
               </label>
             ))}
           </div>
@@ -145,7 +145,7 @@ function EditorFormato({ inicial, docente, guardar, cancelar }) {
           ayuda={'Aparece abajo de cada hoja junto con "Página N de M" (en Chrome y Edge).'} />
 
         <label className="flex items-center gap-2 text-sm font-bold text-gray-700 dark:text-gray-200 cursor-pointer">
-          <input type="checkbox" checked={formato.predeterminado} onChange={(e) => cambiar('predeterminado', e.target.checked)} className="accent-blue-600" />
+          <input type="checkbox" checked={formato.predeterminado} onChange={(e) => cambiar('predeterminado', e.target.checked)} className="accent-marca-600" />
           Usar este formato de forma predeterminada al imprimir
         </label>
 
@@ -242,7 +242,7 @@ function VistaFormatos({ formatos, cargando, error, guardar, duplicar, eliminar,
           <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-1">Formatos de impresión</h2>
           <p className="text-gray-500 dark:text-gray-400 max-w-xl">La parte de arriba de la hoja con los logos y los datos de tu escuela. Al imprimir un examen eliges uno de estos u hoja blanca.</p>
         </div>
-        <Boton tamano="lg" icono="add" onClick={() => setEditando(formatoNuevo())} className="shadow-lg shadow-blue-500/30">
+        <Boton tamano="lg" icono="add" onClick={() => setEditando(formatoNuevo())} className="shadow-lg shadow-marca-500/30">
           Nuevo formato
         </Boton>
       </Tarjeta>
@@ -263,7 +263,7 @@ function VistaFormatos({ formatos, cargando, error, guardar, duplicar, eliminar,
           {formatos.map((f) => (
             <Tarjeta key={f.id} relleno="sm" className="flex flex-col gap-3">
               <button type="button" onClick={() => setAmpliado(f)} aria-label={`Ver ${f.nombre} en grande`} title="Ver en grande"
-                className="group relative block w-full p-0 bg-transparent border-none cursor-zoom-in rounded-md outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+                className="group relative block w-full p-0 bg-transparent border-none cursor-zoom-in rounded-md outline-none focus-visible:ring-2 focus-visible:ring-marca-400">
                 <MiniaturaHoja formato={f} examen={EJEMPLO} docente={docente} ancho={null} alto={170} />
                 <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg bg-gray-900/70 text-white text-xs font-bold px-2 py-1 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
                   <span className="material-symbols-outlined text-[16px]" aria-hidden="true">zoom_in</span> Ver en grande

@@ -38,7 +38,7 @@ function CorregirCorta({ corta, corregir }) {
         const actual = corta && corta.estado !== 'pendiente' && Number(corta.puntaje) === p.valor;
         return (
           <button key={p.valor} type="button" disabled={guardando} aria-pressed={actual} onClick={() => elegir(p.valor)}
-            className={`w-10 h-9 rounded-lg border-2 font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-50 ${actual ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}>
+            className={`w-10 h-9 rounded-lg border-2 font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400 disabled:opacity-50 ${actual ? 'border-marca-600 bg-marca-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}>
             {p.texto}
           </button>
         );
@@ -84,7 +84,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
     <div className="max-w-4xl mx-auto">
       {/* RESUMEN */}
       <Tarjeta className="mb-6">
-        <button onClick={volver} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-blue-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-3">
+        <button onClick={volver} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-marca-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-3">
           <span className="material-symbols-outlined text-[18px]">arrow_back</span> {textoVolver}
         </button>
         <div className="flex flex-wrap justify-between items-start gap-6">
@@ -135,7 +135,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
         )}
         {!visibles && (
           <p className="mt-4 flex items-start gap-2 text-sm text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-gray-900/40 border border-gray-200 dark:border-gray-700 rounded-xl p-3">
-            <span className="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400" aria-hidden="true">visibility_off</span>
+            <span className="material-symbols-outlined text-[18px] text-marca-600 dark:text-marca-400" aria-hidden="true">visibility_off</span>
             {textoRespuestasOcultas(examen.configuracion)}
           </p>
         )}
@@ -157,7 +157,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
             <Tarjeta key={indice} className={`border-l-4 ${!visibles ? 'border-l-gray-300 dark:border-l-gray-600' : acerto ? 'border-l-green-500' : parcial ? 'border-l-amber-500' : 'border-l-red-500'}`}>
               <div className="flex justify-between gap-4 mb-4">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                  <span className="text-blue-600 dark:text-blue-400 mr-2">{posicion + 1}.</span>{pregunta.pregunta}
+                  <span className="text-marca-600 dark:text-marca-400 mr-2">{posicion + 1}.</span>{pregunta.pregunta}
                   {posicion !== indice && (
                     <span className="block text-xs font-medium text-gray-400 dark:text-gray-500 mt-1">Pregunta {indice + 1} del examen original</span>
                   )}
@@ -189,7 +189,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
                   const esCorrecta = opcion === pregunta.respuesta_correcta;
                   const esElegida = opcion === elegida;
                   const estilo = !visibles
-                    ? (esElegida ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 font-bold' : 'border-gray-100 dark:border-gray-700 text-gray-500 dark:text-gray-400')
+                    ? (esElegida ? 'border-marca-500 bg-marca-50 dark:bg-marca-900/20 text-marca-800 dark:text-marca-300 font-bold' : 'border-gray-100 dark:border-gray-700 text-gray-500 dark:text-gray-400')
                     : esCorrecta
                     ? 'border-green-500 bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 font-bold'
                     : esElegida

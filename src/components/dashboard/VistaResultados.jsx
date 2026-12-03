@@ -110,7 +110,7 @@ function VistaResultados({
       {/* CABECERA */}
       <Tarjeta className="flex flex-wrap justify-between items-center gap-4 mb-8">
         <div>
-          <button onClick={volver} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-blue-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-2">
+          <button onClick={volver} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-marca-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-2">
             <span className="material-symbols-outlined text-[18px]">arrow_back</span> Historial
           </button>
           <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-1">
@@ -163,7 +163,7 @@ function VistaResultados({
             <button
               key={opcion.valor}
               onClick={() => setFiltroClase(opcion.valor)}
-              className={`px-4 py-1.5 rounded-full text-sm font-bold border cursor-pointer outline-none transition-colors ${filtro === opcion.valor ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:border-blue-400'}`}
+              className={`px-4 py-1.5 rounded-full text-sm font-bold border cursor-pointer outline-none transition-colors ${filtro === opcion.valor ? 'bg-marca-600 text-white border-marca-600' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:border-marca-400'}`}
             >
               {opcion.nombre}
             </button>
@@ -210,7 +210,7 @@ function VistaResultados({
           {/* POR ESTUDIANTE */}
           <Tarjeta className="mb-8">
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <span className="material-symbols-outlined text-blue-500">person</span> Calificaciones por estudiante
+              <span className="material-symbols-outlined text-marca-500">person</span> Calificaciones por estudiante
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
@@ -232,7 +232,7 @@ function VistaResultados({
                         <div className="text-xs text-gray-500 dark:text-gray-400">{e.correo}</div>
                         {e.intentos.length > 1 && (
                           <details className="mt-2 text-xs text-gray-600 dark:text-gray-300">
-                            <summary className="cursor-pointer text-blue-600 dark:text-blue-400 font-bold">Ver todos los intentos</summary>
+                            <summary className="cursor-pointer text-marca-600 dark:text-marca-400 font-bold">Ver todos los intentos</summary>
                             <ul className="mt-2 space-y-1">
                               {e.intentos.map((i) => (
                                 <li key={i.id}>
@@ -241,7 +241,7 @@ function VistaResultados({
                                   {i.fuera_de_tiempo && <span className="font-bold text-amber-700 dark:text-amber-400"> · fuera de tiempo</span>}
                                   {i.entrega_automatica && <span className="font-bold text-amber-700 dark:text-amber-400"> · entrega automática</span>}
                                   {i.en_papel && <span className="font-bold text-gray-600 dark:text-gray-300"> · en papel</span>}
-                                  {' '}<button onClick={() => revisarIntento(i.id)} className="text-blue-600 dark:text-blue-400 font-bold bg-transparent border-none cursor-pointer outline-none hover:underline p-0">Revisar</button>
+                                  {' '}<button onClick={() => revisarIntento(i.id)} className="text-marca-600 dark:text-marca-400 font-bold bg-transparent border-none cursor-pointer outline-none hover:underline p-0">Revisar</button>
                                 </li>
                               ))}
                             </ul>
@@ -274,7 +274,7 @@ function VistaResultados({
                             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span> Fuera de tiempo
                           </span>
                         )}
-                        <button onClick={() => revisarIntento(e.ultimo.id)} className="flex items-center gap-1 mt-1 text-xs text-blue-600 dark:text-blue-400 font-bold bg-transparent border-none cursor-pointer outline-none hover:underline p-0">
+                        <button onClick={() => revisarIntento(e.ultimo.id)} className="flex items-center gap-1 mt-1 text-xs text-marca-600 dark:text-marca-400 font-bold bg-transparent border-none cursor-pointer outline-none hover:underline p-0">
                           <span className="material-symbols-outlined text-[16px]">visibility</span> Revisar último
                         </button>
                       </td>
@@ -288,7 +288,7 @@ function VistaResultados({
           {/* POR PREGUNTA */}
           <Tarjeta>
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
-              <span className="material-symbols-outlined text-blue-500">bar_chart</span> Desempeño por pregunta
+              <span className="material-symbols-outlined text-marca-500">bar_chart</span> Desempeño por pregunta
             </h3>
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">Porcentaje de acierto sobre todos los intentos. Las preguntas con menos aciertos pueden indicar temas por reforzar. Un error "con seguridad" (el estudiante marcó que estaba seguro) suele indicar un concepto mal aprendido; uno "adivinando", falta de estudio.</p>
             {porRevisar > 0 && (
@@ -325,7 +325,7 @@ function VistaResultados({
                     )}
                     <div className="flex justify-between gap-4 mb-3">
                       <p className="font-bold text-gray-900 dark:text-white">
-                        <span className="text-blue-600 dark:text-blue-400 mr-2">{indice + 1}.</span>{pregunta.pregunta}
+                        <span className="text-marca-600 dark:text-marca-400 mr-2">{indice + 1}.</span>{pregunta.pregunta}
                       </p>
                       <span className="text-2xl font-black text-gray-900 dark:text-white whitespace-nowrap">
                         {est.porcentaje == null ? '—' : `${est.porcentaje}%`}

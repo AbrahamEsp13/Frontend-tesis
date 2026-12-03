@@ -47,7 +47,7 @@ function VistaHistorialDocente({
           <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-1">Historial de Exámenes</h2>
           <p className="text-gray-500 dark:text-gray-400">Administra tus evaluaciones, edítalas y publícalas a tus estudiantes.</p>
         </div>
-        <Boton tamano="lg" icono="add" onClick={() => setVista('nuevo')} className="shadow-lg shadow-blue-500/30">
+        <Boton tamano="lg" icono="add" onClick={() => setVista('nuevo')} className="shadow-lg shadow-marca-500/30">
           Crear Nuevo
         </Boton>
       </Tarjeta>
@@ -63,7 +63,7 @@ function VistaHistorialDocente({
           <div className="flex justify-between items-start mb-2 gap-4">
             
             <h3 className="m-0 text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
-              <span className="material-symbols-outlined text-blue-500 dark:text-blue-400">quiz</span> {registro.nombre_examen || "Examen sin título"}
+              <span className="material-symbols-outlined text-marca-500 dark:text-marca-400">quiz</span> {registro.nombre_examen || "Examen sin título"}
             </h3>
             
             <Insignia color={registro.publicado ? 'verde' : 'amarillo'} icono={registro.publicado ? 'check_circle' : 'edit_document'}>

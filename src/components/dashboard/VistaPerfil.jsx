@@ -89,7 +89,7 @@ function VistaPerfil() {
   if (!usuario) {
     return (
       <div className="flex justify-center items-center h-64 mt-10">
-        <span className="material-symbols-outlined animate-spin text-4xl text-blue-600">sync</span>
+        <span className="material-symbols-outlined animate-spin text-4xl text-marca-600">sync</span>
         <p className="ml-3 text-gray-500 font-bold">Cargando perfil...</p>
       </div>
     );
@@ -100,7 +100,7 @@ function VistaPerfil() {
       <Tarjeta relleno="ninguno" className="overflow-hidden">
         
         {/* Cabecera / Banner */}
-        <div className="h-40 bg-gradient-to-r from-blue-600 to-indigo-700 relative">
+        <div className="h-40 bg-gradient-to-r from-marca-600 to-indigo-700 relative">
           <div className="absolute -bottom-16 left-10 flex items-end gap-6">
             
             {/* Contenedor de Foto de Perfil y Botones */}
@@ -116,7 +116,7 @@ function VistaPerfil() {
               {modoEdicion && (
                 <>
                   {/* Botón 1: Subir Foto (Derecha) */}
-                  <label className="absolute bottom-0 right-0 bg-blue-600 w-10 h-10 rounded-full flex items-center justify-center text-white border-2 border-white cursor-pointer hover:bg-blue-700 transition-colors shadow-sm z-10" title="Subir foto">
+                  <label className="absolute bottom-0 right-0 bg-marca-600 w-10 h-10 rounded-full flex items-center justify-center text-white border-2 border-white cursor-pointer hover:bg-marca-700 transition-colors shadow-sm z-10" title="Subir foto">
                     <span className="material-symbols-outlined text-xl">photo_camera</span>
                     <input type="file" accept="image/*" className="hidden" onChange={manejarSubidaFoto} />
                   </label>
@@ -141,7 +141,7 @@ function VistaPerfil() {
                             src={url} 
                             alt={`Avatar ${index}`} 
                             onClick={() => seleccionarAvatar(url)}
-                            className="w-12 h-12 rounded-full cursor-pointer hover:scale-110 hover:ring-2 hover:ring-blue-500 transition-all bg-gray-50 dark:bg-gray-700 p-1 border border-gray-100 dark:border-gray-600 shadow-sm"
+                            className="w-12 h-12 rounded-full cursor-pointer hover:scale-110 hover:ring-2 hover:ring-marca-500 transition-all bg-gray-50 dark:bg-gray-700 p-1 border border-gray-100 dark:border-gray-600 shadow-sm"
                           />
                         ))}
                       </div>
@@ -153,7 +153,7 @@ function VistaPerfil() {
 
             <div className="mb-4">
               <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white break-words">{usuario.nombre}</h2>
-              <p className="text-blue-600 font-bold uppercase tracking-wider text-sm">{usuario.rol === 'docente' ? 'Profesor' : 'Estudiante'}</p>
+              <p className="text-marca-600 font-bold uppercase tracking-wider text-sm">{usuario.rol === 'docente' ? 'Profesor' : 'Estudiante'}</p>
             </div>
           </div>
           
@@ -168,7 +168,7 @@ function VistaPerfil() {
                 <button onClick={() => { setModoEdicion(false); setMostrarAvatares(false); }} className="px-5 py-2.5 bg-white/20 hover:bg-white/30 text-white rounded-xl font-bold backdrop-blur-sm transition-all border border-white/30 cursor-pointer">
                   Cancelar
                 </button>
-                <button onClick={guardarCambios} disabled={cargando} className="flex items-center gap-2 px-5 py-2.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl font-bold transition-all shadow-lg disabled:opacity-50 cursor-pointer">
+                <button onClick={guardarCambios} disabled={cargando} className="flex items-center gap-2 px-5 py-2.5 bg-white text-marca-700 hover:bg-marca-50 rounded-xl font-bold transition-all shadow-lg disabled:opacity-50 cursor-pointer">
                   {cargando ? <span className="material-symbols-outlined animate-spin text-[20px]">sync</span> : <span className="material-symbols-outlined text-[20px]">save</span>}
                   Guardar
                 </button>

@@ -200,7 +200,7 @@ function DocumentoExamen({ formato, examen, docente, secciones, versiones = null
   ].filter(Boolean);
 
   return (
-    <div className="bg-white text-gray-900 font-sans">
+    <div className="bg-white text-gray-900 font-impresion">
       {partes.map((parte, i) => (
         <section key={parte.clave} style={i > 0 ? saltoDePagina : undefined}>
           <EncabezadoHoja formato={formato} examen={parte.examen} docente={docente} variante={parte.variante} />

@@ -12,7 +12,7 @@ import {
   claveBanco, filtrarBanco, ordenarBanco, materiasDe, materiaComun,
 } from '../../utils/banco';
 
-const selector = 'p-2.5 pr-8 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 outline-none focus:border-blue-400 cursor-pointer max-w-full';
+const selector = 'p-2.5 pr-8 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 outline-none focus:border-marca-400 cursor-pointer max-w-full';
 const FILTROS_INICIALES = { busqueda: '', examen: '', materia: '', tipo: '', calidad: 'sin_no_utiles' };
 
 const nombreMotivo = (valor) => MOTIVOS_VALORACION.find((m) => m.valor === valor)?.texto;
@@ -48,7 +48,7 @@ function TarjetaPregunta({ pregunta, elegida, alternar, deshabilitada }) {
   const idCasilla = useId();
   const fuente = pregunta.fuente;
   return (
-    <li className={`bg-white dark:bg-gray-800 border rounded-2xl p-5 transition-colors ${elegida ? 'border-blue-400 dark:border-blue-500 ring-1 ring-blue-300 dark:ring-blue-700' : 'border-gray-100 dark:border-gray-700'}`}>
+    <li className={`bg-white dark:bg-gray-800 border rounded-2xl p-5 transition-colors ${elegida ? 'border-marca-400 dark:border-marca-500 ring-1 ring-marca-300 dark:ring-marca-700' : 'border-gray-100 dark:border-gray-700'}`}>
       <div className="flex items-start gap-4">
         <input
           id={idCasilla}
@@ -56,7 +56,7 @@ function TarjetaPregunta({ pregunta, elegida, alternar, deshabilitada }) {
           checked={elegida}
           disabled={deshabilitada && !elegida}
           onChange={alternar}
-          className="mt-1 w-5 h-5 accent-blue-600 cursor-pointer shrink-0 disabled:cursor-not-allowed"
+          className="mt-1 w-5 h-5 accent-marca-600 cursor-pointer shrink-0 disabled:cursor-not-allowed"
         />
         <div className="flex-1 min-w-0">
           <label htmlFor={idCasilla} className="block font-bold text-gray-900 dark:text-white leading-snug cursor-pointer break-words">
@@ -109,7 +109,7 @@ function TarjetaPregunta({ pregunta, elegida, alternar, deshabilitada }) {
                 <p className="m-0 text-gray-600 dark:text-gray-300"><strong>Retroalimentación:</strong> {pregunta.justificacion_pedagogica}</p>
               )}
               {fuente?.cita && (
-                <blockquote className="m-0 border-l-4 border-blue-200 dark:border-blue-800 pl-3 italic text-gray-500 dark:text-gray-400">«{fuente.cita}»</blockquote>
+                <blockquote className="m-0 border-l-4 border-marca-200 dark:border-marca-800 pl-3 italic text-gray-500 dark:text-gray-400">«{fuente.cita}»</blockquote>
               )}
             </div>
           )}
@@ -257,7 +257,7 @@ function VistaBanco({ crear, irACrear }) {
             onChange={(e) => cambiar('busqueda', e.target.value)}
             maxLength={100}
             placeholder="Busca por palabras de la pregunta, sus opciones, el examen o el documento"
-            className="w-full pl-12 pr-4 py-4 rounded-2xl text-gray-900 dark:text-white dark:bg-gray-900/50 font-medium text-base outline-none border border-gray-200 dark:border-gray-700 focus:border-blue-300 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/40 bg-white transition-all"
+            className="w-full pl-12 pr-4 py-4 rounded-2xl text-gray-900 dark:text-white dark:bg-gray-900/50 font-medium text-base outline-none border border-gray-200 dark:border-gray-700 focus:border-marca-300 focus:ring-4 focus:ring-marca-100 dark:focus:ring-marca-900/40 bg-white transition-all"
           />
         </form>
 
@@ -307,7 +307,7 @@ function VistaBanco({ crear, irACrear }) {
           </div>
         ) : cargando ? (
           <Tarjeta relleno="ninguno" className="flex items-center gap-3 text-gray-500 dark:text-gray-400 font-bold p-16 justify-center">
-            <span className="material-symbols-outlined animate-spin text-blue-600" aria-hidden="true">sync</span> Cargando tus preguntas...
+            <span className="material-symbols-outlined animate-spin text-marca-600" aria-hidden="true">sync</span> Cargando tus preguntas...
           </Tarjeta>
         ) : datos.preguntas.length === 0 ? (
           <Tarjeta relleno="ninguno" className="p-12 text-center">

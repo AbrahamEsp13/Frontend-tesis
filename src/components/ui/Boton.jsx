@@ -8,9 +8,9 @@ const BASE =
 
 const VARIANTES = {
   // Acción principal de la pantalla
-  primario: 'bg-blue-600 hover:bg-blue-700 disabled:hover:bg-blue-600 border-transparent text-white focus-visible:ring-blue-400',
+  primario: 'bg-marca-600 hover:bg-marca-700 disabled:hover:bg-marca-600 border-transparent text-white focus-visible:ring-marca-400',
   // Acciones de apoyo (cancelar, copiar, descargar)
-  secundario: 'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:hover:bg-white dark:disabled:hover:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 focus-visible:ring-blue-400',
+  secundario: 'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:hover:bg-white dark:disabled:hover:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 focus-visible:ring-marca-400',
   // Borrar o algo que no se puede deshacer
   peligro: 'bg-red-600 hover:bg-red-700 disabled:hover:bg-red-600 border-transparent text-white focus-visible:ring-red-400',
   // Entregar, confirmar un resultado positivo
@@ -22,11 +22,11 @@ const VARIANTES = {
   // Avisos del estudiante al docente (reportar una pregunta)
   advertencia: 'bg-amber-500 hover:bg-amber-600 disabled:hover:bg-amber-500 border-transparent text-white focus-visible:ring-amber-400',
   // Enlace con forma de botón, sin fondo
-  texto: 'bg-transparent hover:bg-blue-50 dark:hover:bg-blue-900/20 disabled:hover:bg-transparent border-transparent text-blue-600 dark:text-blue-400 focus-visible:ring-blue-400',
+  texto: 'bg-transparent hover:bg-marca-50 dark:hover:bg-marca-900/20 disabled:hover:bg-transparent border-transparent text-marca-600 dark:text-marca-400 focus-visible:ring-marca-400',
   // Como `texto`, pero la acción borra o retira algo
   textoPeligro: 'bg-transparent hover:bg-red-50 dark:hover:bg-red-900/20 disabled:hover:bg-transparent border-transparent text-red-600 dark:text-red-400 focus-visible:ring-red-400',
   // Acciones discretas en listas (editar, quitar); gris que se aclara al pasar
-  sutil: 'bg-transparent hover:bg-gray-100 dark:hover:bg-gray-700 disabled:hover:bg-transparent border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus-visible:ring-blue-400',
+  sutil: 'bg-transparent hover:bg-gray-100 dark:hover:bg-gray-700 disabled:hover:bg-transparent border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus-visible:ring-marca-400',
   // Como `sutil`, pero la acción borra algo
   sutilPeligro: 'bg-transparent hover:bg-red-50 dark:hover:bg-red-900/20 disabled:hover:bg-transparent border-transparent text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 focus-visible:ring-red-400',
 };
@@ -37,7 +37,7 @@ const SOMBRAS = {
   primario: 'shadow-sm', peligro: 'shadow-sm', exito: 'shadow-sm', ia: 'shadow-sm', advertencia: 'shadow-sm',
 };
 const SOMBRAS_DESTACADO = {
-  primario: 'shadow-lg shadow-blue-500/30',
+  primario: 'shadow-lg shadow-marca-500/30',
   peligro: 'shadow-lg shadow-red-500/30',
   exito: 'shadow-lg shadow-green-500/30',
   ia: 'shadow-lg shadow-purple-500/30',

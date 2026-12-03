@@ -127,10 +127,10 @@ function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmaci
           )}
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-2xl p-4">
+        <div className="mt-5 flex flex-wrap items-center gap-4 bg-marca-50 dark:bg-marca-900/20 border border-marca-100 dark:border-marca-800 rounded-2xl p-4">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Código de acceso</div>
-            <div className="text-3xl font-black tracking-[0.3em] text-blue-800 dark:text-blue-200 font-mono">{clase.codigo}</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-marca-700 dark:text-marca-300">Código de acceso</div>
+            <div className="text-3xl font-black tracking-[0.3em] text-marca-800 dark:text-marca-200 font-mono">{clase.codigo}</div>
           </div>
           <div className="flex-1" />
           <Boton variante="secundario" icono="content_copy" onClick={copiarCodigo}>
@@ -154,7 +154,7 @@ function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmaci
       {/* EXÁMENES ASIGNADOS */}
       <Tarjeta>
         <h4 className="text-lg font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
-          <span className="material-symbols-outlined text-blue-500">assignment</span> Exámenes asignados ({cuestionarios.length})
+          <span className="material-symbols-outlined text-marca-500">assignment</span> Exámenes asignados ({cuestionarios.length})
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Los estudiantes de la clase solo ven los exámenes asignados que estén <strong>publicados</strong>.</p>
 
@@ -195,7 +195,7 @@ function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmaci
       {/* ESTUDIANTES */}
       <Tarjeta>
         <h4 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-          <span className="material-symbols-outlined text-blue-500">group</span> Estudiantes ({estudiantes.length})
+          <span className="material-symbols-outlined text-marca-500">group</span> Estudiantes ({estudiantes.length})
         </h4>
         {estudiantes.length === 0 ? (
           <p className="text-gray-400 dark:text-gray-500 text-sm text-center py-4">
@@ -267,7 +267,7 @@ function VistaClases({ examenes, notificar }) {
           <p className="text-gray-500 dark:text-gray-400">Crea grupos, comparte su código y asigna exámenes solo a quienes deben verlos.</p>
         </div>
         {!creando && (
-          <Boton tamano="lg" icono="add" onClick={() => setCreando(true)} className="shadow-lg shadow-blue-500/30">
+          <Boton tamano="lg" icono="add" onClick={() => setCreando(true)} className="shadow-lg shadow-marca-500/30">
             Nueva clase
           </Boton>
         )}
@@ -305,7 +305,7 @@ function VistaClases({ examenes, notificar }) {
                   key={c.id}
                   onClick={() => setSeleccion(c.id)}
                   aria-current={activa || undefined}
-                  className={`w-full text-left p-4 rounded-2xl border cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 transition-colors ${activa ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700' : 'bg-white dark:bg-gray-800 border-gray-100 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500'}`}
+                  className={`w-full text-left p-4 rounded-2xl border cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400 transition-colors ${activa ? 'bg-marca-50 dark:bg-marca-900/30 border-marca-300 dark:border-marca-700' : 'bg-white dark:bg-gray-800 border-gray-100 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500'}`}
                 >
                   <div className="font-bold text-gray-900 dark:text-white">{c.nombre}</div>
                   <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex gap-3">

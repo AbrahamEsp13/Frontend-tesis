@@ -54,7 +54,7 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
       {/* MIS CLASES */}
       <Tarjeta className="mb-8">
         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
-          <span className="material-symbols-outlined text-blue-500">school</span> Mis clases
+          <span className="material-symbols-outlined text-marca-500">school</span> Mis clases
         </h3>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Pide a tu docente el código de su clase para ver sus evaluaciones.</p>
         <UnirseAClase unirse={unirse} />
@@ -62,15 +62,15 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
         {!cargandoClases && clases.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-4">
             {clases.map((c) => (
-              <span key={c.id} className="flex items-center gap-2 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 border border-blue-100 dark:border-blue-800 rounded-full pl-4 pr-2 py-1.5 text-sm font-bold">
-                {c.nombre} <span className="font-normal text-blue-600/70 dark:text-blue-400/70">· {c.docente}</span>
+              <span key={c.id} className="flex items-center gap-2 bg-marca-50 dark:bg-marca-900/20 text-marca-800 dark:text-marca-300 border border-marca-100 dark:border-marca-800 rounded-full pl-4 pr-2 py-1.5 text-sm font-bold">
+                {c.nombre} <span className="font-normal text-marca-600/70 dark:text-marca-400/70">· {c.docente}</span>
                 {confirmarSalida === c.id ? (
                   <>
                     <button onClick={() => { setConfirmarSalida(null); salir(c.id); }} className="text-xs bg-red-600 text-white rounded-full px-2 py-0.5 border-none cursor-pointer">Salir</button>
                     <button onClick={() => setConfirmarSalida(null)} className="text-xs bg-transparent text-gray-500 border-none cursor-pointer">No</button>
                   </>
                 ) : (
-                  <button onClick={() => setConfirmarSalida(c.id)} className="flex text-blue-400 hover:text-red-600 bg-transparent border-none cursor-pointer outline-none" title="Salir de la clase">
+                  <button onClick={() => setConfirmarSalida(c.id)} className="flex text-marca-400 hover:text-red-600 bg-transparent border-none cursor-pointer outline-none" title="Salir de la clase">
                     <span className="material-symbols-outlined text-[18px]">close</span>
                   </button>
                 )}
@@ -95,9 +95,9 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
         </Tarjeta>
       ) : (
         listaHistorial.map((registro) => (
-          <div key={registro.id} id={`evaluacion-${registro.id}`} className={`bg-white dark:bg-gray-800 border p-8 rounded-2xl mb-5 shadow-lg shadow-blue-500/5 transition-transform hover:-translate-y-1 ${registro.id === resaltada ? 'border-blue-500 ring-2 ring-blue-400 dark:border-blue-400' : 'border-blue-100 dark:border-gray-700'}`}>
+          <div key={registro.id} id={`evaluacion-${registro.id}`} className={`bg-white dark:bg-gray-800 border p-8 rounded-2xl mb-5 shadow-lg shadow-marca-500/5 transition-transform hover:-translate-y-1 ${registro.id === resaltada ? 'border-marca-500 ring-2 ring-marca-400 dark:border-marca-400' : 'border-marca-100 dark:border-gray-700'}`}>
             <div className="flex justify-between items-center mb-2 gap-4">
-              <h3 className="m-0 text-2xl font-bold text-blue-800 dark:text-blue-300 flex items-center gap-3 leading-tight">
+              <h3 className="m-0 text-2xl font-bold text-marca-800 dark:text-marca-300 flex items-center gap-3 leading-tight">
                 <span className="material-symbols-outlined text-3xl">assignment</span>
                 Evaluación: {registro.nombre_examen || registro.nombre_documento}
               </h3>
@@ -115,7 +115,7 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
               <div className="flex flex-wrap gap-2 mb-4">
                 {resumenConfiguracion(registro.configuracion, registro.mi_estado).map((chip) => (
                   <span key={chip.texto} className="flex items-center gap-1.5 text-sm bg-gray-50 dark:bg-gray-900/40 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1">
-                    <span className="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400" aria-hidden="true">{chip.icono}</span> {chip.texto}
+                    <span className="material-symbols-outlined text-[18px] text-marca-600 dark:text-marca-400" aria-hidden="true">{chip.icono}</span> {chip.texto}
                   </span>
                 ))}
               </div>

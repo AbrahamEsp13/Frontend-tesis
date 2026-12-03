@@ -210,7 +210,7 @@ function VistaCalificarHojas({ examen, volver }) {
                         return (
                           <button key={letraVersion} type="button" role="radio" aria-checked={activa}
                             onClick={() => { if (!activa) leer(actual.archivo, letraVersion); }}
-                            className={`w-9 h-8 rounded-lg border-2 text-sm font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${activa ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
+                            className={`w-9 h-8 rounded-lg border-2 text-sm font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400 ${activa ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
                             {letraVersion}
                           </button>
                         );
@@ -242,7 +242,7 @@ function VistaCalificarHojas({ examen, volver }) {
                               return (
                                 <button key={puntaje.valor} type="button" role="radio" aria-checked={marcado}
                                   onClick={() => setCortas((c) => ({ ...c, [i]: puntaje.valor }))}
-                                  className={`w-9 h-8 rounded-lg border-2 text-xs font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${marcado ? 'border-purple-600 bg-purple-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
+                                  className={`w-9 h-8 rounded-lg border-2 text-xs font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400 ${marcado ? 'border-purple-600 bg-purple-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
                                   {puntaje.texto}
                                 </button>
                               );
@@ -255,7 +255,7 @@ function VistaCalificarHojas({ examen, volver }) {
                             return (
                               <button key={j} type="button" role="radio" aria-checked={marcada}
                                 onClick={() => setRespuestas((r) => ({ ...r, [i]: marcada ? null : j }))}
-                                className={`w-8 h-8 rounded-full border-2 text-xs font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${marcada ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
+                                className={`w-8 h-8 rounded-full border-2 text-xs font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400 ${marcada ? 'border-marca-600 bg-marca-600 text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
                                 {letra(j)}
                               </button>
                             );

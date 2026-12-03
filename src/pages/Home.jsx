@@ -7,8 +7,10 @@ import HowItWorks from '../components/HowItWorks';
 import Footer from '../components/Footer';
 import AuthModal from '../components/AuthModal';
 import { Link } from 'react-router-dom';
+import { useTituloPagina } from '../hooks/useTituloPagina';
 
 const Home = () => {
+    useTituloPagina('QuizAI: exámenes con IA a partir de tus documentos', { completo: true });
     // "/?entrar=1" (p. ej. al restablecer la contraseña) abre directo el inicio de sesión
     const [parametros] = useSearchParams();
     const [isModalOpen, setIsModalOpen] = useState(() => parametros.get('entrar') === '1');

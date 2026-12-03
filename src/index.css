@@ -2,6 +2,29 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ===== Identidad visual (5.2) =====
+   `marca` es el color de QuizAI: un azul tinta un poco más índigo que el azul de Tailwind.
+   Úsalo en lugar de blue-* (bg-marca-600, text-marca-700...). Los demás colores tienen
+   significado propio: morado = IA, verde = correcto/entregar, rojo = error/borrar. */
+@theme {
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    /* Lo impreso (examen, hoja de respuestas, clave) conserva la fuente del sistema: no depende
+       de que cargue la fuente web y no mueve el diseño de la hoja que lee la calificación con foto. */
+    --font-impresion: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+
+    --color-marca-50: oklch(97% 0.015 262);
+    --color-marca-100: oklch(93.5% 0.033 263);
+    --color-marca-200: oklch(88.5% 0.06 263);
+    --color-marca-300: oklch(81% 0.105 264);
+    --color-marca-400: oklch(70.5% 0.16 266);
+    --color-marca-500: oklch(61.5% 0.205 268);
+    --color-marca-600: oklch(53.5% 0.23 269);
+    --color-marca-700: oklch(47.5% 0.225 270);
+    --color-marca-800: oklch(41% 0.185 271);
+    --color-marca-900: oklch(36% 0.14 271);
+    --color-marca-950: oklch(27% 0.09 272);
+}
+
 /* Magia para que la navegación sea suave */
 html {
     scroll-behavior: smooth;

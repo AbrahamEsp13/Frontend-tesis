@@ -20,7 +20,7 @@ function Pendiente({ icono, color, children, accion }) {
   const colores = {
     rojo: 'text-red-600 dark:text-red-400',
     ambar: 'text-amber-600 dark:text-amber-400',
-    azul: 'text-blue-600 dark:text-blue-400',
+    azul: 'text-marca-600 dark:text-marca-400',
     gris: 'text-gray-500 dark:text-gray-400',
   };
   return (
@@ -74,7 +74,7 @@ function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultado
 
       {resumen.total_examenes === 0 && clases.length === 0 ? (
         <Tarjeta relleno="ninguno" className="p-10 text-center">
-          <span className="material-symbols-outlined text-5xl text-blue-500 mb-3">rocket_launch</span>
+          <span className="material-symbols-outlined text-5xl text-marca-500 mb-3">rocket_launch</span>
           <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Empieza en tres pasos</h3>
           <p className="text-gray-500 dark:text-gray-400 max-w-lg mx-auto mb-6">
             Sube un PDF para generar tu primer cuestionario, crea una clase y comparte su código con tus estudiantes. Al publicar el examen eliges las clases que lo verán.
@@ -135,7 +135,7 @@ function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultado
             {/* ENTREGAS RECIENTES */}
             <Tarjeta como="section" aria-labelledby="titulo-entregas">
               <h3 id="titulo-entregas" className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                <span className="material-symbols-outlined text-blue-500">inbox</span> Entregas recientes
+                <span className="material-symbols-outlined text-marca-500">inbox</span> Entregas recientes
               </h3>
               {entregas.length === 0 ? (
                 <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no hay entregas en tus exámenes.</p>
@@ -143,7 +143,7 @@ function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultado
                 <ul className="divide-y divide-gray-100 dark:divide-gray-700">
                   {entregas.map((e) => (
                     <li key={e.intento_id}>
-                      <button onClick={() => revisarIntento(e.cuestionario_id, e.intento_id)} className="w-full flex items-center gap-3 py-3 text-left bg-transparent border-none cursor-pointer outline-none rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/40 focus-visible:ring-2 focus-visible:ring-blue-400 px-2 -mx-2">
+                      <button onClick={() => revisarIntento(e.cuestionario_id, e.intento_id)} className="w-full flex items-center gap-3 py-3 text-left bg-transparent border-none cursor-pointer outline-none rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/40 focus-visible:ring-2 focus-visible:ring-marca-400 px-2 -mx-2">
                         <span className="flex-1 min-w-0">
                           <span className="block font-bold text-gray-900 dark:text-white truncate">{e.nombre_estudiante}</span>
                           <span className="block text-xs text-gray-500 dark:text-gray-400 truncate">{e.nombre_examen} · {formatearFecha(e.fecha)}</span>
@@ -160,13 +160,13 @@ function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultado
             <Tarjeta como="section" aria-labelledby="titulo-clases">
               <div className="flex justify-between items-center mb-4">
                 <h3 id="titulo-clases" className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                  <span className="material-symbols-outlined text-blue-500">school</span> Tus clases
+                  <span className="material-symbols-outlined text-marca-500">school</span> Tus clases
                 </h3>
                 <Boton variante="texto" tamano="sm" onClick={() => ir('clases')}>Administrar</Boton>
               </div>
               {clases.length === 0 ? (
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Aún no tienes clases. <button onClick={() => ir('clases')} className="font-bold text-blue-600 dark:text-blue-400 hover:underline bg-transparent border-none cursor-pointer outline-none p-0 focus-visible:underline">Crea una</button> para que tus estudiantes vean tus exámenes.
+                  Aún no tienes clases. <button onClick={() => ir('clases')} className="font-bold text-marca-600 dark:text-marca-400 hover:underline bg-transparent border-none cursor-pointer outline-none p-0 focus-visible:underline">Crea una</button> para que tus estudiantes vean tus exámenes.
                 </p>
               ) : (
                 <div className="overflow-x-auto">

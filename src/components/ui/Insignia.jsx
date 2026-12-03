@@ -3,7 +3,7 @@ import React from 'react';
 // Las clases van completas (no armadas con plantillas) para que Tailwind las detecte.
 const COLORES = {
   gris:     'bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300',
-  azul:     'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300',
+  azul:     'bg-marca-50 dark:bg-marca-900/20 border-marca-200 dark:border-marca-800 text-marca-700 dark:text-marca-300',
   verde:    'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400',
   amarillo: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800 text-yellow-700 dark:text-yellow-400',
   rojo:     'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-400',

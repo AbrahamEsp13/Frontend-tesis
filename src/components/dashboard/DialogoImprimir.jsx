@@ -90,7 +90,7 @@ function DialogoImprimir({ examen, cerrar }) {
 
       <div onKeyDown={(e) => { if (e.key === 'Escape') cerrar(); }}>
         <h3 id={`${id}-titulo`} className="text-2xl font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
-          <span className="material-symbols-outlined text-blue-500" aria-hidden="true">print</span> Imprimir o exportar
+          <span className="material-symbols-outlined text-marca-500" aria-hidden="true">print</span> Imprimir o exportar
         </h3>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">{examen.nombre_examen || examen.nombre_documento}</p>
 
@@ -109,7 +109,7 @@ function DialogoImprimir({ examen, cerrar }) {
               {opciones.map((op) => {
                 const activo = seleccionado === op.id;
                 return (
-                  <label key={op.id} className={`shrink-0 p-2 rounded-xl border-2 cursor-pointer ${activo ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
+                  <label key={op.id} className={`shrink-0 p-2 rounded-xl border-2 cursor-pointer ${activo ? 'border-marca-500 bg-marca-50 dark:bg-marca-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
                     <input type="radio" name={`${id}-formato`} className="sr-only" checked={activo} onChange={() => setElegido(op.id)} />
                     <MiniaturaHoja formato={op.id === HOJA_BLANCA.id ? null : op} examen={examen} docente={docente} ancho={190} alto={105} />
                     <span className="block mt-1.5 text-xs font-bold text-gray-800 dark:text-gray-100 max-w-[190px] truncate">
@@ -127,8 +127,8 @@ function DialogoImprimir({ examen, cerrar }) {
           <legend className="text-sm font-bold text-gray-700 dark:text-gray-200 mb-2">¿Qué imprimir?</legend>
           <div className="grid sm:grid-cols-3 gap-2">
             {SECCIONES.map((s) => (
-              <label key={s.valor} className={`flex items-start gap-2 p-3 rounded-xl border-2 cursor-pointer ${secciones[s.valor] ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
-                <input type="checkbox" checked={secciones[s.valor]} onChange={(e) => setSecciones({ ...secciones, [s.valor]: e.target.checked })} className="mt-1 accent-blue-600" />
+              <label key={s.valor} className={`flex items-start gap-2 p-3 rounded-xl border-2 cursor-pointer ${secciones[s.valor] ? 'border-marca-500 bg-marca-50 dark:bg-marca-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
+                <input type="checkbox" checked={secciones[s.valor]} onChange={(e) => setSecciones({ ...secciones, [s.valor]: e.target.checked })} className="mt-1 accent-marca-600" />
                 <span>
                   <span className="block text-sm font-bold text-gray-900 dark:text-white">{s.texto}</span>
                   <span className="block text-xs text-gray-500 dark:text-gray-400">{s.detalle}</span>
@@ -151,7 +151,7 @@ function DialogoImprimir({ examen, cerrar }) {
               <div className="flex flex-wrap items-center gap-2 mb-3" role="radiogroup" aria-label="Número de versiones">
                 {CANTIDADES.map((n) => (
                   <button key={n} type="button" role="radio" aria-checked={eleccion.cantidad === n} onClick={() => cambiar('cantidad', n)}
-                    className={`px-3 py-1.5 rounded-lg border-2 text-sm font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${eleccion.cantidad === n ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}>
+                    className={`px-3 py-1.5 rounded-lg border-2 text-sm font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400 ${eleccion.cantidad === n ? 'border-marca-600 bg-marca-600 text-white' : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}>
                     {n === 1 ? 'Una sola' : `${n} (A a ${'ABCD'[n - 1]})`}
                   </button>
                 ))}
@@ -159,16 +159,16 @@ function DialogoImprimir({ examen, cerrar }) {
               {eleccion.cantidad > 1 && (
                 <div className="space-y-1.5 mb-2">
                   <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
-                    <input type="checkbox" checked={eleccion.barajar_preguntas} onChange={(e) => cambiar('barajar_preguntas', e.target.checked)} className="accent-blue-600" />
+                    <input type="checkbox" checked={eleccion.barajar_preguntas} onChange={(e) => cambiar('barajar_preguntas', e.target.checked)} className="accent-marca-600" />
                     Otro orden de las preguntas
                   </label>
                   <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
-                    <input type="checkbox" checked={eleccion.barajar_opciones} onChange={(e) => cambiar('barajar_opciones', e.target.checked)} className="accent-blue-600" />
+                    <input type="checkbox" checked={eleccion.barajar_opciones} onChange={(e) => cambiar('barajar_opciones', e.target.checked)} className="accent-marca-600" />
                     Otro orden de las opciones
                   </label>
                   {tieneEquivalentes && (
                     <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
-                      <input type="checkbox" checked={!!eleccion.equivalentes} onChange={(e) => cambiar('equivalentes', e.target.checked)} className="accent-blue-600" />
+                      <input type="checkbox" checked={!!eleccion.equivalentes} onChange={(e) => cambiar('equivalentes', e.target.checked)} className="accent-marca-600" />
                       Usar las preguntas equivalentes (la B lleva todas)
                     </label>
                   )}
@@ -200,7 +200,7 @@ function DialogoImprimir({ examen, cerrar }) {
           <span className="text-sm font-bold text-gray-700 dark:text-gray-200">Tamaño de hoja:</span>
           {TAMANOS.map((t) => (
             <label key={t.valor} className="flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
-              <input type="radio" name={`${id}-tamano`} checked={tamano === t.valor} onChange={() => setTamano(t.valor)} className="accent-blue-600" /> {t.texto}
+              <input type="radio" name={`${id}-tamano`} checked={tamano === t.valor} onChange={() => setTamano(t.valor)} className="accent-marca-600" /> {t.texto}
             </label>
           ))}
         </fieldset>

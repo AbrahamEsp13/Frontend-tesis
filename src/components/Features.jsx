@@ -34,8 +34,8 @@ const Features = () => {
                         className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 lg:col-span-2 flex flex-col justify-between"
                     >
                         <div>
-                            <div className="bg-blue-100 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
-                                <span className="material-symbols-outlined text-blue-600" aria-hidden="true">menu_book</span>
+                            <div className="bg-marca-100 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+                                <span className="material-symbols-outlined text-marca-600" aria-hidden="true">menu_book</span>
                             </div>
                             <h3 className="text-2xl font-bold text-gray-900 mb-3">Retroalimentación con cita al documento</h3>
                             <p className="text-gray-600 mb-8 max-w-lg leading-relaxed">
@@ -50,12 +50,12 @@ const Features = () => {
                                 <span className="w-4 h-4 rounded-full bg-red-500 shrink-0"></span>
                                 <span className="h-2.5 rounded-full bg-gray-200 w-2/3"></span>
                             </div>
-                            <div className="bg-blue-50 border-l-4 border-blue-500 rounded-r-xl p-4">
-                                <p className="text-xs font-bold text-blue-700 mb-2">En tu material (pág. 12)</p>
+                            <div className="bg-marca-50 border-l-4 border-marca-500 rounded-r-xl p-4">
+                                <p className="text-xs font-bold text-marca-700 mb-2">En tu material (pág. 12)</p>
                                 <div className="space-y-2">
-                                    <span className="block h-2 rounded-full bg-blue-200 w-full"></span>
-                                    <span className="block h-2 rounded-full bg-blue-200 w-11/12"></span>
-                                    <span className="block h-2 rounded-full bg-blue-200 w-3/5"></span>
+                                    <span className="block h-2 rounded-full bg-marca-200 w-full"></span>
+                                    <span className="block h-2 rounded-full bg-marca-200 w-11/12"></span>
+                                    <span className="block h-2 rounded-full bg-marca-200 w-3/5"></span>
                                 </div>
                             </div>
                         </div>

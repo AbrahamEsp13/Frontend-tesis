@@ -1,7 +1,7 @@
 import React from 'react';
 import { MOTIVOS_VALORACION } from '../../utils/valoraciones';
 
-const boton = 'flex items-center gap-1.5 py-1.5 px-3 rounded-full border-2 text-xs font-bold cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400';
+const boton = 'flex items-center gap-1.5 py-1.5 px-3 rounded-full border-2 text-xs font-bold cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-marca-400';
 const inactivo = 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:border-gray-300';
 
 /**

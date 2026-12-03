@@ -36,3 +36,30 @@ export function vistaDesdeRuta(pathname) {
   if (ruta.startsWith('/app/practica/')) return 'mis_resultados'; // se resalta "Mis resultados"
   return Object.keys(RUTAS).find((vista) => RUTAS[vista] === ruta) ?? null;
 }
+
+// Título de la pestaña de cada sección (5.2): "Historial · QuizAI".
+const TITULOS = {
+  inicio: 'Inicio',
+  comunidad: 'Comunidad',
+  nuevo: 'Crear cuestionario',
+  historial: 'Historial de exámenes',
+  banco: 'Banco de preguntas',
+  clases: 'Clases',
+  formatos: 'Formatos de impresión',
+  panel_estudiante: 'Mis evaluaciones',
+  mis_resultados: 'Mis resultados',
+  perfil: 'Mi perfil',
+  configuracion: 'Configuración',
+};
+
+/** Nombre de la sección para el título de la pestaña a partir de la URL (null si no corresponde a ninguna). */
+export function tituloDesdeRuta(pathname) {
+  const ruta = pathname.replace(/\/+$/, '');
+  if (ruta.startsWith('/app/examen/')) return 'Examen';
+  if (/^\/app\/resultados\/[^/]+\/hojas$/.test(ruta)) return 'Calificar con foto';
+  if (/^\/app\/resultados\/[^/]+\/intento\//.test(ruta)) return 'Revisión del intento';
+  if (ruta.startsWith('/app/resultados/')) return 'Resultados';
+  if (ruta.startsWith('/app/mis-resultados/')) return 'Revisión';
+  if (ruta.startsWith('/app/practica/')) return 'Práctica';
+  return TITULOS[vistaDesdeRuta(ruta)] ?? null;
+}

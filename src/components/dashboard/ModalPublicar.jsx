@@ -70,7 +70,7 @@ function ModalPublicar({ cuestionarioId, onPublicar, onCancelar }) {
 
   return (
     <Modal abierto ancho="md" className="rounded-2xl p-8 dark:bg-gray-800 dark:border-gray-700" aria-labelledby={idTitulo}>
-      <div className="flex items-center justify-center mx-auto rounded-full w-16 h-16 mb-4 bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400">
+      <div className="flex items-center justify-center mx-auto rounded-full w-16 h-16 mb-4 bg-marca-100 text-marca-600 dark:bg-marca-900/40 dark:text-marca-400">
         <span className="material-symbols-outlined text-3xl">rocket_launch</span>
       </div>
       <h3 id={idTitulo} className="text-xl font-bold mb-2 text-center text-gray-900 dark:text-white">Publicar evaluación</h3>
@@ -92,8 +92,8 @@ function ModalPublicar({ cuestionarioId, onPublicar, onCancelar }) {
                   const marcada = elegidas.has(clase.id);
                   return (
                     <li key={clase.id}>
-                      <label className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${marcada ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}`}>
-                        <input type="checkbox" checked={marcada} onChange={() => alternar(clase.id)} className="w-5 h-5 accent-blue-600 cursor-pointer" />
+                      <label className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-colors ${marcada ? 'border-marca-500 bg-marca-50 dark:bg-marca-900/20' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}`}>
+                        <input type="checkbox" checked={marcada} onChange={() => alternar(clase.id)} className="w-5 h-5 accent-marca-600 cursor-pointer" />
                         <span className="flex-1 min-w-0">
                           <span className="block font-bold text-gray-900 dark:text-white truncate">{clase.nombre}</span>
                           <span className="block text-xs text-gray-500 dark:text-gray-400">

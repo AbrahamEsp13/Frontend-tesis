@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { restablecerPassword, verificarEnlace } from '../api/auth';
 import Boton from '../components/ui/Boton';
+import { useTituloPagina } from '../hooks/useTituloPagina';
 
 const MIN_PASSWORD = 8;
-const campo = 'w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white';
+const campo = 'w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-marca-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white';
 
 /**
  * 4.7: página del enlace que llega por correo. Comprueba el enlace, pide la contraseña nueva dos
@@ -12,6 +13,7 @@ const campo = 'w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 f
  * como la página de inicio.
  */
 function Restablecer() {
+  useTituloPagina('Restablecer contraseña');
   const [parametros] = useSearchParams();
   const token = parametros.get('token') ?? '';
   const [estado, setEstado] = useState(token ? 'verificando' : 'invalido'); // verificando | listo | invalido | hecho
@@ -55,7 +57,7 @@ function Restablecer() {
   return (
     <main className="min-h-screen bg-gray-50 flex items-center justify-center p-4 font-sans">
       <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-8">
-        <Link to="/" className="text-blue-600 font-bold text-xl block mb-6">QuizAI</Link>
+        <Link to="/" className="text-marca-600 font-bold text-xl block mb-6">QuizAI</Link>
 
         {estado === 'verificando' && <p className="text-gray-500 font-bold">Comprobando el enlace...</p>}
 

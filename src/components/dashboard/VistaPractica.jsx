@@ -135,7 +135,7 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
 
   const encabezado = (
     <div className="mb-6">
-      <button onClick={() => volver(practica.intento_id)} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-blue-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-3">
+      <button onClick={() => volver(practica.intento_id)} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-marca-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-3">
         <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span> Revisión del intento
       </button>
       <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
@@ -283,7 +283,7 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
                 aria-checked={esElegida}
                 aria-disabled={respondida || undefined}
                 onClick={() => elegir(opcion)}
-                className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${respondida ? 'cursor-default' : 'cursor-pointer'} ${estilo}`}
+                className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-marca-400 ${respondida ? 'cursor-default' : 'cursor-pointer'} ${estilo}`}
               >
                 <span aria-hidden="true" className="hidden md:inline-flex w-6 h-6 shrink-0 items-center justify-center rounded-md border border-gray-200 dark:border-gray-600 text-xs font-bold text-gray-500 dark:text-gray-400">
                   {i + 1}

@@ -12,7 +12,7 @@ import { TIPOS_PREGUNTA } from '../../utils/tipos';
 const FILTROS_VACIOS = { materia: '', nivel: '', complejidad: '' };
 const ESPERA_BUSQUEDA_MS = 300;
 
-const selector = 'p-2.5 pr-8 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 outline-none focus:border-blue-400 cursor-pointer';
+const selector = 'p-2.5 pr-8 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 outline-none focus:border-marca-400 cursor-pointer';
 
 /** Comunidad (4.4): exámenes que otros docentes compartieron, para revisarlos, valorarlos y clonarlos. */
 function VistaComunidad({ clonarCuestionario }) {
@@ -84,7 +84,7 @@ function VistaComunidad({ clonarCuestionario }) {
             onChange={(e) => setBusqueda(e.target.value)}
             maxLength={100}
             placeholder="Busca por tema, materia, documento o autor"
-            className="w-full pl-12 pr-4 py-4 rounded-2xl text-gray-900 dark:text-white dark:bg-gray-900/50 font-medium text-base outline-none border border-gray-200 dark:border-gray-700 focus:border-blue-300 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/40 bg-white transition-all"
+            className="w-full pl-12 pr-4 py-4 rounded-2xl text-gray-900 dark:text-white dark:bg-gray-900/50 font-medium text-base outline-none border border-gray-200 dark:border-gray-700 focus:border-marca-300 focus:ring-4 focus:ring-marca-100 dark:focus:ring-marca-900/40 bg-white transition-all"
           />
         </form>
 
@@ -127,7 +127,7 @@ function VistaComunidad({ clonarCuestionario }) {
           </div>
         ) : cargando && resultado.data.length === 0 ? (
           <Tarjeta relleno="ninguno" className="flex items-center gap-3 text-gray-500 dark:text-gray-400 font-bold p-16 justify-center">
-            <span className="material-symbols-outlined animate-spin text-blue-600" aria-hidden="true">sync</span> Cargando la Comunidad...
+            <span className="material-symbols-outlined animate-spin text-marca-600" aria-hidden="true">sync</span> Cargando la Comunidad...
           </Tarjeta>
         ) : resultado.data.length === 0 ? (
           <Tarjeta relleno="ninguno" className="p-12 text-center">

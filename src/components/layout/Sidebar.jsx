@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import Logo from '../ui/Logo';
 
 const OPCIONES = {
   docente: [
@@ -29,8 +30,8 @@ function Contenido({ rol, vista, ir, creditos, contraido = false }) {
               aria-current={activa ? 'page' : undefined}
               aria-label={contraido ? op.texto : undefined}
               title={contraido ? op.texto : undefined}
-              className={`flex items-center gap-3 ${contraido ? 'justify-center px-0' : 'px-4'} py-3 rounded-lg font-medium transition-all cursor-pointer border-none text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${activa
-                ? 'bg-white dark:bg-gray-800 text-blue-700 dark:text-blue-300 shadow-sm font-bold'
+              className={`flex items-center gap-3 ${contraido ? 'justify-center px-0' : 'px-4'} py-3 rounded-lg font-medium transition-all cursor-pointer border-none text-left outline-none focus-visible:ring-2 focus-visible:ring-marca-400 ${activa
+                ? 'bg-white dark:bg-gray-800 text-marca-700 dark:text-marca-300 shadow-sm font-bold'
                 : 'bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800'}`}
             >
               <span className="material-symbols-outlined" aria-hidden={contraido || undefined}>{op.icono}</span>
@@ -42,17 +43,17 @@ function Contenido({ rol, vista, ir, creditos, contraido = false }) {
 
       {/* Créditos (solo docentes) */}
       {rol === 'docente' && contraido && (
-        <div className="mb-2 flex flex-col items-center rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 py-2"
+        <div className="mb-2 flex flex-col items-center rounded-xl bg-marca-50 dark:bg-marca-900/20 border border-marca-100 dark:border-marca-800 py-2"
           title={`Créditos IA: ${creditos}`} aria-label={`Créditos IA: ${creditos}`}>
-          <span className="material-symbols-outlined text-blue-500 text-[22px]" aria-hidden="true">generating_tokens</span>
-          <span className="text-sm font-black text-blue-600 dark:text-blue-400" aria-hidden="true">{creditos}</span>
+          <span className="material-symbols-outlined text-marca-500 text-[22px]" aria-hidden="true">generating_tokens</span>
+          <span className="text-sm font-black text-marca-600 dark:text-marca-400" aria-hidden="true">{creditos}</span>
         </div>
       )}
       {rol === 'docente' && !contraido && (
-        <div className="mb-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl p-4 text-center shadow-sm">
-          <span className="material-symbols-outlined text-blue-500 mb-1 text-3xl">generating_tokens</span>
-          <p className="text-sm text-blue-800 dark:text-blue-300 font-bold uppercase tracking-wide">Créditos IA</p>
-          <p className="text-3xl font-black text-blue-600 dark:text-blue-400 mt-1">{creditos}</p>
+        <div className="mb-4 bg-marca-50 dark:bg-marca-900/20 border border-marca-100 dark:border-marca-800 rounded-xl p-4 text-center shadow-sm">
+          <span className="material-symbols-outlined text-marca-500 mb-1 text-3xl">generating_tokens</span>
+          <p className="text-sm text-marca-800 dark:text-marca-300 font-bold uppercase tracking-wide">Créditos IA</p>
+          <p className="text-3xl font-black text-marca-600 dark:text-marca-400 mt-1">{creditos}</p>
         </div>
       )}
     </>
@@ -89,7 +90,7 @@ function Sidebar({ rol, vista, setVista, modoExamenActivo, creditos, abiertoMovi
         {alternarContraido && (
           <button type="button" onClick={alternarContraido} aria-expanded={!contraido}
             aria-label={contraido ? 'Expandir el menú' : 'Contraer el menú'} title={contraido ? 'Expandir el menú' : 'Contraer el menú'}
-            className={`flex items-center gap-2 ${contraido ? 'justify-center' : 'px-4'} py-2.5 rounded-lg text-sm font-bold text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-800 bg-transparent border-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}>
+            className={`flex items-center gap-2 ${contraido ? 'justify-center' : 'px-4'} py-2.5 rounded-lg text-sm font-bold text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-800 bg-transparent border-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400`}>
             <span className="material-symbols-outlined" aria-hidden="true">{contraido ? 'left_panel_open' : 'left_panel_close'}</span>
             {!contraido && 'Contraer menú'}
           </button>
@@ -102,8 +103,8 @@ function Sidebar({ rol, vista, setVista, modoExamenActivo, creditos, abiertoMovi
           <div className="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] bg-gray-50 dark:bg-gray-950 p-4 flex flex-col justify-between shadow-2xl overflow-y-auto">
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-2xl font-extrabold text-blue-700 dark:text-blue-400 tracking-tight">QuizAI</span>
-                <button type="button" onClick={cerrarMovil} aria-label="Cerrar menú" className="w-11 h-11 flex items-center justify-center rounded-full text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 bg-transparent border-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+                <Logo />
+                <button type="button" onClick={cerrarMovil} aria-label="Cerrar menú" className="w-11 h-11 flex items-center justify-center rounded-full text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 bg-transparent border-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400">
                   <span className="material-symbols-outlined">close</span>
                 </button>
               </div>

@@ -110,8 +110,8 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
     };
 
     const avisoEncendido = encendiendo && (
-        <p role="status" className="flex items-start gap-2 p-3 text-sm rounded-xl border bg-blue-50 border-blue-200 text-blue-800 m-0">
-            <span className="w-4 h-4 mt-0.5 shrink-0 border-2 border-blue-300 border-t-blue-700 rounded-full animate-spin" aria-hidden="true" />
+        <p role="status" className="flex items-start gap-2 p-3 text-sm rounded-xl border bg-marca-50 border-marca-200 text-marca-800 m-0">
+            <span className="w-4 h-4 mt-0.5 shrink-0 border-2 border-marca-300 border-t-marca-700 rounded-full animate-spin" aria-hidden="true" />
             <span>Estamos encendiendo el servidor. La primera vez del día puede tardar hasta un minuto; no cierres esta ventana.</span>
         </p>
     );
@@ -178,16 +178,16 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                         value={correo}
                                         onChange={(e) => setCorreo(e.target.value)}
                                         required
-                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
+                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-marca-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
                                     />
                                 </div>
                                 {avisoEncendido}
-                                <button type="submit" disabled={enviando} aria-busy={enviando} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg shadow-blue-600/30 cursor-pointer disabled:opacity-70 disabled:cursor-wait flex items-center justify-center gap-2">
+                                <button type="submit" disabled={enviando} aria-busy={enviando} className="w-full bg-marca-600 hover:bg-marca-700 text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg shadow-marca-600/30 cursor-pointer disabled:opacity-70 disabled:cursor-wait flex items-center justify-center gap-2">
                                     {enviando && girando}
                                     {enviando ? 'Enviando...' : 'Enviarme el enlace'}
                                 </button>
                                 <p className="text-center text-sm">
-                                    <button type="button" onClick={volverAlLogin} className="text-blue-600 font-bold hover:underline cursor-pointer">Volver a iniciar sesión</button>
+                                    <button type="button" onClick={volverAlLogin} className="text-marca-600 font-bold hover:underline cursor-pointer">Volver a iniciar sesión</button>
                                 </p>
                             </form>
                         ) : (<>
@@ -204,7 +204,7 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                             value={nombre}
                                             onChange={(e) => setNombre(e.target.value)}
                                             required={!isLogin}
-                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
+                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-marca-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
                                         />
                                     </div>
 
@@ -215,7 +215,7 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                             <button
                                                 type="button"
                                                 onClick={() => setRol('docente')}
-                                                className={`flex-1 py-3 px-4 border-2 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${rol === 'docente' ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-gray-200 hover:border-blue-300 text-gray-600'}`}
+                                                className={`flex-1 py-3 px-4 border-2 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${rol === 'docente' ? 'border-marca-600 bg-marca-50 text-marca-700' : 'border-gray-200 hover:border-marca-300 text-gray-600'}`}
                                             >
                                                 <span className="text-2xl mb-1"></span>
                                                 <span className="font-semibold text-sm">Soy Docente</span>
@@ -223,7 +223,7 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                             <button
                                                 type="button"
                                                 onClick={() => setRol('estudiante')}
-                                                className={`flex-1 py-3 px-4 border-2 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${rol === 'estudiante' ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-gray-200 hover:border-blue-300 text-gray-600'}`}
+                                                className={`flex-1 py-3 px-4 border-2 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${rol === 'estudiante' ? 'border-marca-600 bg-marca-50 text-marca-700' : 'border-gray-200 hover:border-marca-300 text-gray-600'}`}
                                             >
                                                 <span className="text-2xl mb-1"></span>
                                                 <span className="font-semibold text-sm">Soy Estudiante</span>
@@ -242,7 +242,7 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                     value={correo}
                                     onChange={(e) => setCorreo(e.target.value)}
                                     required
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
+                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-marca-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
                                 />
                             </div>
 
@@ -250,7 +250,7 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                 <div className="flex justify-between items-center mb-1">
                                     <label className="block text-sm font-medium text-gray-700">Contraseña</label>
                                     {isLogin && (
-                                        <button type="button" onClick={() => { setRecuperando(true); setFeedback({ tipo: '', texto: '' }); setPassword(''); }} className="text-xs text-blue-600 hover:underline cursor-pointer">
+                                        <button type="button" onClick={() => { setRecuperando(true); setFeedback({ tipo: '', texto: '' }); setPassword(''); }} className="text-xs text-marca-600 hover:underline cursor-pointer">
                                             ¿Olvidaste tu contraseña?
                                         </button>
                                     )}
@@ -263,12 +263,12 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
+                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-marca-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white"
                                 />
                             </div>
 
                             {avisoEncendido}
-                            <button type="submit" disabled={cargando} aria-busy={cargando} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg shadow-blue-600/30 mt-4 cursor-pointer disabled:opacity-70 disabled:cursor-wait flex items-center justify-center gap-2">
+                            <button type="submit" disabled={cargando} aria-busy={cargando} className="w-full bg-marca-600 hover:bg-marca-700 text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg shadow-marca-600/30 mt-4 cursor-pointer disabled:opacity-70 disabled:cursor-wait flex items-center justify-center gap-2">
                                 {cargando && girando}
                                 {cargando
                                     ? (encendiendo ? 'Esperando al servidor...' : isLogin ? 'Iniciando sesión...' : 'Creando cuenta...')
@@ -285,7 +285,7 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                     // Limpiamos el formulario al cambiar de modo
                                     setNombre(''); setCorreo(''); setPassword('');
                                 }}
-                                className="text-blue-600 font-bold hover:underline cursor-pointer"
+                                className="text-marca-600 font-bold hover:underline cursor-pointer"
                             >
                                 {isLogin ? 'Regístrate ahora' : 'Inicia sesión'}
                             </button>

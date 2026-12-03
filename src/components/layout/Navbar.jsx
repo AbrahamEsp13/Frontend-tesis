@@ -1,5 +1,6 @@
 import React from 'react';
 import Notificaciones from './Notificaciones';
+import Logo from '../ui/Logo';
 import Boton from '../ui/Boton';
 const opcionMenu = 'w-full text-left px-5 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors font-medium cursor-pointer flex items-center gap-3 border-none bg-transparent outline-none focus-visible:bg-gray-100 dark:focus-visible:bg-gray-700';
 
@@ -31,10 +32,11 @@ function Navbar({
         )}
         <button
           type="button"
-          className={`text-2xl font-extrabold text-blue-700 dark:text-blue-400 tracking-tight cursor-pointer bg-transparent border-none outline-none p-0 rounded focus-visible:ring-2 focus-visible:ring-blue-400 ${modoExamenActivo ? 'select-none' : ''}`}
+          className={`flex cursor-pointer bg-transparent border-none outline-none p-0 rounded-lg focus-visible:ring-2 focus-visible:ring-marca-400 ${modoExamenActivo ? 'select-none' : ''}`}
           onClick={modoExamenActivo ? intentarSalirExamen : () => setVista(rol === 'docente' ? 'inicio' : 'panel_estudiante')}
+          aria-label="QuizAI: ir al inicio"
         >
-          QuizAI
+          <Logo />
         </button>
       </div>
 
@@ -62,12 +64,12 @@ function Navbar({
               }}
               aria-label="Menú de la cuenta"
               aria-expanded={menuUsuarioAbierto}
-              className="rounded-full bg-transparent border-none p-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              className="rounded-full bg-transparent border-none p-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-marca-400"
             >
               <img
                 src={usuario?.foto_perfil || `https://api.dicebear.com/7.x/avataaars/svg?seed=${usuario?.nombre || 'Felix'}`}
                 alt=""
-                className="w-9 h-9 rounded-full border-2 border-transparent hover:border-blue-500 transition-all object-cover bg-blue-100"
+                className="w-9 h-9 rounded-full border-2 border-transparent hover:border-marca-500 transition-all object-cover bg-marca-100"
               />
             </button>
 
