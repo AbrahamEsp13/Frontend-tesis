@@ -1,13 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { haceCuanto, textoNotificacion } from '../../utils/notificaciones';
+import Boton from '../ui/Boton';
 
 const ICONOS = {
   nuevo_examen: { icono: 'assignment', color: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' },
   por_vencer: { icono: 'alarm', color: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30' },
   entregas: { icono: 'assignment_turned_in', color: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30' },
 };
-
-const botonIcono = 'relative w-11 h-11 flex items-center justify-center rounded-full text-gray-500 dark:text-gray-300 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-400';
 
 /**
  * Campana de la barra superior con el panel de notificaciones (4.8).
@@ -29,7 +28,8 @@ function Notificaciones({ notificaciones, abierto, setAbierto, abrir }) {
 
   return (
     <div className="sm:relative">
-      <button type="button" onClick={() => setAbierto(!abierto)} aria-label={etiqueta} aria-expanded={abierto} className={botonIcono}>
+      {/* No es <Boton>: el contador va dentro del botón, y Boton con children deja de ser de solo ícono */}
+      <button type="button" onClick={() => setAbierto(!abierto)} aria-label={etiqueta} aria-expanded={abierto} className="relative w-11 h-11 flex items-center justify-center rounded-full text-gray-500 dark:text-gray-300 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
         <span className="material-symbols-outlined">notifications</span>
         {noLeidas > 0 && (
           <span aria-hidden="true" className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-bold leading-[18px] text-center">
@@ -52,9 +52,9 @@ function Notificaciones({ notificaciones, abierto, setAbierto, abrir }) {
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 dark:border-gray-700">
               <h2 className="m-0 text-base font-bold text-gray-900 dark:text-white">Notificaciones</h2>
               {noLeidas > 0 && (
-                <button type="button" onClick={marcarTodas} className="text-sm font-bold text-blue-600 dark:text-blue-400 bg-transparent border-none cursor-pointer outline-none hover:underline focus-visible:underline">
+                <Boton variante="texto" tamano="sm" onClick={marcarTodas}>
                   Marcar todas como leídas
-                </button>
+                </Boton>
               )}
             </div>
 

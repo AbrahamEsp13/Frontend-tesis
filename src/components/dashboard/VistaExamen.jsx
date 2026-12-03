@@ -12,6 +12,8 @@ import { formatearReloj } from '../../utils/configuracion';
 import { textoOpcion } from '../../utils/orden';
 import { TIPOS_PREGUNTA, esCorta, esVerdaderoFalso, estaRespondida, fraccionDeAcierto, nombreTipo, tipoDe } from '../../utils/tipos';
 import RespuestaCorta from '../ui/RespuestaCorta';
+import Boton from '../ui/Boton';
+import Insignia from '../ui/Insignia';
 
 /** Indicador del guardado automático de las respuestas en curso. */
 const ESTADOS_GUARDADO = {
@@ -211,17 +213,17 @@ function VistaExamen({
 
           {rol === 'docente' && !modoExamenActivo && (
             <div className="flex items-center gap-3">
-              <button onClick={salirDelExamen} className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold rounded-xl transition-colors outline-none cursor-pointer">
+              <Boton variante="secundario" onClick={salirDelExamen}>
                 Volver
-              </button>
+              </Boton>
               {modoEdicion ? (
-                <button onClick={guardarEdicionEnBackend} className="flex items-center gap-2 px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition-colors shadow-md outline-none cursor-pointer">
-                  <span className="material-symbols-outlined text-[20px]">save</span> Guardar
-                </button>
+                <Boton variante="exito" icono="save" onClick={guardarEdicionEnBackend}>
+                  Guardar
+                </Boton>
               ) : (
-                <button onClick={() => { examenActivo.publicado ? setModalAlertaEdicion(true) : setModoEdicion(true) }} className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors shadow-md outline-none cursor-pointer">
-                  <span className="material-symbols-outlined text-[20px]">edit</span> Editar
-                </button>
+                <Boton icono="edit" onClick={() => { examenActivo.publicado ? setModalAlertaEdicion(true) : setModoEdicion(true) }}>
+                  Editar
+                </Boton>
               )}
             </div>
           )}
@@ -317,13 +319,13 @@ function VistaExamen({
                   </p>
                 )}
                 <div className="mt-4 flex flex-wrap items-start gap-3">
-                <button
+                <Boton
+                  variante="secundario"
+                  icono="arrow_downward"
                   onClick={() => irAPregunta(falladas.find((i) => seguridad[i] === true) ?? falladas[0])}
-                  className="flex items-center gap-1.5 py-2 px-4 bg-white dark:bg-gray-800 border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg font-bold text-sm cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                 >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span>
                   Ver la primera que fallé
-                </button>
+                </Boton>
                 {intentoId && <BotonPracticar intentoId={intentoId} />}
                 </div>
               </>
@@ -331,17 +333,16 @@ function VistaExamen({
           </div>
 
           <div className="flex flex-wrap justify-center gap-4">
-            <button onClick={salirDelExamen} className="px-8 py-3.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-bold rounded-xl transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer text-lg border border-gray-200 dark:border-gray-600">
+            <Boton variante="secundario" tamano="xl" onClick={salirDelExamen}>
               Volver al Inicio
-            </button>
-            <button onClick={reiniciarExamen} className="px-8 py-3.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-bold rounded-xl transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer text-lg border border-gray-200 dark:border-gray-600">
+            </Boton>
+            <Boton variante="secundario" tamano="xl" onClick={reiniciarExamen}>
               Reintentar Examen
-            </button>
+            </Boton>
             {revisarIntento && (
-              <button onClick={revisarIntento} className="flex items-center gap-2 px-8 py-3.5 bg-blue-600 text-white hover:bg-blue-700 font-bold rounded-xl transition-colors shadow-md outline-none focus-visible:ring-2 focus-visible:ring-blue-300 cursor-pointer text-lg">
-                <span className="material-symbols-outlined" aria-hidden="true">fact_check</span>
+              <Boton tamano="xl" icono="fact_check" onClick={revisarIntento}>
                 Revisar en Mis resultados
-              </button>
+              </Boton>
             )}
           </div>
         </div>
@@ -386,11 +387,11 @@ function VistaExamen({
                     </div>
                   ) : (
                     <div className="mb-2">
-                      <span className="inline-block bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold px-2.5 py-1 rounded-full border border-blue-100 dark:border-blue-800">
+                      <Insignia color="azul">
                        {pregunta.puntuacion || 1} {Number(pregunta.puntuacion || 1) === 1 ? 'Punto' : 'Puntos'}
-                      </span>
+                      </Insignia>
                       {tipoDe(pregunta) !== 'opcion_multiple' && (
-                        <span className="inline-block ml-2 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs font-bold px-2.5 py-1 rounded-full">{nombreTipo(pregunta)}</span>
+                        <Insignia className="ml-2">{nombreTipo(pregunta)}</Insignia>
                       )}
                     </div>
                   )}
@@ -411,9 +412,7 @@ function VistaExamen({
               </div>
 
               {modoEdicion && (
-                <button onClick={() => eliminarPregunta(index)} className="w-10 h-10 shrink-0 flex items-center justify-center bg-red-50 dark:bg-red-900/20 text-red-500 hover:bg-red-100 dark:hover:bg-red-900/40 hover:text-red-700 rounded-full cursor-pointer transition-colors outline-none" title="Eliminar pregunta">
-                  <span className="material-symbols-outlined text-[20px]">delete</span>
-                </button>
+                <Boton variante="sutilPeligro" icono="delete" onClick={() => eliminarPregunta(index)} title="Eliminar pregunta" aria-label="Eliminar pregunta" className="shrink-0" />
               )}
             </div>
 
@@ -622,10 +621,9 @@ function VistaExamen({
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             {TIPOS_PREGUNTA.map((tipo) => (
-              <button key={tipo.valor} type="button" onClick={() => agregarPreguntaVacia(tipo.valor)}
-                className="flex items-center gap-1.5 py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:border-blue-400 hover:text-blue-600 font-bold text-sm cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{tipo.icono}</span> {tipo.texto}
-              </button>
+              <Boton key={tipo.valor} variante="secundario" icono={tipo.icono} onClick={() => agregarPreguntaVacia(tipo.valor)}>
+                {tipo.texto}
+              </Boton>
             ))}
           </div>
         </div>
@@ -648,9 +646,18 @@ function VistaExamen({
               </button>
             )}
           </div>
-          <button onClick={intentarEntregarEvaluacion} disabled={entregando} className="w-full max-w-md py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-2xl transition-colors shadow-lg shadow-green-500/30 text-lg outline-none focus-visible:ring-2 focus-visible:ring-green-300 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
-            {entregando ? 'Calificando...' : 'Entregar Evaluación'}
-          </button>
+          <Boton
+            variante="exito"
+            tamano="xl"
+            destacado
+            anchoCompleto
+            onClick={intentarEntregarEvaluacion}
+            cargando={entregando}
+            textoCargando="Calificando..."
+            className="max-w-md"
+          >
+            Entregar Evaluación
+          </Boton>
         </div>
       )}
     </div>

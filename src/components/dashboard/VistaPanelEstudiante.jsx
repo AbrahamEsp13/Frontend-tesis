@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { resumenConfiguracion, textoMotivo } from '../../utils/configuracion';
+import Boton from '../ui/Boton';
+import Tarjeta from '../ui/Tarjeta';
+import Campo from '../ui/Campo';
+import Insignia from '../ui/Insignia';
 
 function UnirseAClase({ unirse }) {
   const [codigo, setCodigo] = useState('');
@@ -16,16 +20,17 @@ function UnirseAClase({ unirse }) {
 
   return (
     <form onSubmit={enviar} className="flex gap-3">
-      <input
+      <Campo
         value={codigo}
         onChange={(e) => setCodigo(e.target.value.toUpperCase())}
         placeholder="Código de la clase"
+        aria-label="Código de la clase"
         maxLength={20}
-        className="flex-1 min-w-0 p-3 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-blue-500 font-mono tracking-widest dark:text-white"
+        className="flex-1 min-w-0 font-mono tracking-widest"
       />
-      <button type="submit" disabled={enviando || !codigo.trim()} className="py-3 px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer border-none outline-none disabled:opacity-50 whitespace-nowrap">
-        {enviando ? 'Uniendo...' : 'Unirme'}
-      </button>
+      <Boton type="submit" disabled={!codigo.trim()} cargando={enviando} textoCargando="Uniendo...">
+        Unirme
+      </Boton>
     </form>
   );
 }
@@ -47,7 +52,7 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
       <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-xl">A continuación encontrarás las evaluaciones que tus docentes publicaron en tus clases. Selecciona una para comenzar. ¡Mucho éxito!</p>
 
       {/* MIS CLASES */}
-      <div className="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-3xl p-6 mb-8 shadow-sm">
+      <Tarjeta className="mb-8">
         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
           <span className="material-symbols-outlined text-blue-500">school</span> Mis clases
         </h3>
@@ -73,21 +78,21 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
             ))}
           </div>
         )}
-      </div>
+      </Tarjeta>
 
       {cargandoHistorial ? (
-        <div className="flex flex-col items-center gap-4 text-gray-500 font-bold p-20 justify-center bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 font-bold p-20 justify-center">
           <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Buscando evaluaciones...
-        </div>
+        </Tarjeta>
       ) : listaHistorial.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 border p-10 rounded-3xl shadow-sm text-center border-gray-100 dark:border-gray-700">
+        <Tarjeta relleno="ninguno" className="p-10 text-center">
           <span className="material-symbols-outlined text-5xl text-gray-300 mb-4 block animate-pulse">inbox</span>
           <p className="text-gray-500 dark:text-gray-400 font-medium m-0 max-w-sm mx-auto">
             {clases.length
               ? 'Tus docentes aún no han publicado evaluaciones en tus clases. Vuelve a intentarlo más tarde.'
               : 'Todavía no perteneces a ninguna clase. Únete con el código que te dé tu docente.'}
           </p>
-        </div>
+        </Tarjeta>
       ) : (
         listaHistorial.map((registro) => (
           <div key={registro.id} id={`evaluacion-${registro.id}`} className={`bg-white dark:bg-gray-800 border p-8 rounded-2xl mb-5 shadow-lg shadow-blue-500/5 transition-transform hover:-translate-y-1 ${registro.id === resaltada ? 'border-blue-500 ring-2 ring-blue-400 dark:border-blue-400' : 'border-blue-100 dark:border-gray-700'}`}>
@@ -96,9 +101,9 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
                 <span className="material-symbols-outlined text-3xl">assignment</span>
                 Evaluación: {registro.nombre_examen || registro.nombre_documento}
               </h3>
-              <span className="bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 px-4 py-2 rounded-full text-sm font-bold border border-blue-100 dark:border-blue-800 whitespace-nowrap">
+              <Insignia color="azul">
                 {registro.preguntas_json.length} Preguntas
-              </span>
+              </Insignia>
             </div>
             {registro.clases?.length > 0 && (
               <p className="text-sm text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1">
@@ -122,9 +127,9 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
                   Tu mejor calificación: <strong className={resultadoDe(registro.id).mejor.calificacion >= 6 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{resultadoDe(registro.id).mejor.calificacion.toFixed(1)}</strong>
                   {' '}· {resultadoDe(registro.id).intentos.length} {resultadoDe(registro.id).intentos.length === 1 ? 'intento' : 'intentos'}
                 </span>
-                <button onClick={verMisResultados} className="ml-auto text-blue-600 dark:text-blue-400 font-bold bg-transparent border-none cursor-pointer outline-none hover:underline">
+                <Boton variante="texto" tamano="sm" onClick={verMisResultados} className="ml-auto">
                   Ver resultados
-                </button>
+                </Boton>
               </div>
             )}
             {registro.mi_estado && !registro.mi_estado.puede_iniciar ? (
@@ -133,10 +138,15 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
                 {textoMotivo(registro.mi_estado.motivo)}
               </p>
             ) : (
-              <button onClick={() => intentarIniciarExamen(registro)} className="w-full py-4 bg-green-600 hover:bg-green-700 text-white border-none rounded-xl cursor-pointer font-bold text-xl shadow-md transition-colors flex justify-center items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-green-300">
-                <span className="material-symbols-outlined text-2xl">{registro.mi_estado?.en_curso ? 'resume' : 'play_circle'}</span>
+              <Boton
+                variante="exito"
+                tamano="xl"
+                anchoCompleto
+                icono={registro.mi_estado?.en_curso ? 'resume' : 'play_circle'}
+                onClick={() => intentarIniciarExamen(registro)}
+              >
                 {registro.mi_estado?.en_curso ? 'Retomar Evaluación' : 'Iniciar Evaluación'}
-              </button>
+              </Boton>
             )}
           </div>
         ))

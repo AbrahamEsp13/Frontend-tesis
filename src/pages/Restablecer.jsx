@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { restablecerPassword, verificarEnlace } from '../api/auth';
+import Boton from '../components/ui/Boton';
 
 const MIN_PASSWORD = 8;
 const campo = 'w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all bg-gray-50 focus:bg-white';
@@ -62,7 +63,7 @@ function Restablecer() {
           <>
             <h1 className="text-2xl font-extrabold text-gray-900 mb-3">Este enlace no sirve</h1>
             <p className="text-gray-600 mb-6" role="alert">{error}</p>
-            <Link to="/?entrar=1" className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl">Ir a iniciar sesión</Link>
+            <Boton como={Link} to="/?entrar=1" tamano="lg">Ir a iniciar sesión</Boton>
           </>
         )}
 
@@ -83,9 +84,9 @@ function Restablecer() {
                 value={confirmacion} onChange={(e) => setConfirmacion(e.target.value)} className={campo} />
             </div>
             {error && <p className="text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl p-3" role="alert">{error}</p>}
-            <button type="submit" disabled={enviando} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-600/30 cursor-pointer disabled:opacity-60">
-              {enviando ? 'Guardando...' : 'Guardar contraseña'}
-            </button>
+            <Boton type="submit" tamano="lg" anchoCompleto destacado cargando={enviando} textoCargando="Guardando...">
+              Guardar contraseña
+            </Boton>
             <p className="text-xs text-gray-500">Al cambiarla se cerrará tu sesión en los demás dispositivos.</p>
           </form>
         )}
@@ -94,7 +95,7 @@ function Restablecer() {
           <>
             <h1 className="text-2xl font-extrabold text-gray-900 mb-3">Contraseña actualizada</h1>
             <p className="text-gray-600 mb-6">Ya puedes iniciar sesión con tu contraseña nueva.</p>
-            <Link to="/?entrar=1" className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl">Iniciar sesión</Link>
+            <Boton como={Link} to="/?entrar=1" tamano="lg">Iniciar sesión</Boton>
           </>
         )}
       </div>

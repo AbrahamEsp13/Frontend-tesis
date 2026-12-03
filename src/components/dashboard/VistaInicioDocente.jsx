@@ -1,18 +1,18 @@
 import React from 'react';
+import Boton from '../ui/Boton';
+import Tarjeta from '../ui/Tarjeta';
 import { APROBATORIA, formatearFecha } from '../../utils/estadisticas';
 
-const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
-const enlace = 'text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline bg-transparent border-none cursor-pointer outline-none p-0 focus-visible:underline';
 const colorNota = (c) => (c >= APROBATORIA ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400');
 
 function Indicador({ icono, valor, etiqueta }) {
   return (
-    <div className={`${tarjeta} p-5`}>
+    <Tarjeta relleno="ninguno" className="p-5">
       <div className="flex items-center gap-2 text-gray-400 dark:text-gray-500 text-xs font-bold uppercase tracking-wider mb-2">
         <span className="material-symbols-outlined text-[18px]">{icono}</span> {etiqueta}
       </div>
       <div className="text-3xl font-black text-gray-900 dark:text-white">{valor}</div>
-    </div>
+    </Tarjeta>
   );
 }
 
@@ -39,11 +39,11 @@ function Pendiente({ icono, color, children, accion }) {
 function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultados, revisarIntento, abrirBorrador, publicar }) {
   if (!resumen) {
     return error ? (
-      <div className={`${tarjeta} p-10 text-center text-red-600 dark:text-red-400 font-bold`}>{error}</div>
+      <Tarjeta relleno="ninguno" className="p-10 text-center text-red-600 dark:text-red-400 font-bold">{error}</Tarjeta>
     ) : (
-      <div className={`${tarjeta} flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20`}>
+      <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
         <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando tu inicio...
-      </div>
+      </Tarjeta>
     );
   }
 
@@ -59,9 +59,9 @@ function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultado
           <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-1">Hola{nombre ? `, ${nombre}` : ''}</h2>
           <p className="text-gray-500 dark:text-gray-400">Esto es lo que pasa en tus clases.</p>
         </div>
-        <button onClick={() => ir('nuevo')} className="flex items-center gap-2 py-3 px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-sm border-none cursor-pointer outline-none transition-colors">
-          <span className="material-symbols-outlined">add_circle</span> Crear cuestionario
-        </button>
+        <Boton icono="add_circle" onClick={() => ir('nuevo')}>
+          Crear cuestionario
+        </Boton>
       </div>
 
       {/* INDICADORES */}
@@ -73,35 +73,35 @@ function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultado
       </div>
 
       {resumen.total_examenes === 0 && clases.length === 0 ? (
-        <div className={`${tarjeta} p-10 text-center`}>
+        <Tarjeta relleno="ninguno" className="p-10 text-center">
           <span className="material-symbols-outlined text-5xl text-blue-500 mb-3">rocket_launch</span>
           <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Empieza en tres pasos</h3>
           <p className="text-gray-500 dark:text-gray-400 max-w-lg mx-auto mb-6">
             Sube un PDF para generar tu primer cuestionario, crea una clase y comparte su código con tus estudiantes. Al publicar el examen eliges las clases que lo verán.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <button onClick={() => ir('nuevo')} className="py-2.5 px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold border-none cursor-pointer outline-none">Crear cuestionario</button>
-            <button onClick={() => ir('clases')} className="py-2.5 px-5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 rounded-xl font-bold border-none cursor-pointer outline-none">Crear una clase</button>
+            <Boton onClick={() => ir('nuevo')}>Crear cuestionario</Boton>
+            <Boton variante="secundario" onClick={() => ir('clases')}>Crear una clase</Boton>
           </div>
-        </div>
+        </Tarjeta>
       ) : (
         <>
           {/* PENDIENTES */}
           {hayPendientes > 0 && (
-            <section className={`${tarjeta} p-6 mb-6`} aria-labelledby="titulo-pendientes">
+            <Tarjeta como="section" className="mb-6" aria-labelledby="titulo-pendientes">
               <h3 id="titulo-pendientes" className="text-xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                 <span className="material-symbols-outlined text-amber-500">task_alt</span> Para atender
               </h3>
               <ul>
                 {sinClase.map((ex) => (
                   <Pendiente key={`sc-${ex.id}`} icono="visibility_off" color="rojo"
-                    accion={<button onClick={() => publicar(ex.id)} className={enlace}>Asignar a una clase</button>}>
+                    accion={<Boton variante="texto" tamano="sm" onClick={() => publicar(ex.id)}>Asignar a una clase</Boton>}>
                     <strong>{ex.nombre_examen}</strong> está publicado pero no está asignado a ninguna clase: ningún estudiante lo ve.
                   </Pendiente>
                 ))}
                 {reportes.map((r) => (
                   <Pendiente key={`r-${r.cuestionario_id}`} icono="flag" color="ambar"
-                    accion={<button onClick={() => verResultados(r.cuestionario_id)} className={enlace}>Revisar</button>}>
+                    accion={<Boton variante="texto" tamano="sm" onClick={() => verResultados(r.cuestionario_id)}>Revisar</Boton>}>
                     {r.reportes === 1 ? '1 pregunta reportada' : `${r.reportes} reportes de preguntas`} en <strong>{r.nombre_examen}</strong>.
                   </Pendiente>
                 ))}
@@ -109,31 +109,31 @@ function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultado
                   <Pendiente key={`b-${ex.id}`} icono="edit_document" color="azul"
                     accion={(
                       <span className="flex gap-4">
-                        <button onClick={() => abrirBorrador(ex.id)} className={enlace}>Revisar</button>
-                        <button onClick={() => publicar(ex.id)} className={enlace}>Publicar</button>
+                        <Boton variante="texto" tamano="sm" onClick={() => abrirBorrador(ex.id)}>Revisar</Boton>
+                        <Boton variante="texto" tamano="sm" onClick={() => publicar(ex.id)}>Publicar</Boton>
                       </span>
                     )}>
                     Borrador: <strong>{ex.nombre_examen}</strong> <span className="text-gray-400">· {ex.num_preguntas} preguntas</span>
                   </Pendiente>
                 ))}
                 {borradores.length > 5 && (
-                  <Pendiente icono="more_horiz" color="gris" accion={<button onClick={() => ir('historial')} className={enlace}>Ver todos</button>}>
+                  <Pendiente icono="more_horiz" color="gris" accion={<Boton variante="texto" tamano="sm" onClick={() => ir('historial')}>Ver todos</Boton>}>
                     Y {borradores.length - 5} borradores más.
                   </Pendiente>
                 )}
                 {clasesVacias.map((c) => (
                   <Pendiente key={`c-${c.id}`} icono="person_add" color="gris"
-                    accion={<button onClick={() => ir('clases')} className={enlace}>Ir a Clases</button>}>
+                    accion={<Boton variante="texto" tamano="sm" onClick={() => ir('clases')}>Ir a Clases</Boton>}>
                     La clase <strong>{c.nombre}</strong> aún no tiene estudiantes. Comparte el código <span className="font-mono font-bold tracking-wider">{c.codigo}</span>.
                   </Pendiente>
                 ))}
               </ul>
-            </section>
+            </Tarjeta>
           )}
 
           <div className="grid lg:grid-cols-2 gap-6">
             {/* ENTREGAS RECIENTES */}
-            <section className={`${tarjeta} p-6`} aria-labelledby="titulo-entregas">
+            <Tarjeta como="section" aria-labelledby="titulo-entregas">
               <h3 id="titulo-entregas" className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
                 <span className="material-symbols-outlined text-blue-500">inbox</span> Entregas recientes
               </h3>
@@ -154,19 +154,19 @@ function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultado
                   ))}
                 </ul>
               )}
-            </section>
+            </Tarjeta>
 
             {/* CLASES */}
-            <section className={`${tarjeta} p-6`} aria-labelledby="titulo-clases">
+            <Tarjeta como="section" aria-labelledby="titulo-clases">
               <div className="flex justify-between items-center mb-4">
                 <h3 id="titulo-clases" className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
                   <span className="material-symbols-outlined text-blue-500">school</span> Tus clases
                 </h3>
-                <button onClick={() => ir('clases')} className={enlace}>Administrar</button>
+                <Boton variante="texto" tamano="sm" onClick={() => ir('clases')}>Administrar</Boton>
               </div>
               {clases.length === 0 ? (
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Aún no tienes clases. <button onClick={() => ir('clases')} className={enlace}>Crea una</button> para que tus estudiantes vean tus exámenes.
+                  Aún no tienes clases. <button onClick={() => ir('clases')} className="font-bold text-blue-600 dark:text-blue-400 hover:underline bg-transparent border-none cursor-pointer outline-none p-0 focus-visible:underline">Crea una</button> para que tus estudiantes vean tus exámenes.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
@@ -194,7 +194,7 @@ function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultado
                   </table>
                 </div>
               )}
-            </section>
+            </Tarjeta>
           </div>
         </>
       )}

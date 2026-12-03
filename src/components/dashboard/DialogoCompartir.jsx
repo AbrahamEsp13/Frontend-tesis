@@ -1,10 +1,8 @@
 import React, { useId, useState } from 'react';
 import Modal from '../ui/Modal';
+import Boton from '../ui/Boton';
+import Campo from '../ui/Campo';
 import { MAX_DESCRIPCION, NIVELES_EDUCATIVOS } from '../../utils/comunidad';
-
-const campo = 'w-full p-3 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-purple-500 dark:text-white';
-const etiqueta = 'block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1';
-const ayuda = 'text-xs text-gray-500 dark:text-gray-400 mt-1';
 
 /**
  * Docente: compartir un examen en la Comunidad (4.4) con su materia, nivel y descripción,
@@ -45,31 +43,24 @@ function DialogoCompartir({ examen, cerrar, compartir, retirar }) {
 
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor={`${id}-materia`} className={etiqueta}>Materia</label>
-              <input id={`${id}-materia`} value={materia} maxLength={80} onChange={(e) => setMateria(e.target.value)} className={campo} placeholder="Ej. Biología" />
-            </div>
-            <div>
-              <label htmlFor={`${id}-nivel`} className={etiqueta}>Nivel educativo</label>
-              <select id={`${id}-nivel`} value={nivel} onChange={(e) => setNivel(e.target.value)} className={`${campo} cursor-pointer`}>
-                <option value="">Sin especificar</option>
-                {NIVELES_EDUCATIVOS.map((n) => <option key={n.valor} value={n.valor}>{n.nombre}</option>)}
-              </select>
-            </div>
+            <Campo id={`${id}-materia`} etiqueta="Materia" value={materia} maxLength={80} onChange={(e) => setMateria(e.target.value)} placeholder="Ej. Biología" />
+            <Campo como="select" id={`${id}-nivel`} etiqueta="Nivel educativo" value={nivel} onChange={(e) => setNivel(e.target.value)}>
+              <option value="">Sin especificar</option>
+              {NIVELES_EDUCATIVOS.map((n) => <option key={n.valor} value={n.valor}>{n.nombre}</option>)}
+            </Campo>
           </div>
-          <div>
-            <label htmlFor={`${id}-descripcion`} className={etiqueta}>Descripción (opcional)</label>
-            <textarea
-              id={`${id}-descripcion`}
-              value={descripcion}
-              maxLength={MAX_DESCRIPCION}
-              rows={3}
-              onChange={(e) => setDescripcion(e.target.value)}
-              className={`${campo} resize-none`}
-              placeholder="Temas que cubre, para qué grupo lo usaste..."
-            />
-            <p className={ayuda}>{descripcion.length} de {MAX_DESCRIPCION} caracteres. Ayuda a que otros lo encuentren en la búsqueda.</p>
-          </div>
+          <Campo
+            como="textarea"
+            id={`${id}-descripcion`}
+            etiqueta="Descripción (opcional)"
+            value={descripcion}
+            maxLength={MAX_DESCRIPCION}
+            rows={3}
+            onChange={(e) => setDescripcion(e.target.value)}
+            className="resize-none"
+            placeholder="Temas que cubre, para qué grupo lo usaste..."
+            ayuda={`${descripcion.length} de ${MAX_DESCRIPCION} caracteres. Ayuda a que otros lo encuentren en la búsqueda.`}
+          />
         </div>
 
         {yaCompartido && (
@@ -78,29 +69,23 @@ function DialogoCompartir({ examen, cerrar, compartir, retirar }) {
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <p className="text-sm text-red-800 dark:text-red-300 m-0 flex-1">Dejará de aparecer para otros docentes. Las copias que ya hicieron se conservan.</p>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setConfirmandoRetiro(false)} className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-bold text-sm cursor-pointer border border-gray-200 dark:border-gray-600">
-                    No
-                  </button>
-                  <button type="button" disabled={enviando} onClick={() => ejecutar(retirar)} className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-sm cursor-pointer border-none disabled:opacity-60">
-                    Sí, retirar
-                  </button>
+                  <Boton variante="secundario" tamano="sm" onClick={() => setConfirmandoRetiro(false)}>No</Boton>
+                  <Boton variante="peligro" tamano="sm" disabled={enviando} onClick={() => ejecutar(retirar)}>Sí, retirar</Boton>
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={() => setConfirmandoRetiro(true)} className="flex items-center gap-2 text-sm font-bold text-red-700 dark:text-red-400 bg-transparent border-none cursor-pointer p-0 outline-none focus-visible:ring-2 focus-visible:ring-red-400 rounded">
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">public_off</span> Retirar de la Comunidad
-              </button>
+              <Boton variante="textoPeligro" tamano="sm" icono="public_off" onClick={() => setConfirmandoRetiro(true)} className="text-sm">
+                Retirar de la Comunidad
+              </Boton>
             )}
           </div>
         )}
 
         <div className="flex gap-3 mt-8">
-          <button type="button" onClick={cerrar} className="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-bold cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
-            Cancelar
-          </button>
-          <button type="submit" disabled={enviando} className="flex-1 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-purple-300 disabled:opacity-60">
-            {enviando ? 'Guardando...' : yaCompartido ? 'Guardar cambios' : 'Compartir'}
-          </button>
+          <Boton variante="secundario" onClick={cerrar} className="flex-1">Cancelar</Boton>
+          <Boton variante="ia" type="submit" cargando={enviando} textoCargando="Guardando..." className="flex-1">
+            {yaCompartido ? 'Guardar cambios' : 'Compartir'}
+          </Boton>
         </div>
       </form>
     </Modal>

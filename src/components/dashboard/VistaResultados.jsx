@@ -6,8 +6,9 @@ import {
 } from '../../utils/estadisticas';
 import { textoMotivo } from '../../utils/reportes';
 import { esCorta } from '../../utils/tipos';
-
-const tarjeta = 'bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors';
+import Boton from '../ui/Boton';
+import Tarjeta from '../ui/Tarjeta';
+import Insignia from '../ui/Insignia';
 
 const colorCalificacion = (c) => (c >= APROBATORIA ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400');
 
@@ -15,26 +16,13 @@ const colorAcierto = (p) => (p >= 70 ? 'bg-green-500' : p >= 40 ? 'bg-yellow-400
 
 function Indicador({ icono, valor, etiqueta, detalle }) {
   return (
-    <div className={`${tarjeta} p-5`}>
+    <Tarjeta relleno="ninguno" className="p-5">
       <div className="flex items-center gap-2 text-gray-400 dark:text-gray-500 text-xs font-bold uppercase tracking-wider mb-2">
         <span className="material-symbols-outlined text-[18px]">{icono}</span> {etiqueta}
       </div>
       <div className="text-3xl font-black text-gray-900 dark:text-white">{valor}</div>
       {detalle && <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">{detalle}</div>}
-    </div>
-  );
-}
-
-function Insignia({ icono, color, children, title }) {
-  const colores = {
-    rojo: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800/50',
-    ambar: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800/50',
-    gris: 'bg-gray-50 text-gray-600 border-gray-200 dark:bg-gray-700/50 dark:text-gray-300 dark:border-gray-600',
-  };
-  return (
-    <span title={title} className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border ${colores[color]}`}>
-      <span className="material-symbols-outlined text-[15px]">{icono}</span> {children}
-    </span>
+    </Tarjeta>
   );
 }
 
@@ -69,14 +57,15 @@ function ListaReportes({ reportes, textoActual, descartar }) {
                 </p>
               )}
             </div>
-            <button
-              type="button"
+            <Boton
+              variante="sutilPeligro"
+              tamano="sm"
               onClick={() => quitar(r.id)}
-              disabled={descartando === r.id}
-              className="text-xs font-bold text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 bg-transparent border-none cursor-pointer outline-none p-0 disabled:opacity-50"
+              cargando={descartando === r.id}
+              textoCargando="Descartando..."
             >
-              {descartando === r.id ? 'Descartando...' : 'Descartar'}
-            </button>
+              Descartar
+            </Boton>
           </li>
         ))}
       </ul>
@@ -119,7 +108,7 @@ function VistaResultados({
   return (
     <div>
       {/* CABECERA */}
-      <div className={`${tarjeta} flex flex-wrap justify-between items-center gap-4 mb-8 p-6`}>
+      <Tarjeta className="flex flex-wrap justify-between items-center gap-4 mb-8">
         <div>
           <button onClick={volver} className="flex items-center gap-1 text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-blue-600 bg-transparent border-none cursor-pointer outline-none p-0 mb-2">
             <span className="material-symbols-outlined text-[18px]">arrow_back</span> Historial
@@ -134,22 +123,22 @@ function VistaResultados({
         </div>
         <div className="flex flex-wrap gap-3">
           {calificarHojas && (
-            <button onClick={calificarHojas} className="flex items-center gap-2 py-3 px-5 bg-white dark:bg-gray-800 border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-xl cursor-pointer font-bold text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-400" title="Lee con la cámara las hojas de respuestas impresas">
-              <span className="material-symbols-outlined text-[19px]" aria-hidden="true">photo_camera</span> Calificar hojas con foto
-            </button>
+            <Boton variante="secundario" icono="photo_camera" onClick={calificarHojas} title="Lee con la cámara las hojas de respuestas impresas">
+              Calificar hojas con foto
+            </Boton>
           )}
-          <button onClick={recargar} disabled={cargando} className="flex items-center gap-2 py-3 px-5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl cursor-pointer font-bold text-sm outline-none disabled:opacity-50">
-            <span className={`material-symbols-outlined text-[19px] ${cargando ? 'animate-spin' : ''}`}>sync</span> Actualizar
-          </button>
-          <button onClick={() => exportarResultadosCSV(examen, intentos, nombreFiltro)} disabled={!intentos.length} className="flex items-center gap-2 py-3 px-5 bg-blue-600 hover:bg-blue-700 text-white border-none rounded-xl cursor-pointer font-bold text-sm outline-none shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
-            <span className="material-symbols-outlined text-[19px]">download</span> Exportar CSV
-          </button>
+          <Boton variante="secundario" icono="sync" onClick={recargar} cargando={cargando}>
+            Actualizar
+          </Boton>
+          <Boton icono="download" onClick={() => exportarResultadosCSV(examen, intentos, nombreFiltro)} disabled={!intentos.length} className="shadow-md">
+            Exportar CSV
+          </Boton>
         </div>
-      </div>
+      </Tarjeta>
 
       {/* RESPUESTAS CORTAS POR CALIFICAR (4.2): la IA no pudo calificarlas */}
       {todosLosIntentos.some((i) => cortasPorRevisar(i) > 0) && (
-        <div className={`${tarjeta} p-5 mb-6 border-l-4 border-l-amber-500`} role="status">
+        <Tarjeta relleno="ninguno" className="p-5 mb-6 border-l-4 border-l-amber-500" role="status">
           <p className="flex items-start gap-2 text-sm text-gray-800 dark:text-gray-100">
             <span className="material-symbols-outlined text-amber-600 dark:text-amber-400" aria-hidden="true">pending</span>
             <span>
@@ -157,7 +146,7 @@ function VistaResultados({
               calificarlas y por ahora valen 0. Ábrelas con <strong>Revisar</strong> en la tabla de estudiantes y califícalas.
             </span>
           </p>
-        </div>
+        </Tarjeta>
       )}
 
       {/* FILTRO POR CLASE */}
@@ -186,13 +175,13 @@ function VistaResultados({
       )}
 
       {cargando && !todosLosIntentos.length ? (
-        <div className={`${tarjeta} flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20`}>
+        <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
           <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando resultados...
-        </div>
+        </Tarjeta>
       ) : error ? (
-        <div className={`${tarjeta} p-10 text-center text-red-600 dark:text-red-400 font-bold`}>{error}</div>
+        <Tarjeta relleno="ninguno" className="p-10 text-center text-red-600 dark:text-red-400 font-bold">{error}</Tarjeta>
       ) : !intentos.length ? (
-        <div className={`${tarjeta} flex flex-col items-center text-center p-16`}>
+        <Tarjeta relleno="ninguno" className="flex flex-col items-center text-center p-16">
           <span className="material-symbols-outlined text-6xl text-gray-300 dark:text-gray-600 mb-4">hourglass_empty</span>
           <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Aún no hay entregas</h3>
           <p className="text-gray-500 dark:text-gray-400 max-w-md">
@@ -202,7 +191,7 @@ function VistaResultados({
               ? 'Cuando tus estudiantes entreguen esta evaluación, verás aquí sus calificaciones.'
               : 'Publica esta evaluación desde tu Historial para que tus estudiantes puedan responderla.'}
           </p>
-        </div>
+        </Tarjeta>
       ) : (
         <>
           {/* INDICADORES */}
@@ -219,7 +208,7 @@ function VistaResultados({
           </div>
 
           {/* POR ESTUDIANTE */}
-          <div className={`${tarjeta} p-6 mb-8`}>
+          <Tarjeta className="mb-8">
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
               <span className="material-symbols-outlined text-blue-500">person</span> Calificaciones por estudiante
             </h3>
@@ -294,10 +283,10 @@ function VistaResultados({
                 </tbody>
               </table>
             </div>
-          </div>
+          </Tarjeta>
 
           {/* POR PREGUNTA */}
-          <div className={`${tarjeta} p-6`}>
+          <Tarjeta>
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
               <span className="material-symbols-outlined text-blue-500">bar_chart</span> Desempeño por pregunta
             </h3>
@@ -328,7 +317,7 @@ function VistaResultados({
                           </Insignia>
                         ))}
                         {reportesPregunta.length > 0 && (
-                          <Insignia icono="flag" color="ambar">
+                          <Insignia icono="flag" color="amarillo">
                             {reportesPregunta.length === 1 ? 'Reportada 1 vez' : `Reportada ${reportesPregunta.length} veces`}
                           </Insignia>
                         )}
@@ -377,21 +366,22 @@ function VistaResultados({
                     )}
                     {editarPregunta && (
                       <div className="flex justify-end mt-3">
-                        <button
-                          type="button"
+                        <Boton
+                          variante="texto"
+                          tamano="sm"
+                          icono="edit"
                           onClick={() => editarPregunta(indice)}
                           title={examen.publicado ? 'Para editarla, primero oculta el examen a los alumnos' : undefined}
-                          className="flex items-center gap-1 text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline bg-transparent border-none cursor-pointer outline-none p-0"
                         >
-                          <span className="material-symbols-outlined text-[18px]">edit</span> Editar esta pregunta
-                        </button>
+                          Editar esta pregunta
+                        </Boton>
                       </div>
                     )}
                   </div>
                 );
               })}
             </div>
-          </div>
+          </Tarjeta>
         </>
       )}
     </div>

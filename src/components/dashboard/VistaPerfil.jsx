@@ -1,6 +1,8 @@
 import { actualizarPerfil } from '../../api/usuarios';
 import React, { useState, useEffect } from 'react';
 import { useSesion } from '../../context/sesion';
+import Tarjeta from '../ui/Tarjeta';
+import Campo from '../ui/Campo';
 
 function VistaPerfil() {
   const { usuario, actualizarUsuario } = useSesion();
@@ -95,7 +97,7 @@ function VistaPerfil() {
 
   return (
     <div className="max-w-4xl mx-auto mt-8">
-      <div className="bg-white dark:bg-gray-800 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+      <Tarjeta relleno="ninguno" className="overflow-hidden">
         
         {/* Cabecera / Banner */}
         <div className="h-40 bg-gradient-to-r from-blue-600 to-indigo-700 relative">
@@ -114,7 +116,7 @@ function VistaPerfil() {
               {modoEdicion && (
                 <>
                   {/* Botón 1: Subir Foto (Derecha) */}
-                  <label className="absolute bottom-0 right-0 bg-blue-600 w-10 h-10 rounded-full flex items-center justify-center text-white border-2 border-white cursor-pointer hover:bg-blue-700 transition-colors shadow-sm z-10 title='Subir foto'">
+                  <label className="absolute bottom-0 right-0 bg-blue-600 w-10 h-10 rounded-full flex items-center justify-center text-white border-2 border-white cursor-pointer hover:bg-blue-700 transition-colors shadow-sm z-10" title="Subir foto">
                     <span className="material-symbols-outlined text-xl">photo_camera</span>
                     <input type="file" accept="image/*" className="hidden" onChange={manejarSubidaFoto} />
                   </label>
@@ -187,65 +189,57 @@ function VistaPerfil() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nombre Completo</label>
-                <input 
-                  type="text" 
-                  value={formData.nombre} 
-                  onChange={(e) => setFormData({...formData, nombre: e.target.value})}
-                  disabled={!modoEdicion}
-                  className="w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800 dark:text-gray-100"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Correo Institucional / Principal</label>
-                <input 
-                  type="email" 
-                  value={usuario.correo} 
-                  disabled={true} 
-                  className="w-full p-3.5 bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl outline-none text-gray-500 dark:text-gray-400 cursor-not-allowed font-medium"
-                />
-              </div>
+              <Campo
+                etiqueta="Nombre Completo"
+                type="text"
+                value={formData.nombre}
+                onChange={(e) => setFormData({...formData, nombre: e.target.value})}
+                disabled={!modoEdicion}
+                className="font-medium"
+              />
+              <Campo
+                etiqueta="Correo Institucional / Principal"
+                type="email"
+                value={usuario.correo}
+                disabled={true}
+                className="font-medium"
+              />
             </div>
 
             <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Institución Educativa</label>
-                <input 
-                  type="text" 
-                  value={formData.institucion} 
-                  onChange={(e) => setFormData({...formData, institucion: e.target.value})}
-                  disabled={!modoEdicion}
-                  placeholder="Ej. Facultad de Ingeniería"
-                  className="w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800 dark:text-gray-100"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{usuario.rol === 'docente' ? 'Especialidad / Departamento' : 'Carrera'}</label>
-                <input 
-                  type="text" 
-                  value={formData.especialidad} 
-                  onChange={(e) => setFormData({...formData, especialidad: e.target.value})}
-                  disabled={!modoEdicion}
-                  placeholder="Ej. Ingeniería en Software"
-                  className="w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed font-medium text-gray-800 dark:text-gray-100"
-                />
-              </div>
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Biografía / Acerca de mí</label>
-              <textarea 
-                value={formData.biografia} 
-                onChange={(e) => setFormData({...formData, biografia: e.target.value})}
+              <Campo
+                etiqueta="Institución Educativa"
+                type="text"
+                value={formData.institucion}
+                onChange={(e) => setFormData({...formData, institucion: e.target.value})}
                 disabled={!modoEdicion}
-                placeholder="Cuenta un poco sobre ti, tus intereses o tu experiencia académica..."
-                className="w-full p-4 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed min-h-[120px] resize-none font-medium text-gray-800 dark:text-gray-100"
+                placeholder="Ej. Facultad de Ingeniería"
+                className="font-medium"
+              />
+              <Campo
+                etiqueta={usuario.rol === 'docente' ? 'Especialidad / Departamento' : 'Carrera'}
+                type="text"
+                value={formData.especialidad}
+                onChange={(e) => setFormData({...formData, especialidad: e.target.value})}
+                disabled={!modoEdicion}
+                placeholder="Ej. Ingeniería en Software"
+                className="font-medium"
               />
             </div>
+
+            <Campo
+              como="textarea"
+              etiqueta="Biografía / Acerca de mí"
+              value={formData.biografia}
+              onChange={(e) => setFormData({...formData, biografia: e.target.value})}
+              disabled={!modoEdicion}
+              placeholder="Cuenta un poco sobre ti, tus intereses o tu experiencia académica..."
+              className="min-h-[120px] resize-none font-medium"
+              classNameContenedor="md:col-span-2"
+            />
           </div>
         </div>
-      </div>
+      </Tarjeta>
     </div>
   );
 }

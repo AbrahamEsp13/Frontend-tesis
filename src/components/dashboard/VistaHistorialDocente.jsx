@@ -5,6 +5,9 @@ import { textoCopias } from '../../utils/comunidad';
 import DialogoConfiguracion from './DialogoConfiguracion';
 import DialogoImprimir from './DialogoImprimir';
 import DialogoCompartir from './DialogoCompartir';
+import Boton from '../ui/Boton';
+import Tarjeta from '../ui/Tarjeta';
+import Insignia from '../ui/Insignia';
 
 function VistaHistorialDocente({
   listaHistorial,
@@ -39,21 +42,21 @@ function VistaHistorialDocente({
         <DialogoConfiguracion examen={configurando} cerrar={() => setConfigurando(null)} alGuardar={alConfigurar} notificar={notificar} />
       )}
       {/* CABECERA PRINCIPAL */}
-      <div className="flex justify-between items-center mb-8 bg-white dark:bg-gray-800 p-6 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors">
+      <Tarjeta className="flex justify-between items-center mb-8">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-1">Historial de Exámenes</h2>
           <p className="text-gray-500 dark:text-gray-400">Administra tus evaluaciones, edítalas y publícalas a tus estudiantes.</p>
         </div>
-        <button onClick={() => setVista('nuevo')} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-7 rounded-2xl shadow-lg shadow-blue-500/30 transition-all cursor-pointer flex items-center gap-2 border-none outline-none text-base">
-          <span className="material-symbols-outlined">add</span> Crear Nuevo
-        </button>
-      </div>
+        <Boton tamano="lg" icono="add" onClick={() => setVista('nuevo')} className="shadow-lg shadow-blue-500/30">
+          Crear Nuevo
+        </Boton>
+      </Tarjeta>
 
       {/* ESTADO DE CARGA */}
       {cargandoHistorial ? (
-        <div className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20 justify-center bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 transition-colors">
+        <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20 justify-center">
           <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando tus documentos...
-        </div>
+        </Tarjeta>
       ) : listaHistorial.map((registro) => (
         
         <div key={registro.id} className={`bg-white dark:bg-gray-800 border ${registro.publicado ? 'border-green-100 dark:border-green-900/30 border-l-4 border-l-green-500' : 'border-yellow-100 dark:border-yellow-900/30 border-l-4 border-l-yellow-400'} p-7 rounded-2xl mb-5 shadow-sm hover:shadow-md transition-all`}>
@@ -63,19 +66,19 @@ function VistaHistorialDocente({
               <span className="material-symbols-outlined text-blue-500 dark:text-blue-400">quiz</span> {registro.nombre_examen || "Examen sin título"}
             </h3>
             
-            <span className={`text-xs px-3.5 py-2 rounded-full font-bold flex items-center gap-1.5 border whitespace-nowrap ${registro.publicado ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800' : 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border-yellow-200 dark:border-yellow-800'}`}>
-              {registro.publicado ? <><span className="material-symbols-outlined text-[15px]">check_circle</span> Publicado</> : <><span className="material-symbols-outlined text-[15px]">edit_document</span> Borrador</>}
-            </span>
+            <Insignia color={registro.publicado ? 'verde' : 'amarillo'} icono={registro.publicado ? 'check_circle' : 'edit_document'}>
+              {registro.publicado ? 'Publicado' : 'Borrador'}
+            </Insignia>
           </div>
           
           <div className="text-sm text-gray-500 dark:text-gray-400 mb-6 flex flex-wrap items-center gap-4">
-            <span className="flex items-center gap-1.5 bg-gray-50 dark:bg-gray-700/50 px-3 py-1 rounded-lg border border-gray-100 dark:border-gray-600 font-medium text-gray-700 dark:text-gray-300">
-              <span className="material-symbols-outlined text-[18px]">category</span> {registro.materia || 'Materia General'}
-            </span>
+            <Insignia forma="etiqueta" icono="category">
+              {registro.materia || 'Materia General'}
+            </Insignia>
             {buscarComplejidad(registro.complejidad) && (
-              <span className="flex items-center gap-1.5 bg-gray-50 dark:bg-gray-700/50 px-3 py-1 rounded-lg border border-gray-100 dark:border-gray-600 font-medium text-gray-700 dark:text-gray-300" title={buscarComplejidad(registro.complejidad).descripcion}>
-                <span className="material-symbols-outlined text-[18px]">{buscarComplejidad(registro.complejidad).icono}</span> {buscarComplejidad(registro.complejidad).nombre}
-              </span>
+              <Insignia forma="etiqueta" icono={buscarComplejidad(registro.complejidad).icono} title={buscarComplejidad(registro.complejidad).descripcion}>
+                {buscarComplejidad(registro.complejidad).nombre}
+              </Insignia>
             )}
             <span className="flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[18px]">calendar_today</span> {new Date(registro.fecha_creacion).toLocaleDateString()}
@@ -84,25 +87,25 @@ function VistaHistorialDocente({
               <span className="material-symbols-outlined text-[18px] text-gray-400 dark:text-gray-500">picture_as_pdf</span> Archivo base: {registro.nombre_documento}
             </span>
             {resumenConfiguracion(registro).map((chip) => (
-              <span key={chip.texto} className="flex items-center gap-1.5 bg-blue-50 dark:bg-blue-900/20 px-3 py-1 rounded-lg border border-blue-100 dark:border-blue-800 font-medium text-blue-800 dark:text-blue-300">
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{chip.icono}</span> {chip.texto}
-              </span>
+              <Insignia key={chip.texto} color="azul" forma="etiqueta" icono={chip.icono}>
+                {chip.texto}
+              </Insignia>
             ))}
           </div>
 
           <div className="flex gap-3.5 flex-wrap items-center bg-gray-50/50 dark:bg-gray-900/50 p-3.5 rounded-xl border border-gray-100 dark:border-gray-700">
-            <button onClick={() => iniciarExamen(registro)} className="flex items-center gap-2 py-2.5 px-4.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:border-gray-400 dark:hover:border-gray-500 rounded-lg cursor-pointer font-bold transition-colors shadow-sm text-sm outline-none">
-              <span className="material-symbols-outlined text-[19px]">visibility</span> Vista Previa
-            </button>
-            <button onClick={() => setImprimiendo(registro)} className="flex items-center gap-2 py-2.5 px-4.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:border-gray-400 dark:hover:border-gray-500 rounded-lg cursor-pointer font-bold transition-colors shadow-sm text-sm outline-none">
-              <span className="material-symbols-outlined text-[19px]">print</span> Imprimir / Exportar
-            </button>
-            <button onClick={() => verResultados(registro.id)} className="flex items-center gap-2 py-2.5 px-4.5 bg-white dark:bg-gray-800 border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg cursor-pointer font-bold transition-colors shadow-sm text-sm outline-none">
-              <span className="material-symbols-outlined text-[19px]">monitoring</span> Resultados
-            </button>
-            <button onClick={() => setConfigurando(registro)} className="flex items-center gap-2 py-2.5 px-4.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:border-gray-400 dark:hover:border-gray-500 rounded-lg cursor-pointer font-bold transition-colors shadow-sm text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-400" title="Fecha límite, tiempo, intentos y respuestas">
-              <span className="material-symbols-outlined text-[19px]">tune</span> Configurar
-            </button>
+            <Boton variante="secundario" icono="visibility" onClick={() => iniciarExamen(registro)}>
+              Vista Previa
+            </Boton>
+            <Boton variante="secundario" icono="print" onClick={() => setImprimiendo(registro)}>
+              Imprimir / Exportar
+            </Boton>
+            <Boton variante="secundario" icono="monitoring" onClick={() => verResultados(registro.id)}>
+              Resultados
+            </Boton>
+            <Boton variante="secundario" icono="tune" onClick={() => setConfigurando(registro)} title="Fecha límite, tiempo, intentos y respuestas">
+              Configurar
+            </Boton>
             
             <div className="flex-1"></div> 
 
@@ -112,9 +115,9 @@ function VistaHistorialDocente({
                 {registro.veces_clonado > 0 && <span className="font-medium">· {textoCopias(registro.veces_clonado)}</span>}
               </button>
             ) : (
-              <button onClick={() => setCompartiendo(registro)} className="flex items-center gap-2.5 py-2.5 px-4 bg-white dark:bg-gray-800 border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-lg cursor-pointer font-bold transition-colors shadow-sm text-sm outline-none focus-visible:ring-2 focus-visible:ring-purple-400">
-                <span className="material-symbols-outlined text-[19px]">share</span> Compartir a Comunidad
-              </button>
+              <Boton variante="contornoIa" icono="share" onClick={() => setCompartiendo(registro)}>
+                Compartir a Comunidad
+              </Boton>
             )}
 
             {registro.publicado ? (
@@ -122,14 +125,12 @@ function VistaHistorialDocente({
                 <span className="material-symbols-outlined text-[19px]">visibility_off</span> Ocultar a Alumnos
               </button>
             ) : (
-              <button onClick={() => abrirModalPublicar(registro.id)} className="flex items-center gap-2.5 py-2.5 px-5 bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 rounded-lg cursor-pointer font-bold transition-colors shadow-sm text-sm outline-none">
-                <span className="material-symbols-outlined text-[19px]">rocket_launch</span> Publicar a Alumnos
-              </button>
+              <Boton icono="rocket_launch" onClick={() => abrirModalPublicar(registro.id)}>
+                Publicar a Alumnos
+              </Boton>
             )}
             
-            <button onClick={() => eliminarExamen(registro.id)} className="flex items-center gap-2.5 py-2.5 px-4 bg-transparent text-gray-300 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 border-none rounded-lg cursor-pointer transition-colors outline-none" title="Eliminar">
-              <span className="material-symbols-outlined text-[20px]">delete</span>
-            </button>
+            <Boton variante="sutilPeligro" icono="delete" onClick={() => eliminarExamen(registro.id)} title="Eliminar" aria-label="Eliminar" />
           </div>
         </div>
       ))}

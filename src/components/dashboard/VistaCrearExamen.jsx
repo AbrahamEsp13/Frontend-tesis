@@ -1,6 +1,9 @@
 import React from 'react';
 import { COMPLEJIDADES } from '../../utils/complejidad';
 import { TIPOS_PREGUNTA } from '../../utils/tipos';
+import Boton from '../ui/Boton';
+import Insignia from '../ui/Insignia';
+import { Etiqueta } from '../ui/Campo';
 
 function VistaCrearExamen({
   nombreExamen, setNombreExamen,
@@ -87,8 +90,9 @@ function VistaCrearExamen({
           {/* FILA 1: Nombre y Materia */}
           <div className="flex flex-col sm:flex-row gap-5">
             <div className="flex-1">
-              <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nombre del Examen</label>
+              <Etiqueta htmlFor="crear-nombre">Nombre del Examen</Etiqueta>
               <input 
+                id="crear-nombre"
                 type="text" 
                 value={nombreExamen}
                 onChange={(e) => setNombreExamen(e.target.value)}
@@ -97,8 +101,9 @@ function VistaCrearExamen({
               />
             </div>
             <div className="flex-1">
-              <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Materia</label>
+              <Etiqueta htmlFor="crear-materia">Materia</Etiqueta>
               <select 
+                id="crear-materia"
                 value={materia}
                 onChange={(e) => setMateria(e.target.value)}
                 className="w-full p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl outline-none focus:border-blue-500 dark:focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 transition-all font-medium text-gray-900 dark:text-white cursor-pointer"
@@ -113,10 +118,11 @@ function VistaCrearExamen({
 
           {/* FILA 2: Input Numérico de Preguntas */}
           <div>
-            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Cantidad de preguntas a generar:</label>
+            <Etiqueta htmlFor="crear-cantidad">Cantidad de preguntas a generar:</Etiqueta>
             <div className="flex flex-wrap sm:flex-nowrap items-center gap-4">
               <div className="flex items-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl w-48 sm:w-52 focus-within:ring-2 focus-within:ring-blue-500 dark:focus-within:ring-blue-500/50 focus-within:border-blue-500 transition-all shrink-0 overflow-hidden">
                 <input 
+                  id="crear-cantidad"
                   type="number" 
                   min="1" 
                   max="15" 
@@ -162,7 +168,7 @@ function VistaCrearExamen({
           {/* FILA 2.6: Tipos de pregunta (4.2) */}
           {alternarTipo && (
             <fieldset>
-              <legend className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Tipos de pregunta:</legend>
+              <Etiqueta como="legend">Tipos de pregunta:</Etiqueta>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {TIPOS_PREGUNTA.map((tipo) => {
                   const activo = tipos.includes(tipo.valor);
@@ -193,17 +199,13 @@ function VistaCrearExamen({
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2 truncate max-w-[280px]">{archivo.name}</h3>
                 
-                <p className="text-sm font-bold text-blue-700 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-900/50 px-4 py-1.5 rounded-full mb-8 border border-blue-200 dark:border-blue-800">
+                <Insignia color="azul" className="mb-8">
                   {(archivo.size / (1024 * 1024)).toFixed(2)} MB
-                </p>
+                </Insignia>
 
-                <button 
-                  onClick={() => setArchivo(null)} 
-                  className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-gray-700 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700 dark:hover:text-red-300 font-bold rounded-xl transition-colors shadow-sm border border-red-100 dark:border-gray-600 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-xl">delete</span>
+                <Boton variante="textoPeligro" icono="delete" onClick={() => setArchivo(null)}>
                   Quitar archivo
-                </button>
+                </Boton>
               </div>
             ) : (
               <>
@@ -234,19 +236,19 @@ function VistaCrearExamen({
             )}
           </div>
 
-          <button 
-            onClick={generarCuestionario} 
-            disabled={cargando || sinCreditos || !archivo || !nombreExamen.trim() || !materia} 
-            className={`w-full py-5 text-white font-bold rounded-2xl transition-all shadow-lg flex justify-center items-center gap-3 text-lg outline-none mt-2 ${
-              (cargando || sinCreditos || !archivo || !nombreExamen.trim() || !materia) ? 'bg-gray-400 dark:bg-gray-700 dark:text-gray-500 cursor-not-allowed shadow-none' : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 hover:shadow-blue-500/30 cursor-pointer'
-            }`}
+          <Boton
+            tamano="lg"
+            anchoCompleto
+            icono="auto_awesome"
+            onClick={generarCuestionario}
+            disabled={sinCreditos || !archivo || !nombreExamen.trim() || !materia}
+            cargando={cargando}
+            textoCargando="Analizando estructura..."
+            destacado
+            className="py-5 mt-2"
           >
-            {cargando ? (
-              <><span className="material-symbols-outlined animate-spin text-2xl">sync</span> Analizando estructura...</>
-            ) : (
-              <><span className="material-symbols-outlined text-2xl">auto_awesome</span> Generar Examen</>
-            )}
-          </button>
+            Generar Examen
+          </Boton>
         </div>
       </div>
     </div>

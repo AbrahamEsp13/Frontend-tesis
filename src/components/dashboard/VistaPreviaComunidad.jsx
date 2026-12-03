@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useState } from 'react';
 import Modal from '../ui/Modal';
+import Boton from '../ui/Boton';
 import { ElegirEstrellas, PromedioEstrellas } from '../ui/Estrellas';
 import { valorarExamenComunidad, verExamenComunidad } from '../../api/cuestionarios';
 import { buscarComplejidad } from '../../utils/complejidad';
@@ -55,9 +56,7 @@ function VistaPreviaComunidad({ tarjeta, cerrar, clonar, alValorar }) {
       <div onKeyDown={(e) => { if (e.key === 'Escape') cerrar(); }}>
         <div className="flex items-start justify-between gap-4 mb-2">
           <h3 id={`${id}-titulo`} className="text-2xl font-bold text-gray-900 dark:text-white m-0">{tarjeta.nombre_examen}</h3>
-          <button type="button" onClick={cerrar} aria-label="Cerrar" className="p-1 rounded-lg bg-transparent border-none cursor-pointer text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
-            <span className="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
+          <Boton variante="sutil" icono="close" onClick={cerrar} aria-label="Cerrar" className="shrink-0" />
         </div>
         <p className="text-sm text-gray-500 dark:text-gray-400 m-0 mb-3">
           Por {tarjeta.autor} · {[tarjeta.materia, nivel, complejidad?.nombre].filter(Boolean).join(' · ') || 'Sin materia'} · {tarjeta.num_preguntas} preguntas
@@ -118,13 +117,10 @@ function VistaPreviaComunidad({ tarjeta, cerrar, clonar, alValorar }) {
         )}
 
         <div className="flex gap-3 mt-8">
-          <button type="button" onClick={cerrar} className="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-bold cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
-            Cerrar
-          </button>
-          <button type="button" onClick={guardarCopia} disabled={clonando} className="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-60 flex items-center justify-center gap-2">
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">content_copy</span>
-            {clonando ? 'Guardando...' : 'Guardar una copia'}
-          </button>
+          <Boton variante="secundario" onClick={cerrar} className="flex-1">Cerrar</Boton>
+          <Boton icono="content_copy" onClick={guardarCopia} cargando={clonando} textoCargando="Guardando..." className="flex-1">
+            Guardar una copia
+          </Boton>
         </div>
       </div>
     </Modal>

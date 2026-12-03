@@ -1,7 +1,6 @@
 import React from 'react';
 import Notificaciones from './Notificaciones';
-
-const botonIcono = 'w-11 h-11 flex items-center justify-center rounded-full text-gray-500 dark:text-gray-300 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-blue-400';
+import Boton from '../ui/Boton';
 const opcionMenu = 'w-full text-left px-5 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors font-medium cursor-pointer flex items-center gap-3 border-none bg-transparent outline-none focus-visible:bg-gray-100 dark:focus-visible:bg-gray-700';
 
 function Navbar({
@@ -28,9 +27,7 @@ function Navbar({
     <nav className={`fixed top-0 left-0 right-0 h-16 ${modoExamenActivo ? 'bg-white dark:bg-gray-900' : 'bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800'} z-50 flex items-center justify-between px-4 md:px-8`}>
       <div className="flex items-center gap-2">
         {!modoExamenActivo && abrirMenuMovil && (
-          <button type="button" onClick={abrirMenuMovil} aria-label="Abrir menú" className={`${botonIcono} md:hidden`}>
-            <span className="material-symbols-outlined">menu</span>
-          </button>
+          <Boton variante="sutil" tamano="lg" icono="menu" onClick={abrirMenuMovil} aria-label="Abrir menú" className="md:hidden" />
         )}
         <button
           type="button"
@@ -54,9 +51,7 @@ function Navbar({
               abrir={abrirNotificacion}
             />
           )}
-          <button type="button" aria-label="Ayuda" className={`${botonIcono} hidden sm:flex`}>
-            <span className="material-symbols-outlined">help</span>
-          </button>
+          <Boton variante="sutil" tamano="lg" icono="help" aria-label="Ayuda" className="max-sm:hidden" />
 
           <div className="relative">
             <button

@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { guardarPreferenciasNotificaciones } from '../../api/notificaciones';
 import Dialogo from '../ui/Dialogo';
+import Boton from '../ui/Boton';
+import Tarjeta from '../ui/Tarjeta';
+import Campo from '../ui/Campo';
 import * as apiUsuarios from '../../api/usuarios';
 import { useSesion } from '../../context/sesion';
 import { COMPLEJIDADES, COMPLEJIDAD_PREDETERMINADA } from '../../utils/complejidad';
@@ -64,9 +67,9 @@ function PreferenciasIA({ usuario, notificar }) {
         </p>
       </div>
 
-      <button onClick={guardar} disabled={enviando || elegida === guardada} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors cursor-pointer outline-none border-none disabled:opacity-50 disabled:cursor-not-allowed">
-        {enviando ? 'Guardando...' : elegida === guardada ? 'Guardado' : 'Guardar preferencias'}
-      </button>
+      <Boton onClick={guardar} disabled={elegida === guardada} cargando={enviando} textoCargando="Guardando...">
+        {elegida === guardada ? 'Guardado' : 'Guardar preferencias'}
+      </Boton>
 
       <CalidadGenerador />
     </div>
@@ -74,7 +77,6 @@ function PreferenciasIA({ usuario, notificar }) {
 }
 
 const MIN_PASSWORD = 8;
-const campoPassword = 'w-full p-3.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-blue-500 dark:text-white';
 
 function CambiarPassword({ usuario, notificar }) {
   const [actual, setActual] = useState('');
@@ -105,22 +107,13 @@ function CambiarPassword({ usuario, notificar }) {
 
   return (
     <form onSubmit={enviar} className="space-y-5 max-w-md">
-      <div>
-        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Contraseña actual</label>
-        <input type="password" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} className={campoPassword} />
-      </div>
-      <div>
-        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nueva contraseña</label>
-        <input type="password" autoComplete="new-password" placeholder={`Mínimo ${MIN_PASSWORD} caracteres`} value={nueva} onChange={(e) => setNueva(e.target.value)} className={campoPassword} />
-      </div>
-      <div>
-        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Confirmar nueva contraseña</label>
-        <input type="password" autoComplete="new-password" value={confirmacion} onChange={(e) => setConfirmacion(e.target.value)} className={campoPassword} />
-      </div>
+      <Campo etiqueta="Contraseña actual" type="password" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} />
+      <Campo etiqueta="Nueva contraseña" type="password" autoComplete="new-password" placeholder={`Mínimo ${MIN_PASSWORD} caracteres`} value={nueva} onChange={(e) => setNueva(e.target.value)} />
+      <Campo etiqueta="Confirmar nueva contraseña" type="password" autoComplete="new-password" value={confirmacion} onChange={(e) => setConfirmacion(e.target.value)} />
       {error && <p className="text-sm text-red-600 dark:text-red-400 font-medium">{error}</p>}
-      <button type="submit" disabled={!listo || enviando} className="px-6 py-3 bg-gray-800 hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 text-white font-bold rounded-xl transition-colors cursor-pointer outline-none border-none disabled:opacity-50 disabled:cursor-not-allowed">
-        {enviando ? 'Actualizando...' : 'Actualizar Contraseña'}
-      </button>
+      <Boton type="submit" tamano="lg" disabled={!listo} cargando={enviando} textoCargando="Actualizando...">
+        Actualizar Contraseña
+      </Boton>
     </form>
   );
 }
@@ -154,9 +147,9 @@ function EliminarCuenta({ usuario, notificar, alEliminar }) {
     <div className="mt-12 pt-8 border-t border-red-100 dark:border-red-900/30">
       <h4 className="font-bold text-red-600 dark:text-red-400 mb-2">Zona de Peligro</h4>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Se borrarán tu cuenta y {queSeBorra}. No hay vuelta atrás.</p>
-      <button onClick={() => setAbierto(true)} className="px-6 py-3 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-red-600 dark:text-red-400 font-bold rounded-xl transition-colors cursor-pointer border border-red-200 dark:border-red-800/50 outline-none">
+      <Boton variante="textoPeligro" onClick={() => setAbierto(true)}>
         Eliminar cuenta permanentemente
-      </button>
+      </Boton>
 
       <Dialogo
         abierto={abierto}
@@ -169,14 +162,14 @@ function EliminarCuenta({ usuario, notificar, alEliminar }) {
         onCancelar={cerrar}
       >
         <span className="block mb-4">Se borrarán tu cuenta y {queSeBorra}. <strong className="text-gray-700 dark:text-gray-200">No se puede deshacer.</strong></span>
-        <input
+        <Campo
           type="password"
           autoComplete="current-password"
           placeholder="Escribe tu contraseña para confirmar"
+          aria-label="Contraseña"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') eliminar(); }}
-          className="w-full p-3 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:border-red-500 text-gray-900 dark:text-white"
         />
       </Dialogo>
     </div>
@@ -299,7 +292,7 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
 
       {/* ÁREA DE CONTENIDO */}
       <div className="w-full md:w-3/4">
-        <div className="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 min-h-[400px]">
+        <Tarjeta relleno="lg" className="min-h-[400px]">
           
           {/* --- PESTAÑA: APARIENCIA --- */}
           {pestanaActiva === 'apariencia' && (
@@ -362,7 +355,7 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
             </div>
           )}
 
-        </div>
+        </Tarjeta>
       </div>
     </div>
   );
