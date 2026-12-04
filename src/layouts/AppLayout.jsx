@@ -89,6 +89,7 @@ function AppLayout() {
   const [modalConfirmarInicio, setModalConfirmarInicio] = useState({ abierto: false, registro: null });
   const [modalAdvertenciaSalida, setModalAdvertenciaSalida] = useState(false);
   const [modalConfirmarEntrega, setModalConfirmarEntrega] = useState(false);
+  const [marcadasAlEntregar, setMarcadasAlEntregar] = useState(0);
   const [modalConfirmarReinicio, setModalConfirmarReinicio] = useState(false);
 
   // 5.9: los avisos de éxito salen en una esquina y se cierran solos (components/ui/Avisos)
@@ -259,11 +260,13 @@ function AppLayout() {
   };
 
   // --- INTENTO (ESTUDIANTE) ---
-  const intentarEntregarEvaluacion = () => {
+  /** marcadas (5.12): cuántas preguntas dejó marcadas para revisar; se le recuerda antes de entregar. */
+  const intentarEntregarEvaluacion = (marcadas = 0) => {
     if (!todasRespondidas(examenActivo.preguntas_json, intento.respuestas)) {
       notificar('Evaluación Incompleta', 'Por favor responde todas las preguntas antes de entregar tu examen.', 'warning');
       return;
     }
+    setMarcadasAlEntregar(Number.isInteger(marcadas) ? marcadas : 0);
     setModalConfirmarEntrega(true);
   };
 
@@ -438,6 +441,12 @@ function AppLayout() {
         onConfirmar={confirmarEntregaExamen}
         onCancelar={() => setModalConfirmarEntrega(false)}
       >
+        {marcadasAlEntregar > 0 && (
+          <span className="flex items-start justify-center gap-1.5 mb-3 font-bold text-amber-800 dark:text-amber-300">
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+            {marcadasAlEntregar === 1 ? 'Dejaste 1 pregunta marcada para revisar.' : `Dejaste ${marcadasAlEntregar} preguntas marcadas para revisar.`}
+          </span>
+        )}
         Una vez que entregues, el examen será calificado automáticamente y <strong className="text-gray-700 dark:text-gray-200">no podrás cambiar tus respuestas</strong>.
       </Dialogo>
 

@@ -388,6 +388,7 @@ export function RutaExamen() {
       moverPregunta={editor.moverPregunta}
       duplicarPregunta={editor.duplicarPregunta}
       deshacer={editor.deshacerCambio}
+      claveMarcas={intento.inicio?.inicio_id ?? null}
       ultimoCambio={editor.ultimoCambio}
       guardarEdicionEnBackend={editor.guardar}
       intentarEntregarEvaluacion={intentarEntregarEvaluacion}

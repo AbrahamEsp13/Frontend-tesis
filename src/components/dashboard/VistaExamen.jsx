@@ -14,6 +14,8 @@ import { TIPOS_PREGUNTA, esCorta, esVerdaderoFalso, estaRespondida, fraccionDeAc
 import RespuestaCorta from '../ui/RespuestaCorta';
 import Boton from '../ui/Boton';
 import Insignia from '../ui/Insignia';
+import MapaPreguntas from './MapaPreguntas';
+import { borrarMarcas, guardarMarcas, leerMarcas } from '../../utils/marcas';
 
 /** Indicador del guardado automático de las respuestas en curso. */
 const ESTADOS_GUARDADO = {
@@ -80,6 +82,7 @@ function VistaExamen({
   duplicarPregunta,
   deshacer,
   ultimoCambio = null, // descripción del último cambio que se puede deshacer
+  claveMarcas = null, // 5.12 (estudiante): id del inicio, para recordar las marcas "para revisar" en este navegador
 }) {
   // --- 5.11: ARRASTRAR PARA REORDENAR ---
   const [agarrada, setAgarrada] = useState(null); // la tarjeta se vuelve arrastrable solo desde su agarradera
@@ -195,6 +198,18 @@ function VistaExamen({
   useEffect(() => { alAgotarse.current = entregarPorTiempo; });
   useEffect(() => { if (agotado) alAgotarse.current?.(); }, [agotado]);
   const pocoTiempo = restante !== null && restante <= 60;
+
+  // --- 5.12: MARCAR PARA REVISAR DESPUÉS (solo del estudiante; no va al servidor) ---
+  const [marcadas, setMarcadas] = useState(() => new Set(leerMarcas(claveMarcas)));
+  const alternarMarca = (indice) => setMarcadas((actuales) => {
+    const nuevas = new Set(actuales);
+    if (nuevas.has(indice)) nuevas.delete(indice);
+    else nuevas.add(indice);
+    guardarMarcas(claveMarcas, [...nuevas].sort((a, b) => a - b));
+    return nuevas;
+  });
+  useEffect(() => { if (examenTerminado) borrarMarcas(claveMarcas); }, [examenTerminado, claveMarcas]);
+  const primeraMarcada = preguntas.findIndex((_, i) => marcadas.has(i));
 
   const nRespondidas = preguntas.filter((_, i) => estaRespondida(respuestasUsuario[i])).length;
   const primeraSinResponder = preguntas.findIndex((_, i) => !estaRespondida(respuestasUsuario[i]));
@@ -430,7 +445,7 @@ function VistaExamen({
             } : undefined}
             onDrop={modoEdicion && arrastrando !== null ? (e) => { e.preventDefault(); soltar(); } : undefined}
             onDragEnd={modoEdicion ? terminarArrastre : undefined}
-            className={`relative scroll-mt-24 outline-none ${arrastrando === index ? 'opacity-50' : ''} ${respondiendo && actual === index ? 'ring-2 ring-marca-200 dark:ring-marca-900' : ''} bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-8 border ${conCorreccion ? (fraccion(pregunta, index) >= 1 ? 'border-green-200 dark:border-green-800 shadow-sm' : 'border-red-200 dark:border-red-800 shadow-sm') : 'border-gray-100 dark:border-gray-700 shadow-sm'}`}>
+            className={`relative scroll-mt-24 outline-none ${arrastrando === index ? 'opacity-50' : ''} ${respondiendo && actual === index ? 'ring-2 ring-marca-200 dark:ring-marca-900' : ''} bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-8 border ${conCorreccion ? (fraccion(pregunta, index) >= 1 ? 'border-green-200 dark:border-green-800 shadow-sm' : 'border-red-200 dark:border-red-800 shadow-sm') : respondiendo && marcadas.has(index) ? 'border-amber-300 dark:border-amber-700 shadow-sm' : 'border-gray-100 dark:border-gray-700 shadow-sm'}`}>
             
             {/* Dónde caerá la pregunta que se arrastra */}
             {destino?.indice === index && arrastrando !== null && arrastrando !== index && (
@@ -512,6 +527,21 @@ function VistaExamen({
                   )}
                   <Boton variante="sutilPeligro" icono="delete" onClick={() => eliminarPregunta(index)} title="Eliminar pregunta" aria-label={`Eliminar la pregunta ${index + 1}`} />
                 </div>
+              )}
+              {respondiendo && (
+                <button
+                  type="button"
+                  onClick={() => alternarMarca(index)}
+                  aria-pressed={marcadas.has(index)}
+                  aria-label={`Marcar la pregunta ${index + 1} para revisar después`}
+                  title="Una marca solo para ti: no cambia tu calificación"
+                  className={`shrink-0 flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg border text-xs font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${marcadas.has(index)
+                    ? 'bg-amber-100 dark:bg-amber-900/40 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200'
+                    : 'bg-transparent border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 hover:border-gray-300'}`}
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{marcadas.has(index) ? 'flag' : 'outlined_flag'}</span>
+                  <span className="hidden sm:inline">{marcadas.has(index) ? 'Para revisar' : 'Revisar después'}</span>
+                </button>
               )}
             </div>
 
@@ -745,13 +775,28 @@ function VistaExamen({
                 Ir a la pregunta {primeraSinResponder + 1}
               </button>
             )}
+            {primeraSinResponder < 0 && primeraMarcada >= 0 && (
+              <button
+                type="button"
+                onClick={() => irAPregunta(primeraMarcada)}
+                className="py-1.5 px-3 rounded-lg border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/30 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                Revisar la pregunta {primeraMarcada + 1}
+              </button>
+            )}
           </div>
+          {/* Fuera de la región aria-live: el panel no se anuncia entero */}
+          <MapaPreguntas
+            estados={preguntas.map((_, i) => ({ respondida: estaRespondida(respuestasUsuario[i]), marcada: marcadas.has(i) }))}
+            actual={actual}
+            irA={irAPregunta}
+          />
           <Boton
             variante="exito"
             tamano="xl"
             destacado
             anchoCompleto
-            onClick={intentarEntregarEvaluacion}
+            onClick={() => intentarEntregarEvaluacion(marcadas.size)}
             cargando={entregando}
             textoCargando="Calificando..."
             className="max-w-md"
