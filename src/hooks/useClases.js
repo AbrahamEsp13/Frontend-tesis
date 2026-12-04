@@ -107,8 +107,13 @@ export function useDetalleClase({ claseId, notificar, alCambiar }) {
     ejecutar(() => api.regenerarCodigo(claseId), 'No se pudo generar un código nuevo');
   const editar = (datos) =>
     ejecutar(() => api.editarClase(claseId, datos), 'No se pudo guardar la clase');
+  // 5.13: números de lista (los lee la calificación con foto)
+  const cambiarNumero = (estudianteId, numero) =>
+    ejecutar(() => api.cambiarNumerosLista(claseId, { [estudianteId]: numero }), 'No se pudo cambiar el número de lista');
+  const numerarAlfabeticamente = () =>
+    ejecutar(() => api.numerarAlfabeticamente(claseId), 'No se pudo numerar la lista');
 
-  return { detalle, cargando, asignar, quitarExamen, quitarEstudiante, regenerarCodigo, editar };
+  return { detalle, cargando, asignar, quitarExamen, quitarEstudiante, regenerarCodigo, editar, cambiarNumero, numerarAlfabeticamente };
 }
 
 export default useClases;

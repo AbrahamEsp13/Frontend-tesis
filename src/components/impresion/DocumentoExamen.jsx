@@ -4,8 +4,8 @@ import { puntosDePregunta } from '../../utils/calificar';
 import { textoPaginas } from '../../utils/fuente';
 import { letra, letraCorrecta, opcionesSinLetra } from '../../utils/exportarExamen';
 import {
-  ALTO_FILA, ANCHO, DIAMETRO, FILAS_POR_COLUMNA, LETRAS_VERSION, MARCA, MARCA_GRANDE, MARGEN_ARRIBA,
-  VERSION_PASO, VERSION_X, VERSION_Y, X_PRIMER_CIRCULO, disposicionHoja,
+  ALTO_FILA, ANCHO, DIAMETRO, FILAS_POR_COLUMNA, FIRMA, LETRAS_VERSION, MARCA, MARCA_GRANDE, MARGEN_ARRIBA,
+  NUMERO_PASO, NUMERO_X, NUMERO_Y, VERSION_PASO, VERSION_X, VERSION_Y, X_PRIMER_CIRCULO, disposicionHoja,
 } from '../../utils/hojaRespuestas';
 import { esCorta } from '../../utils/tipos';
 import {
@@ -132,14 +132,34 @@ function HojaRespuestasLegible({ geometria, version, totalVersiones }) {
   const mm = (valor) => `${valor}mm`;
   return (
     <>
-      <p data-bloque className="text-[9.5pt] mb-[4mm]">
-        Rellena por completo el círculo de la respuesta que elijas, con pluma o lápiz oscuro. Si te equivocas, borra bien.
-        No escribas ni dobles la hoja dentro del recuadro.
+      <p data-bloque className="text-[9pt] leading-snug mb-[3mm]">
+        Rellena tu <strong>número de lista</strong> (decenas y unidades: el 7 es 0 y 7) y el círculo de cada respuesta, por completo
+        y con pluma o lápiz oscuro. Si te equivocas, borra bien. No escribas ni dobles la hoja dentro del recuadro.
       </p>
       <div data-bloque className="relative mx-auto" style={{ width: mm(ANCHO), height: mm(geometria.alto), breakInside: 'avoid' }}>
         {marcas.map((m, i) => (
           <span key={i} className="absolute bg-black" style={{ left: mm(m.x), top: mm(m.y), width: mm(m.lado), height: mm(m.lado) }}></span>
         ))}
+        {/* 5.13: firma de esta disposición (el lector distingue las hojas impresas antes) */}
+        <span className="absolute bg-black" style={{ left: mm(FIRMA[0]), top: mm(FIRMA[1]), width: mm(FIRMA[2] - FIRMA[0]), height: mm(FIRMA[3] - FIRMA[1]) }}></span>
+        {/* 5.13: número de lista, que rellena el alumno (la foto lo reconoce) */}
+        {NUMERO_Y.map((y, k) => (
+          <React.Fragment key={y}>
+            <span className="absolute text-right font-bold text-[8pt] leading-none" style={{ left: mm(NUMERO_X - 26), width: mm(21), top: mm(y - 1.4) }}>
+              {k === 0 ? 'Decenas' : 'Unidades'}
+            </span>
+            {Array.from({ length: 10 }, (_, d) => (
+              <span key={d} className="absolute rounded-full border border-black flex items-center justify-center text-[6.5pt] font-bold"
+                style={{ left: mm(NUMERO_X + d * NUMERO_PASO - DIAMETRO / 2), top: mm(y - DIAMETRO / 2), width: mm(DIAMETRO), height: mm(DIAMETRO),
+                  color: '#c0c0c0', boxSizing: 'border-box' }}>
+                {d}
+              </span>
+            ))}
+          </React.Fragment>
+        ))}
+        <span className="absolute text-[7.5pt] leading-none whitespace-nowrap" style={{ left: mm(NUMERO_X + 10 * NUMERO_PASO - 1.5), top: mm(NUMERO_Y[1] - 1.3) }}>
+          Número de lista
+        </span>
         {/* 2.6: la versión, ya rellena (la lee la foto); no la debe tocar el alumno */}
         {version && (
           <>

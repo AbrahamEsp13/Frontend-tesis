@@ -1,6 +1,7 @@
 import React from 'react';
 import { puntosDePregunta } from '../../utils/calificar';
 import { CAMPOS_ALUMNO, HOJA_BLANCA } from '../../utils/formatos';
+import { disposicionHoja } from '../../utils/hojaRespuestas';
 
 // Todo lo impreso usa colores fijos (sin variantes dark:): la hoja siempre es blanca.
 
@@ -44,8 +45,12 @@ function EncabezadoHoja({ formato, examen, docente, variante = 'examen' }) {
   const total = (examen.preguntas_json ?? []).reduce((suma, p) => suma + puntosDePregunta(p), 0);
 
   const paraDocente = variante === 'clave' || variante === 'clave_compacta';
+  // 5.13: en la hoja que se lee con foto el número de lista se rellena en círculos; no se escribe arriba
+  const conCirculos = variante === 'respuestas' &&
+    disposicionHoja((examen.preguntas_json ?? []).map((p) => (p.opciones || []).length)) !== null;
   const campos = paraDocente ? [] : CAMPOS_ALUMNO.filter((c) =>
-    (datos.campos ?? []).includes(c.valor) && (variante === 'examen' || CAMPOS_HOJA_RESPUESTAS.includes(c.valor)));
+    (datos.campos ?? []).includes(c.valor) && (variante === 'examen' || CAMPOS_HOJA_RESPUESTAS.includes(c.valor)) &&
+    !(conCirculos && c.valor === 'numero_lista'));
 
   // 2.6: con versiones impresas, cada hoja dice la suya
   const titulo = [examen.nombre_examen || examen.nombre_documento, examen.version && `Versión ${examen.version}`].filter(Boolean).join(' · ');
@@ -60,27 +65,34 @@ function EncabezadoHoja({ formato, examen, docente, variante = 'examen' }) {
     mostrar.puntos && `Valor: ${total} ${total === 1 ? 'punto' : 'puntos'}`,
   ].filter(Boolean);
 
+  // 5.13: en la hoja de respuestas el encabezado es compacto, para que el recuadro (que se lee con la foto)
+  // quepa entero en la misma hoja aun con logos
+  const compacto = variante === 'respuestas';
+  const logo = compacto ? 'h-[13mm]' : 'h-[24mm]';
+
   return (
-    <header className="text-gray-900 mb-[6mm]">
+    <header className={`text-gray-900 ${compacto ? 'mb-[3mm]' : 'mb-[6mm]'}`}>
       {hayEscuela && (
-        <div className="grid grid-cols-[28mm_1fr_28mm] items-center gap-[4mm] pb-[3mm] mb-[3mm] border-b-2 border-gray-900">
-          <div className="h-[24mm] flex items-center justify-start">
+        <div className={`grid items-center gap-[4mm] border-b-2 border-gray-900 ${compacto ? 'grid-cols-[18mm_1fr_18mm] pb-[1.5mm] mb-[2mm]' : 'grid-cols-[28mm_1fr_28mm] pb-[3mm] mb-[3mm]'}`}>
+          <div className={`${logo} flex items-center justify-start`}>
             {logoIzquierdo && <img src={logoIzquierdo} alt="" className="max-h-full max-w-full object-contain" />}
           </div>
           <div className="text-center leading-tight">
             {datos.escuela && <p className="text-[13pt] font-bold uppercase">{datos.escuela}</p>}
             {lineas.map((linea) => <p key={linea} className="text-[9.5pt]">{linea}</p>)}
           </div>
-          <div className="h-[24mm] flex items-center justify-end">
+          <div className={`${logo} flex items-center justify-end`}>
             {logoDerecho && <img src={logoDerecho} alt="" className="max-h-full max-w-full object-contain" />}
           </div>
         </div>
       )}
 
       {(mostrar.titulo || subtitulo) && (
-        <p className="text-[14pt] font-bold text-center leading-snug">
+        <p className={`font-bold text-center leading-snug ${compacto ? 'text-[12pt]' : 'text-[14pt]'}`}>
           {mostrar.titulo !== false && titulo}
-          {subtitulo && <span className="block text-[11pt] font-semibold">{subtitulo}</span>}
+          {subtitulo && (compacto
+            ? <span className="text-[10pt] font-semibold">{mostrar.titulo !== false && titulo ? ' · ' : ''}{subtitulo}</span>
+            : <span className="block text-[11pt] font-semibold">{subtitulo}</span>)}
         </p>
       )}
       {detalles.length > 0 && <p className="text-[9.5pt] text-center text-gray-700 mt-[1mm]">{detalles.join('   ·   ')}</p>}
@@ -88,7 +100,7 @@ function EncabezadoHoja({ formato, examen, docente, variante = 'examen' }) {
       {/* En la hoja de respuestas los datos van en un renglón compacto (5.4): así el encabezado y
           el recuadro de 20 renglones caben en la misma hoja */}
       {campos.length > 0 && (variante === 'respuestas' ? (
-        <div className="flex flex-wrap items-end gap-x-[5mm] gap-y-[2.5mm] mt-[4mm] text-[10pt]">
+        <div className="flex flex-wrap items-end gap-x-[5mm] gap-y-[2.5mm] mt-[2.5mm] text-[10pt]">
           {campos.map((campo) => <CampoAlumno key={campo.valor} campo={campo} compacto />)}
         </div>
       ) : (

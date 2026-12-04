@@ -32,6 +32,14 @@ export const quitarEstudiante = (claseId, estudianteId) =>
   request(`/api/clases/${claseId}/estudiantes/${estudianteId}`, { method: 'DELETE' });
 
 /** Estudiante. Devuelve { mensaje, clase }. */
+/** 5.13: cambia números de lista: { id del estudiante: número (1 a 99) o null }. Devuelve el detalle. */
+export const cambiarNumerosLista = (claseId, numeros) =>
+  request(`/api/clases/${claseId}/numeros`, { method: 'PUT', body: { numeros } });
+
+/** 5.13: numera la lista por orden alfabético. Devuelve el detalle. */
+export const numerarAlfabeticamente = (claseId) =>
+  request(`/api/clases/${claseId}/numeros/alfabetico`, { method: 'POST' });
+
 export const unirseAClase = (codigo) =>
   request('/api/clases/unirse', { method: 'POST', body: { codigo } });
 
