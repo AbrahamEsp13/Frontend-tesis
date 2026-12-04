@@ -101,7 +101,7 @@ export const guardarBorrador = (inicioId, { respuestas, seguridad }, { keepalive
  * Docente: fecha límite (ISO), tiempo límite (minutos), intentos máximos (null = sin límite) y
  * cuándo ve el estudiante las respuestas. Devuelve { configuracion }.
  */
-export const configurarCuestionario = (id, { fechaLimite, tiempoLimite, intentosMaximos, mostrarRespuestas, barajarPreguntas = false, barajarOpciones = false, preguntasEquivalentes = false }) =>
+export const configurarCuestionario = (id, { fechaLimite, tiempoLimite, intentosMaximos, mostrarRespuestas, barajarPreguntas = false, barajarOpciones = false, preguntasEquivalentes = false, guiaEstudio = false }) =>
   request(`/api/cuestionarios/${id}/configuracion`, {
     method: 'PUT',
     body: {
@@ -109,6 +109,7 @@ export const configurarCuestionario = (id, { fechaLimite, tiempoLimite, intentos
       intentos_maximos: intentosMaximos, mostrar_respuestas: mostrarRespuestas,
       barajar_preguntas: barajarPreguntas, barajar_opciones: barajarOpciones,
       preguntas_equivalentes: preguntasEquivalentes,
+      guia_estudio: guiaEstudio, // 6.3
     },
   });
 

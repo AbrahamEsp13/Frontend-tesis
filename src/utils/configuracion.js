@@ -36,7 +36,7 @@ export function formatearReloj(totalSegundos) {
 /** ¿Tiene algún límite o cambia cuándo se ven las respuestas? */
 export const tieneConfiguracion = (config) =>
   !!config && (config.fecha_limite || config.tiempo_limite || config.intentos_maximos
-    || config.barajar_preguntas || config.barajar_opciones
+    || config.barajar_preguntas || config.barajar_opciones || config.guia_estudio
     || (config.mostrar_respuestas && config.mostrar_respuestas !== 'al_entregar'));
 
 /**

@@ -58,7 +58,7 @@ function UnirseAClase({ unirse }) {
   );
 }
 
-function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarIniciarExamen, clases, cargandoClases, unirse, salir, misResultados = [], verMisResultados, irARepaso }) {
+function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarIniciarExamen, clases, cargandoClases, unirse, salir, misResultados = [], verMisResultados, irARepaso, irAGuia }) {
   const [confirmarSalida, setConfirmarSalida] = useState(null);
   const resultadoDe = (examenId) => misResultados.find((g) => g.cuestionarioId === examenId);
 
@@ -141,6 +141,14 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
                     <span className="material-symbols-outlined text-[18px] text-marca-600 dark:text-marca-400" aria-hidden="true">{chip.icono}</span> {chip.texto}
                   </span>
                 ))}
+              </div>
+            )}
+            {/* 6.3: guía de estudio, si el docente la activó */}
+            {registro.configuracion?.guia_estudio && irAGuia && (
+              <div className="mb-4">
+                <Boton variante="secundario" tamano="sm" icono="menu_book" onClick={() => irAGuia(registro.id)}>
+                  Guía de estudio
+                </Boton>
               </div>
             )}
             {resultadoDe(registro.id) && (

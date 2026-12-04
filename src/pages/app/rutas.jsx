@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Navigate, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useSesion } from '../../context/sesion';
-import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente, rutaCalificarHojas } from '../../rutas';
+import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente, rutaCalificarHojas, rutaGuia } from '../../rutas';
 import { usePractica } from '../../hooks/usePractica';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { useResultados } from '../../hooks/useResultados';
@@ -26,6 +26,7 @@ import VistaMisResultados from '../../components/dashboard/VistaMisResultados';
 import VistaRevisionIntento from '../../components/dashboard/VistaRevisionIntento';
 import VistaPractica from '../../components/dashboard/VistaPractica';
 import VistaRepaso from '../../components/dashboard/VistaRepaso';
+import VistaGuia from '../../components/dashboard/VistaGuia';
 import { useRepaso } from '../../hooks/useRepaso';
 import VistaFormatos from '../../components/dashboard/VistaFormatos';
 import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
@@ -275,6 +276,7 @@ export function RutaMisEvaluaciones() {
       misResultados={porExamen}
       verMisResultados={() => navigate(RUTAS.mis_resultados)}
       irARepaso={() => navigate(RUTAS.repaso)}
+      irAGuia={(examenId) => navigate(rutaGuia(examenId))}
       intentarIniciarExamen={(registro) => setModalConfirmarInicio({ abierto: true, registro })}
     />
   );
@@ -285,6 +287,23 @@ export function RutaRepaso() {
   const navigate = useNavigate();
   const repaso = useRepaso();
   return <VistaRepaso {...repaso} irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)} />;
+}
+
+/** 6.3 Guía de estudio: el estudiante (si el docente la activó) o el docente (vista previa). */
+export function RutaGuia() {
+  const { id } = useParams();
+  const { rol } = useSesion();
+  const navigate = useNavigate();
+  const esDocente = rol === 'docente';
+  return (
+    <VistaGuia
+      key={id}
+      examenId={id}
+      esDocente={esDocente}
+      volver={() => navigate(esDocente ? RUTAS.historial : RUTAS.panel_estudiante)}
+      textoVolver={esDocente ? 'Historial de exámenes' : 'Mis evaluaciones'}
+    />
+  );
 }
 
 export function RutaMisResultados() {
