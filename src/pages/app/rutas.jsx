@@ -304,6 +304,7 @@ export function RutaRevisionPropia() {
       textoVolver="Mis Resultados"
       reportar={reportarPregunta}
       practicar
+      tutor
     />
   );
 }

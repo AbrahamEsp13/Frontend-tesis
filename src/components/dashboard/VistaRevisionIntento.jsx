@@ -4,6 +4,7 @@ import { puntosDePregunta } from '../../utils/calificar';
 import FuenteDocumento from '../ui/FuenteDocumento';
 import { EtiquetaSeguridad } from '../ui/SeguridadRespuesta';
 import ReportarPregunta from './ReportarPregunta';
+import TutorPregunta from './TutorPregunta';
 import BotonPracticar from '../ui/BotonPracticar';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { enOrdenDelIntento, fuePresentada, textoOpcion } from '../../utils/orden';
@@ -11,8 +12,8 @@ import { esCorta, fraccionDeAcierto, fraccionEnIntento } from '../../utils/tipos
 import RespuestaCorta from '../ui/RespuestaCorta';
 import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
-
 import { EsqueletoPagina } from '../ui/Esqueleto';
+
 const PUNTAJES = [{ valor: 0, texto: '0' }, { valor: 0.5, texto: '½' }, { valor: 1, texto: '1' }];
 
 /** Docente: cambia la calificación de una respuesta corta (la de la IA o la que quedó pendiente). */
@@ -53,9 +54,10 @@ function CorregirCorta({ corta, corregir }) {
  * Revisión de solo lectura de un intento entregado: respuestas elegidas, clave y retroalimentación.
  * `reportar(intentoId, { pregunta, motivo, comentario })`: solo el estudiante (muestra "Reportar pregunta").
  * `practicar`: solo el estudiante; muestra "Practicar lo que fallé" si falló alguna pregunta.
+ * `tutor`: solo el estudiante; "¿Por qué?" en cada pregunta (6.1), si el docente muestra las respuestas.
  * `corregirCorta(indice, puntaje)`: solo el docente; califica o corrige una respuesta corta (4.2).
  */
-function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, corregirCorta }) {
+function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, tutor = false, corregirCorta }) {
   if (error) {
     return (
       <Tarjeta relleno="ninguno" className="p-10 text-center">
@@ -225,6 +227,11 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
                 </div>
               )}
               {visibles && <FuenteDocumento fuente={pregunta.fuente} fallo={!acerto} className="mt-3" />}
+              {tutor && visibles && (
+                <div className="mt-3">
+                  <TutorPregunta intentoId={intento.id} indice={indice} corta={esCorta(pregunta)} acerto={acerto} />
+                </div>
+              )}
               {reportar && (
                 <div className="mt-3">
                   <ReportarPregunta
