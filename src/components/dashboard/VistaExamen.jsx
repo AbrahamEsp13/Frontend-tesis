@@ -75,7 +75,52 @@ function VistaExamen({
   textoSinCorreccion = '',
   fueraDeTiempo = false,
   estadoGuardado = null, // borrador en el servidor: 'pendiente' | 'guardando' | 'guardado' | 'error'
+  // 5.11 (docente, en edición): ordenar, duplicar y deshacer
+  moverPregunta,
+  duplicarPregunta,
+  deshacer,
+  ultimoCambio = null, // descripción del último cambio que se puede deshacer
 }) {
+  // --- 5.11: ARRASTRAR PARA REORDENAR ---
+  const [agarrada, setAgarrada] = useState(null); // la tarjeta se vuelve arrastrable solo desde su agarradera
+  const [arrastrando, setArrastrando] = useState(null);
+  const [destino, setDestino] = useState(null); // { indice, despues }
+  const [avisoOrden, setAvisoOrden] = useState('');
+  const terminarArrastre = () => { setAgarrada(null); setArrastrando(null); setDestino(null); };
+  const mover = (desde, hasta) => {
+    moverPregunta(desde, hasta);
+    setAvisoOrden(`Pregunta ${desde + 1} movida a la posición ${hasta + 1}.`);
+  };
+  const soltar = () => {
+    if (arrastrando !== null && destino) {
+      let hasta = destino.indice + (destino.despues ? 1 : 0);
+      if (arrastrando < hasta) hasta -= 1;
+      if (hasta !== arrastrando) mover(arrastrando, hasta);
+    }
+    terminarArrastre();
+  };
+
+  // Si se suelta el puntero sin arrastrar (aunque sea fuera de la agarradera), la tarjeta deja de ser arrastrable
+  useEffect(() => {
+    if (agarrada === null || arrastrando !== null) return undefined;
+    const soltarAgarradera = () => setAgarrada(null);
+    window.addEventListener('pointerup', soltarAgarradera);
+    return () => window.removeEventListener('pointerup', soltarAgarradera);
+  }, [agarrada, arrastrando]);
+
+  // Ctrl+Z (o Cmd+Z) deshace el último cambio, salvo dentro de un campo de texto (ahí deshace lo escrito)
+  useEffect(() => {
+    if (!modoEdicion || !deshacer) return undefined;
+    const alTeclear = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
+      const destinoTecla = e.target;
+      if (destinoTecla.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      e.preventDefault();
+      deshacer();
+    };
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [modoEdicion, deshacer]);
 
   // --- 2.6: VERSIONES EQUIVALENTES (docente, vista previa) ---
   const revisaVersiones = rol === 'docente' && !modoEdicion && !examenTerminado && !modoExamenActivo && !!adoptarVariantes;
@@ -216,6 +261,17 @@ function VistaExamen({
               <Boton variante="secundario" onClick={salirDelExamen}>
                 Volver
               </Boton>
+              {modoEdicion && deshacer && (
+                <Boton
+                  variante="secundario"
+                  icono="undo"
+                  onClick={deshacer}
+                  disabled={!ultimoCambio}
+                  title={ultimoCambio ? `Deshacer: ${ultimoCambio} (Ctrl+Z)` : 'No hay cambios para deshacer'}
+                >
+                  Deshacer
+                </Boton>
+              )}
               {modoEdicion ? (
                 <Boton variante="exito" icono="save" onClick={guardarEdicionEnBackend}>
                   Guardar
@@ -350,16 +406,36 @@ function VistaExamen({
 
       {/* LISTA DE PREGUNTAS */}
       <div className={`space-y-6 ${respondiendo ? 'pb-40 sm:pb-32' : 'pb-20'}`}>
+        {/* 5.11: se anuncia a dónde se movió una pregunta */}
+        {modoEdicion && <p className="sr-only" aria-live="polite">{avisoOrden}</p>}
         {preguntas.map((pregunta, index) => (
           <section
-            key={index}
+            key={pregunta.id ?? pregunta._clave ?? index} // por id: al reordenar, cada tarjeta conserva su estado
             id={`pregunta-${index}`}
             tabIndex={-1}
             aria-labelledby={`enunciado-${index}`}
             onFocusCapture={() => setActual(index)}
             onPointerDown={() => setActual(index)}
-            className={`scroll-mt-24 outline-none ${respondiendo && actual === index ? 'ring-2 ring-marca-200 dark:ring-marca-900' : ''} bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-8 border ${conCorreccion ? (fraccion(pregunta, index) >= 1 ? 'border-green-200 dark:border-green-800 shadow-sm' : 'border-red-200 dark:border-red-800 shadow-sm') : 'border-gray-100 dark:border-gray-700 shadow-sm'}`}>
+            draggable={modoEdicion && agarrada === index}
+            onDragStart={modoEdicion ? (e) => {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', String(index));
+              setArrastrando(index);
+            } : undefined}
+            onDragOver={modoEdicion && arrastrando !== null ? (e) => {
+              e.preventDefault();
+              const caja = e.currentTarget.getBoundingClientRect();
+              const despues = e.clientY > caja.top + caja.height / 2;
+              if (destino?.indice !== index || destino?.despues !== despues) setDestino({ indice: index, despues });
+            } : undefined}
+            onDrop={modoEdicion && arrastrando !== null ? (e) => { e.preventDefault(); soltar(); } : undefined}
+            onDragEnd={modoEdicion ? terminarArrastre : undefined}
+            className={`relative scroll-mt-24 outline-none ${arrastrando === index ? 'opacity-50' : ''} ${respondiendo && actual === index ? 'ring-2 ring-marca-200 dark:ring-marca-900' : ''} bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-8 border ${conCorreccion ? (fraccion(pregunta, index) >= 1 ? 'border-green-200 dark:border-green-800 shadow-sm' : 'border-red-200 dark:border-red-800 shadow-sm') : 'border-gray-100 dark:border-gray-700 shadow-sm'}`}>
             
+            {/* Dónde caerá la pregunta que se arrastra */}
+            {destino?.indice === index && arrastrando !== null && arrastrando !== index && (
+              <div aria-hidden="true" className={`absolute left-4 right-4 h-1 rounded-full bg-marca-500 ${destino.despues ? '-bottom-[14px]' : '-top-[14px]'}`} />
+            )}
             <div className="flex justify-between items-start mb-6 gap-3 sm:gap-4">
               <div className="flex gap-3 sm:gap-4 w-full min-w-0">
                 <div aria-hidden="true" className="w-10 h-10 shrink-0 bg-marca-100 dark:bg-marca-900/40 text-marca-700 dark:text-marca-300 rounded-full flex items-center justify-center font-bold text-lg">
@@ -412,7 +488,30 @@ function VistaExamen({
               </div>
 
               {modoEdicion && (
-                <Boton variante="sutilPeligro" icono="delete" onClick={() => eliminarPregunta(index)} title="Eliminar pregunta" aria-label="Eliminar pregunta" className="shrink-0" />
+                <div className="shrink-0 flex flex-col sm:flex-row items-center gap-1">
+                  {moverPregunta && (
+                    <>
+                      <span
+                        className="hidden sm:flex w-9 h-9 items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-grab active:cursor-grabbing touch-none"
+                        title="Arrastra para mover la pregunta"
+                        aria-hidden="true"
+                        onPointerDown={() => setAgarrada(index)}
+                        onPointerUp={() => setAgarrada(null)}
+                      >
+                        <span className="material-symbols-outlined">drag_indicator</span>
+                      </span>
+                      <Boton variante="sutil" icono="arrow_upward" onClick={() => mover(index, index - 1)} disabled={index === 0}
+                        title="Subir" aria-label={`Subir la pregunta ${index + 1}`} />
+                      <Boton variante="sutil" icono="arrow_downward" onClick={() => mover(index, index + 1)} disabled={index === preguntas.length - 1}
+                        title="Bajar" aria-label={`Bajar la pregunta ${index + 1}`} />
+                    </>
+                  )}
+                  {duplicarPregunta && (
+                    <Boton variante="sutil" icono="content_copy" onClick={() => duplicarPregunta(index)}
+                      title="Duplicar" aria-label={`Duplicar la pregunta ${index + 1}`} />
+                  )}
+                  <Boton variante="sutilPeligro" icono="delete" onClick={() => eliminarPregunta(index)} title="Eliminar pregunta" aria-label={`Eliminar la pregunta ${index + 1}`} />
+                </div>
               )}
             </div>
 

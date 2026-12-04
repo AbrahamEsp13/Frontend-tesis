@@ -385,6 +385,10 @@ export function RutaExamen() {
       adoptarVariantes={editor.adoptarVariantes}
       notificar={notificar}
       agregarPreguntaVacia={editor.agregarPregunta}
+      moverPregunta={editor.moverPregunta}
+      duplicarPregunta={editor.duplicarPregunta}
+      deshacer={editor.deshacerCambio}
+      ultimoCambio={editor.ultimoCambio}
       guardarEdicionEnBackend={editor.guardar}
       intentarEntregarEvaluacion={intentarEntregarEvaluacion}
       salirDelExamen={salirDelExamen}
