@@ -18,6 +18,7 @@ import {
   ACOMODOS_OPCIONES, COLUMNAS_PREGUNTAS, LETRAS, claveConteo, disenoGuardado, guardarDiseno,
 } from '../../utils/impresion';
 
+import { Esqueleto, EsqueletoRenglones } from '../ui/Esqueleto';
 const CANTIDADES = [1, 2, 3, 4];
 const SIN_VERSIONES = { cantidad: 1, barajar_preguntas: true, barajar_opciones: true, equivalentes: false };
 
@@ -65,6 +66,21 @@ function OpcionesDiseno({ titulo, opciones, valor, elegir, paginas }) {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/** Miniaturas de los formatos mientras cargan (5.8). */
+function EsqueletoFormatos() {
+  return (
+    <div role="status" aria-live="polite" className="flex gap-3 overflow-hidden pb-2">
+      <span className="sr-only">Cargando tus formatos...</span>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="shrink-0 p-2 rounded-xl border-2 border-gray-200 dark:border-gray-700">
+          <Esqueleto className="w-[190px] h-[105px]" />
+          <Esqueleto className="mt-1.5 h-3 w-24" />
+        </div>
+      ))}
     </div>
   );
 }
@@ -204,7 +220,7 @@ function DialogoImprimir({ examen, cerrar }) {
             </Boton>
           </div>
           {cargando ? (
-            <p className="text-sm text-gray-500 dark:text-gray-400">Cargando tus formatos...</p>
+            <EsqueletoFormatos />
           ) : (
             <div className="flex gap-3 overflow-x-auto pb-2">
               {opciones.map((op) => {
@@ -273,7 +289,7 @@ function DialogoImprimir({ examen, cerrar }) {
           <fieldset className="mb-5 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
             <legend className="text-sm font-bold text-gray-700 dark:text-gray-200 px-1">Preguntas a imprimir</legend>
             {!impresas ? (
-              <p className="text-sm text-gray-500 dark:text-gray-400">Cargando...</p>
+              <EsqueletoRenglones texto="Cargando las preguntas..." renglones={1} />
             ) : (
               <SeleccionPreguntas preguntas={preguntas} seleccion={seleccion} alCambiar={setSeleccion} />
             )}
@@ -284,7 +300,7 @@ function DialogoImprimir({ examen, cerrar }) {
         <fieldset className="mb-5 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
           <legend className="text-sm font-bold text-gray-700 dark:text-gray-200 px-1">Versiones</legend>
           {!impresas ? (
-            <p className="text-sm text-gray-500 dark:text-gray-400">Cargando las versiones...</p>
+            <EsqueletoRenglones texto="Cargando las versiones..." renglones={1} />
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2 mb-3" role="radiogroup" aria-label="Número de versiones">

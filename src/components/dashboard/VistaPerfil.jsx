@@ -4,6 +4,7 @@ import { useSesion } from '../../context/sesion';
 import Tarjeta from '../ui/Tarjeta';
 import Campo from '../ui/Campo';
 
+import { EsqueletoPagina } from '../ui/Esqueleto';
 function VistaPerfil() {
   const { usuario, actualizarUsuario } = useSesion();
   const [modoEdicion, setModoEdicion] = useState(false);
@@ -88,10 +89,7 @@ function VistaPerfil() {
 
   if (!usuario) {
     return (
-      <div className="flex justify-center items-center h-64 mt-10">
-        <span className="material-symbols-outlined animate-spin text-4xl text-marca-600">sync</span>
-        <p className="ml-3 text-gray-500 font-bold">Cargando perfil...</p>
-      </div>
+      <EsqueletoPagina texto="Cargando perfil..." bloques={1} className="max-w-3xl mx-auto" />
     );
   }
 

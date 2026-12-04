@@ -6,6 +6,7 @@ import Tarjeta from '../ui/Tarjeta';
 import Campo from '../ui/Campo';
 import Insignia from '../ui/Insignia';
 
+import { EsqueletoLista } from '../ui/Esqueleto';
 function UnirseAClase({ unirse }) {
   const [codigo, setCodigo] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -81,9 +82,7 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
       </Tarjeta>
 
       {cargandoHistorial ? (
-        <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 font-bold p-20 justify-center">
-          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Buscando evaluaciones...
-        </Tarjeta>
+        <EsqueletoLista texto="Buscando evaluaciones..." />
       ) : listaHistorial.length === 0 ? (
         <Tarjeta relleno="ninguno" className="p-10 text-center">
           <span className="material-symbols-outlined text-5xl text-gray-300 mb-4 block animate-pulse">inbox</span>

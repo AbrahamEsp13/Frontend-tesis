@@ -9,6 +9,7 @@ import { COMPLEJIDADES, buscarComplejidad } from '../../utils/complejidad';
 import { NIVELES_EDUCATIVOS, ORDENES_COMUNIDAD, nombreNivel, textoCopias } from '../../utils/comunidad';
 import { TIPOS_PREGUNTA } from '../../utils/tipos';
 
+import { EsqueletoLista } from '../ui/Esqueleto';
 const FILTROS_VACIOS = { materia: '', nivel: '', complejidad: '' };
 const ESPERA_BUSQUEDA_MS = 300;
 
@@ -126,9 +127,7 @@ function VistaComunidad({ clonarCuestionario }) {
             <p className="text-red-600 dark:text-red-400 font-bold m-0" role="alert">{error}</p>
           </div>
         ) : cargando && resultado.data.length === 0 ? (
-          <Tarjeta relleno="ninguno" className="flex items-center gap-3 text-gray-500 dark:text-gray-400 font-bold p-16 justify-center">
-            <span className="material-symbols-outlined animate-spin text-marca-600" aria-hidden="true">sync</span> Cargando la Comunidad...
-          </Tarjeta>
+          <EsqueletoLista texto="Cargando la Comunidad..." filas={4} />
         ) : resultado.data.length === 0 ? (
           <Tarjeta relleno="ninguno" className="p-12 text-center">
             <span className="material-symbols-outlined text-5xl text-gray-300 dark:text-gray-600 mb-3 block" aria-hidden="true">{hayFiltros ? 'search_off' : 'groups'}</span>

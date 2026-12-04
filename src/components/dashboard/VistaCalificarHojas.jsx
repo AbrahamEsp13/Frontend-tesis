@@ -9,6 +9,7 @@ import Tarjeta from '../ui/Tarjeta';
 import Campo from '../ui/Campo';
 import Insignia from '../ui/Insignia';
 
+import { EsqueletoLista } from '../ui/Esqueleto';
 const PUNTAJES_CORTA = [{ valor: 0, texto: '0' }, { valor: 0.5, texto: '½' }, { valor: 1, texto: '1' }];
 
 const ESTADOS = {
@@ -120,7 +121,7 @@ function VistaCalificarHojas({ examen, volver }) {
   );
 
   if (errorCarga) return <div className="max-w-5xl mx-auto">{encabezado}<Tarjeta como="p" relleno="ninguno" className="p-8 text-red-600 dark:text-red-400 font-bold">{errorCarga}</Tarjeta></div>;
-  if (!estudiantes) return <div className="max-w-5xl mx-auto">{encabezado}<Tarjeta como="p" relleno="ninguno" className="p-8 text-gray-500 dark:text-gray-400 font-bold">Cargando...</Tarjeta></div>;
+  if (!estudiantes) return <div className="max-w-5xl mx-auto">{encabezado}<EsqueletoLista texto="Cargando..." filas={2} /></div>;
 
   const aviso = !sePuedeLeer
     ? 'Este examen tiene demasiadas preguntas (más de 80) u opciones para calificarse con foto.'

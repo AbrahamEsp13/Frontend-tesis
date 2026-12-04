@@ -9,6 +9,7 @@ import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
 import Insignia from '../ui/Insignia';
 
+import { EsqueletoLista } from '../ui/Esqueleto';
 function VistaHistorialDocente({
   listaHistorial,
   cargandoHistorial,
@@ -54,9 +55,7 @@ function VistaHistorialDocente({
 
       {/* ESTADO DE CARGA */}
       {cargandoHistorial ? (
-        <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20 justify-center">
-          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando tus documentos...
-        </Tarjeta>
+        <EsqueletoLista texto="Cargando tus documentos..." />
       ) : listaHistorial.map((registro) => (
         
         <div key={registro.id} className={`bg-white dark:bg-gray-800 border ${registro.publicado ? 'border-green-100 dark:border-green-900/30 border-l-4 border-l-green-500' : 'border-yellow-100 dark:border-yellow-900/30 border-l-4 border-l-yellow-400'} p-7 rounded-2xl mb-5 shadow-sm hover:shadow-md transition-all`}>

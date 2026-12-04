@@ -8,6 +8,7 @@ import Insignia from '../ui/Insignia';
 import { CAMPOS_ALUMNO, DATOS_EXAMEN, formatoNuevo } from '../../utils/formatos';
 import { reducirLogo } from '../../utils/imagen';
 
+import { EsqueletoLista } from '../ui/Esqueleto';
 // Examen de muestra para la vista previa
 const EJEMPLO = {
   nombre_examen: 'Primer examen parcial',
@@ -248,9 +249,7 @@ function VistaFormatos({ formatos, cargando, error, guardar, duplicar, eliminar,
       </Tarjeta>
 
       {cargando ? (
-        <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando tus formatos...
-        </Tarjeta>
+        <EsqueletoLista texto="Cargando tus formatos..." filas={2} />
       ) : error ? (
         <Tarjeta como="p" relleno="ninguno" className="p-10 text-center text-red-600 dark:text-red-400 font-bold">{error}</Tarjeta>
       ) : formatos.length === 0 ? (

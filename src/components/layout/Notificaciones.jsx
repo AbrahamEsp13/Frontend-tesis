@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { haceCuanto, textoNotificacion } from '../../utils/notificaciones';
 import Boton from '../ui/Boton';
 
+import { EsqueletoRenglones } from '../ui/Esqueleto';
 const ICONOS = {
   nuevo_examen: { icono: 'assignment', color: 'text-marca-600 dark:text-marca-400 bg-marca-50 dark:bg-marca-900/30' },
   por_vencer: { icono: 'alarm', color: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30' },
@@ -60,7 +61,7 @@ function Notificaciones({ notificaciones, abierto, setAbierto, abrir }) {
 
             <div className="max-h-[70vh] overflow-y-auto">
               {cargando && !lista.length ? (
-                <p className="m-0 px-5 py-8 text-sm text-gray-500 dark:text-gray-400 text-center">Cargando...</p>
+                <EsqueletoRenglones texto="Cargando..." renglones={3} className="px-5 py-4" />
               ) : error && !lista.length ? (
                 <p className="m-0 px-5 py-8 text-sm text-red-600 dark:text-red-400 text-center">{error}</p>
               ) : !lista.length ? (

@@ -12,6 +12,7 @@ import RespuestaCorta from '../ui/RespuestaCorta';
 import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
 
+import { EsqueletoPagina } from '../ui/Esqueleto';
 const PUNTAJES = [{ valor: 0, texto: '0' }, { valor: 0.5, texto: '½' }, { valor: 1, texto: '1' }];
 
 /** Docente: cambia la calificación de una respuesta corta (la de la IA o la que quedó pendiente). */
@@ -65,9 +66,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
   }
   if (!revision) {
     return (
-      <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-        <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando revisión...
-      </Tarjeta>
+      <EsqueletoPagina texto="Cargando revisión..." bloques={3} className="max-w-4xl mx-auto" />
     );
   }
 

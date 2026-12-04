@@ -29,6 +29,7 @@ import VistaFormatos from '../../components/dashboard/VistaFormatos';
 import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
 import { useFormatos } from '../../hooks/useFormatos';
 
+import { EsqueletoPagina } from '../../components/ui/Esqueleto';
 // Cada ruta es un envoltorio delgado: toma lo que necesita del layout (useOutletContext)
 // y renderiza la vista correspondiente. La lógica vive en los hooks del layout.
 
@@ -162,9 +163,7 @@ export function RutaResultados() {
   if (!examen) {
     if (historial.cargando || !historial.cargado) {
       return (
-        <div className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando...
-        </div>
+        <EsqueletoPagina texto="Cargando el examen..." />
       );
     }
     return <Navigate to={RUTAS.historial} replace />; // no existe o es de otro docente
@@ -191,9 +190,7 @@ export function RutaCalificarHojas() {
   if (!examen) {
     if (historial.cargando || !historial.cargado) {
       return (
-        <div className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando...
-        </div>
+        <EsqueletoPagina texto="Cargando el examen..." />
       );
     }
     return <Navigate to={RUTAS.historial} replace />;

@@ -3,6 +3,7 @@ import { estadisticasGenerador } from '../../api/cuestionarios';
 import { COMPLEJIDADES, buscarComplejidad } from '../../utils/complejidad';
 import { MOTIVOS_VALORACION } from '../../utils/valoraciones';
 
+import { EsqueletoRenglones } from '../ui/Esqueleto';
 const porcentaje = (parte, total) => (total ? `${Math.round((parte / total) * 100)}%` : '—');
 
 function Fila({ nombre, datos, destacada = false }) {
@@ -49,7 +50,7 @@ function CalidadGenerador() {
       </p>
 
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-      {!datos && !error && <p className="text-sm text-gray-500 dark:text-gray-400">Cargando...</p>}
+      {!datos && !error && <EsqueletoRenglones texto="Cargando..." renglones={2} />}
       {datos && datos.total.generadas === 0 && (
         <p className="text-sm text-gray-500 dark:text-gray-400">Aún no tienes preguntas generadas por la IA.</p>
       )}

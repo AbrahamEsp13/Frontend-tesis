@@ -7,6 +7,7 @@ import { buscarComplejidad } from '../../utils/complejidad';
 import { nombreNivel, textoCopias } from '../../utils/comunidad';
 import { esCorta, nombreTipo } from '../../utils/tipos';
 
+import { EsqueletoRenglones } from '../ui/Esqueleto';
 /**
  * Docente: un examen de la Comunidad completo (con clave) para decidir si guardar una copia (4.4).
  * Si no es suyo, puede valorarlo; `alValorar(id, valoracion)` actualiza la tarjeta en la lista.
@@ -80,9 +81,7 @@ function VistaPreviaComunidad({ tarjeta, cerrar, clonar, alValorar }) {
         {error ? (
           <p className="text-red-600 dark:text-red-400 font-bold" role="alert">{error}</p>
         ) : !examen ? (
-          <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400 font-bold py-10 justify-center">
-            <span className="material-symbols-outlined animate-spin" aria-hidden="true">sync</span> Cargando preguntas...
-          </div>
+          <EsqueletoRenglones texto="Cargando preguntas..." renglones={4} />
         ) : (
           <ol className="space-y-4 p-0 m-0 list-none">
             {examen.preguntas.map((pregunta, i) => (

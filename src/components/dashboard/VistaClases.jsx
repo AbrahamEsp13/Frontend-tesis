@@ -6,6 +6,7 @@ import Campo from '../ui/Campo';
 import Insignia from '../ui/Insignia';
 import { useClases, useDetalleClase } from '../../hooks/useClases';
 
+import { EsqueletoLista, EsqueletoPagina } from '../ui/Esqueleto';
 function FormularioNuevaClase({ crear, cancelar }) {
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
@@ -67,9 +68,9 @@ function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmaci
 
   if (!detalle) {
     return (
-      <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-        <span className="material-symbols-outlined animate-spin text-5xl">sync</span> {cargando ? 'Cargando clase...' : 'Sin datos'}
-      </Tarjeta>
+      cargando ? <EsqueletoPagina texto="Cargando clase..." /> : (
+        <Tarjeta relleno="ninguno" className="p-20 text-center text-gray-500 dark:text-gray-400 font-bold">Sin datos</Tarjeta>
+      )
     );
   }
 
@@ -281,9 +282,7 @@ function VistaClases({ examenes, notificar }) {
       )}
 
       {cargando && !clases.length ? (
-        <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando clases...
-        </Tarjeta>
+        <EsqueletoLista texto="Cargando clases..." />
       ) : !clases.length ? (
         !creando && (
           <Tarjeta relleno="ninguno" className="flex flex-col items-center text-center p-16">
