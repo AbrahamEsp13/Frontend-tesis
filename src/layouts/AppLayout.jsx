@@ -19,6 +19,7 @@ import Navbar from '../components/layout/Navbar';
 import Sidebar from '../components/layout/Sidebar';
 import { guardarMenuContraido, menuContraidoGuardado } from '../utils/menuLateral';
 import Dialogo from '../components/ui/Dialogo';
+import Avisos from '../components/ui/Avisos';
 import ModalPublicar from '../components/dashboard/ModalPublicar';
 
 /**
@@ -90,8 +91,19 @@ function AppLayout() {
   const [modalConfirmarEntrega, setModalConfirmarEntrega] = useState(false);
   const [modalConfirmarReinicio, setModalConfirmarReinicio] = useState(false);
 
-  /** Muestra el modal de aviso. tipo: 'exito' | 'error' | 'warning'. */
+  // 5.9: los avisos de éxito salen en una esquina y se cierran solos (components/ui/Avisos)
+  const [avisos, setAvisos] = useState([]);
+  const siguienteAviso = useRef(0);
+  const cerrarAviso = useCallback((id) => setAvisos((lista) => lista.filter((a) => a.id !== id)), []);
+
+  /** Avisa al usuario. tipo: 'exito' (en una esquina, sin interrumpir) | 'error' | 'warning' (en ventana). */
   const notificar = useCallback((titulo, mensaje, tipo = 'exito') => {
+    if (tipo === 'exito') {
+      siguienteAviso.current += 1;
+      const id = siguienteAviso.current;
+      setAvisos((lista) => [...lista.filter((a) => a.titulo !== titulo || a.mensaje !== mensaje), { id, titulo, mensaje }].slice(-3));
+      return;
+    }
     setModalInfo({ abierto: true, titulo, mensaje, tipo });
   }, []);
 
@@ -315,10 +327,12 @@ function AppLayout() {
       {/* ZONA DE MODALES (DOCENTE Y GENERAL)        */}
       {/* ========================================== */}
 
+      <Avisos avisos={avisos} cerrar={cerrarAviso} />
+
       <Dialogo
         abierto={modalInfo.abierto}
-        icono={modalInfo.tipo === 'exito' ? 'check_circle' : modalInfo.tipo === 'error' ? 'error' : 'warning'}
-        color={modalInfo.tipo === 'exito' ? 'green' : modalInfo.tipo === 'error' ? 'red' : 'yellow'}
+        icono={modalInfo.tipo === 'error' ? 'error' : 'warning'}
+        color={modalInfo.tipo === 'error' ? 'red' : 'yellow'}
         titulo={modalInfo.titulo}
         textoConfirmar="Entendido"
         onConfirmar={() => setModalInfo({ abierto: false, titulo: '', mensaje: '', tipo: 'exito' })}
