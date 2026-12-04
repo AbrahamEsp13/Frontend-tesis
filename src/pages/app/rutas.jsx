@@ -25,6 +25,8 @@ import VistaClases from '../../components/dashboard/VistaClases';
 import VistaMisResultados from '../../components/dashboard/VistaMisResultados';
 import VistaRevisionIntento from '../../components/dashboard/VistaRevisionIntento';
 import VistaPractica from '../../components/dashboard/VistaPractica';
+import VistaRepaso from '../../components/dashboard/VistaRepaso';
+import { useRepaso } from '../../hooks/useRepaso';
 import VistaFormatos from '../../components/dashboard/VistaFormatos';
 import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
 import { useFormatos } from '../../hooks/useFormatos';
@@ -272,9 +274,17 @@ export function RutaMisEvaluaciones() {
       salir={conRecarga(clases.salir)}
       misResultados={porExamen}
       verMisResultados={() => navigate(RUTAS.mis_resultados)}
+      irARepaso={() => navigate(RUTAS.repaso)}
       intentarIniciarExamen={(registro) => setModalConfirmarInicio({ abierto: true, registro })}
     />
   );
+}
+
+/** Estudiante: repaso espaciado de lo que falló (6.2). */
+export function RutaRepaso() {
+  const navigate = useNavigate();
+  const repaso = useRepaso();
+  return <VistaRepaso {...repaso} irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)} />;
 }
 
 export function RutaMisResultados() {

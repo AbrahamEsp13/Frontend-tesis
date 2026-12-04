@@ -5,8 +5,30 @@ import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
 import Campo from '../ui/Campo';
 import Insignia from '../ui/Insignia';
-
 import { EsqueletoLista } from '../ui/Esqueleto';
+import { useResumenRepaso } from '../../hooks/useRepaso';
+
+/** 6.2: si hoy le tocan tarjetas de repaso, un aviso con el botón para empezar. */
+function AvisoRepaso({ irARepaso }) {
+  const resumen = useResumenRepaso();
+  if (!resumen?.pendientes) return null;
+  const n = resumen.pendientes;
+  return (
+    <Tarjeta className="mb-8 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-marca-500">
+      <div className="flex items-start gap-3 min-w-0">
+        <span className="material-symbols-outlined text-marca-500 text-[28px]" aria-hidden="true">style</span>
+        <div className="min-w-0">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+            {n === 1 ? 'Tienes 1 pregunta para repasar hoy' : `Tienes ${n} preguntas para repasar hoy`}
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Preguntas que fallaste en tus evaluaciones; toma unos minutos y no cuenta para tu calificación.</p>
+        </div>
+      </div>
+      <Boton icono="style" onClick={irARepaso}>Repasar ahora</Boton>
+    </Tarjeta>
+  );
+}
+
 function UnirseAClase({ unirse }) {
   const [codigo, setCodigo] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -36,7 +58,7 @@ function UnirseAClase({ unirse }) {
   );
 }
 
-function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarIniciarExamen, clases, cargandoClases, unirse, salir, misResultados = [], verMisResultados }) {
+function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarIniciarExamen, clases, cargandoClases, unirse, salir, misResultados = [], verMisResultados, irARepaso }) {
   const [confirmarSalida, setConfirmarSalida] = useState(null);
   const resultadoDe = (examenId) => misResultados.find((g) => g.cuestionarioId === examenId);
 
@@ -51,6 +73,8 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
     <div>
       <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">Evaluaciones Disponibles</h2>
       <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-xl">A continuación encontrarás las evaluaciones que tus docentes publicaron en tus clases. Selecciona una para comenzar. ¡Mucho éxito!</p>
+
+      {irARepaso && <AvisoRepaso irARepaso={irARepaso} />}
 
       {/* MIS CLASES */}
       <Tarjeta className="mb-8">

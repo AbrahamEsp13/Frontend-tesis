@@ -14,6 +14,7 @@ const OPCIONES = {
   estudiante: [
     { vista: 'panel_estudiante', icono: 'school', texto: 'Mis Evaluaciones' },
     { vista: 'mis_resultados', icono: 'grading', texto: 'Mis Resultados' },
+    { vista: 'repaso', icono: 'style', texto: 'Repaso' },
   ],
 };
 

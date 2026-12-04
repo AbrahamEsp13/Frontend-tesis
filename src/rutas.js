@@ -10,6 +10,7 @@ export const RUTAS = {
   formatos: '/app/formatos',
   panel_estudiante: '/app/evaluaciones',
   mis_resultados: '/app/mis-resultados',
+  repaso: '/app/repaso', // 6.2
   perfil: '/app/perfil',
   configuracion: '/app/configuracion',
 };
@@ -48,6 +49,7 @@ const TITULOS = {
   formatos: 'Formatos de impresión',
   panel_estudiante: 'Mis evaluaciones',
   mis_resultados: 'Mis resultados',
+  repaso: 'Repaso',
   perfil: 'Mi perfil',
   configuracion: 'Configuración',
 };
