@@ -6,7 +6,7 @@ import { EtiquetaSeguridad } from '../ui/SeguridadRespuesta';
 import ReportarPregunta from './ReportarPregunta';
 import BotonPracticar from '../ui/BotonPracticar';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
-import { enOrdenDelIntento, textoOpcion } from '../../utils/orden';
+import { enOrdenDelIntento, fuePresentada, textoOpcion } from '../../utils/orden';
 import { esCorta, fraccionDeAcierto, fraccionEnIntento } from '../../utils/tipos';
 import RespuestaCorta from '../ui/RespuestaCorta';
 import Boton from '../ui/Boton';
@@ -73,7 +73,9 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
 
   const { intento, examen } = revision;
   const preguntas = examen.preguntas_json;
-  const aciertos = preguntas.filter((p, i) => fraccionEnIntento(p, intento, i) >= 1).length;
+  // 5.7: en un examen impreso con solo algunas preguntas, las demás no cuentan
+  const presentadas = preguntas.map((_, i) => i).filter((i) => fuePresentada(intento, i));
+  const aciertos = presentadas.filter((i) => fraccionEnIntento(preguntas[i], intento, i) >= 1).length;
   const aprobado = intento.calificacion >= APROBATORIA;
   const indicoSeguridad = Object.keys(intento.seguridad || {}).length > 0;
   const erroresSeguros = erroresConSeguridad(preguntas, intento);
@@ -99,7 +101,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
             </div>
             {visibles && (
               <div>
-                <div className="text-2xl font-bold text-gray-900 dark:text-white mt-2">{aciertos}/{preguntas.length}</div>
+                <div className="text-2xl font-bold text-gray-900 dark:text-white mt-2">{aciertos}/{presentadas.length}</div>
                 <div className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1">Aciertos</div>
               </div>
             )}
@@ -139,7 +141,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
             {textoRespuestasOcultas(examen.configuracion)}
           </p>
         )}
-        {practicar && visibles && aciertos < preguntas.length && (
+        {practicar && visibles && aciertos < presentadas.length && (
           <BotonPracticar intentoId={intento.id} className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-700" />
         )}
       </Tarjeta>

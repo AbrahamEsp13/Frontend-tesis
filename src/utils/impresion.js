@@ -27,11 +27,12 @@ export function areaUtil(tamano) {
  * Partes del documento en el orden en que se imprimen. Cada parte empieza en una hoja nueva.
  * secciones = { examen, respuestas, clave, clave_compacta }; versiones (2.6) = [{ letra, preguntas_json }] o null.
  * Con varias versiones salen el examen y la hoja de cada una; después, la clave compacta (5.6, una sola
- * con todas las versiones) y las claves completas de cada versión.
+ * con todas las versiones) y las claves completas de cada versión. Una sola versión (5.7: las preguntas
+ * elegidas, en su orden) se imprime con sus preguntas pero sin letra de versión.
  */
 export function partesDocumento({ examen, secciones, versiones = null }) {
-  const lista = versiones?.length > 1
-    ? versiones.map((v) => ({ ...examen, preguntas_json: v.preguntas_json, version: v.letra }))
+  const lista = versiones?.length
+    ? versiones.map((v) => ({ ...examen, preguntas_json: v.preguntas_json, version: versiones.length > 1 ? v.letra : undefined }))
     : [examen];
   const totalVersiones = lista.length;
   const parte = (variante, ex) => ({ clave: `${variante}-${ex.version ?? 'unica'}`, variante, examen: ex, totalVersiones });

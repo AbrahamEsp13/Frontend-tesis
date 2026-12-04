@@ -6,6 +6,7 @@ import MiniaturaHoja from '../impresion/MiniaturaHoja';
 import ZonaImpresion from '../impresion/ZonaImpresion';
 import VistaPreviaImpresion from '../impresion/VistaPreviaImpresion';
 import ContarPaginas from '../impresion/ContarPaginas';
+import SeleccionPreguntas from './SeleccionPreguntas';
 import { useFormatos } from '../../hooks/useFormatos';
 import { useSesion } from '../../context/sesion';
 import { HOJA_BLANCA, TAMANOS } from '../../utils/formatos';
@@ -24,6 +25,19 @@ const SIN_VERSIONES = { cantidad: 1, barajar_preguntas: true, barajar_opciones: 
 const configuracionDe = (guardada) => ({ ...SIN_VERSIONES, ...(guardada ?? {}) });
 const mismaConfiguracion = (a, b) => a.cantidad === b.cantidad && (a.cantidad === 1 || (
   a.barajar_preguntas === b.barajar_preguntas && a.barajar_opciones === b.barajar_opciones && !!a.equivalentes === !!b.equivalentes));
+
+/**
+ * 5.7: la selección de preguntas en forma canónica: solo ids que siguen en el examen y
+ * null si son todas en el orden del examen (así se compara con la guardada).
+ */
+function seleccionValida(seleccion, preguntas) {
+  if (!Array.isArray(seleccion)) return null;
+  const ids = preguntas.map((p) => p.id);
+  const vigentes = seleccion.filter((c) => ids.includes(c));
+  const todas = vigentes.length === ids.length && vigentes.every((c, i) => c === ids[i]);
+  return todas || (seleccion.length && !vigentes.length) ? null : vigentes;
+}
+const mismaSeleccion = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const textoPaginas = (n) => (n == null ? '...' : `${n} ${n === 1 ? 'página' : 'páginas'}`);
 
@@ -90,17 +104,40 @@ function DialogoImprimir({ examen, cerrar }) {
   const [eleccion, setEleccion] = useState(SIN_VERSIONES);
   const [creando, setCreando] = useState(false);
   const [errorVersiones, setErrorVersiones] = useState(null);
+  // 5.7: qué preguntas imprimir y en qué orden (ids); null = todas en el orden del examen
+  const preguntas = examen.preguntas_json ?? [];
+  const sePuedeElegir = preguntas.length > 1 && preguntas.every((p) => p.id);
+  const [seleccion, setSeleccion] = useState(null);
+  const aplicar = (datos) => {
+    setImpresas(datos);
+    setEleccion(configuracionDe(datos.configuracion));
+    setSeleccion(seleccionValida(datos.configuracion?.seleccion, preguntas));
+  };
   useEffect(() => {
     let vigente = true;
     versionesImpresas(examen.id)
-      .then((datos) => { if (vigente) { setImpresas(datos); setEleccion(configuracionDe(datos.configuracion)); } })
+      .then((datos) => { if (vigente) aplicar(datos); })
       .catch(() => { if (vigente) setImpresas({ configuracion: null, versiones: null }); });
     return () => { vigente = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir
   }, [examen.id]);
   const guardada = configuracionDe(impresas?.configuracion);
-  const versionesPendientes = !!impresas && !mismaConfiguracion(eleccion, guardada);
+  const seleccionGuardada = seleccionValida(impresas?.configuracion?.seleccion, preguntas);
+  const sinPreguntas = seleccion?.length === 0;
+  const seleccionActual = sinPreguntas ? [] : seleccionValida(seleccion, preguntas);
+  const cambioSeleccion = !mismaSeleccion(seleccionActual, seleccionGuardada);
+  const versionesPendientes = !!impresas && (!mismaConfiguracion(eleccion, guardada) || cambioSeleccion);
   const tieneEquivalentes = (examen.preguntas_json ?? []).some((p) => p.variantes?.length);
   const cambiar = (campo, valor) => setEleccion((e) => ({ ...e, [campo]: valor }));
+  const soloSeleccion = mismaConfiguracion(eleccion, guardada);
+  let textoGuardar;
+  if (eleccion.cantidad > 1) {
+    textoGuardar = guardada.cantidad === 1 ? 'Crear versiones' : soloSeleccion ? 'Crear las versiones con esta selección' : 'Crear versiones nuevas';
+  } else if (guardada.cantidad > 1) {
+    textoGuardar = 'Quitar las versiones';
+  } else {
+    textoGuardar = seleccionActual ? 'Guardar la selección' : 'Volver a todas las preguntas';
+  }
 
   const crearVersiones = async () => {
     setCreando(true);
@@ -109,9 +146,9 @@ function DialogoImprimir({ examen, cerrar }) {
       const datos = await crearVersionesImpresas(examen.id, {
         cantidad: eleccion.cantidad, barajarPreguntas: eleccion.barajar_preguntas,
         barajarOpciones: eleccion.barajar_opciones, equivalentes: eleccion.equivalentes,
+        seleccion: seleccionActual,
       });
-      setImpresas(datos);
-      setEleccion(configuracionDe(datos.configuracion));
+      aplicar(datos);
     } catch (err) {
       setErrorVersiones(err.message);
     } finally {
@@ -124,7 +161,12 @@ function DialogoImprimir({ examen, cerrar }) {
   const formato = seleccionado === HOJA_BLANCA.id ? null : formatos.find((f) => f.id === seleccionado) ?? null;
   const algunaSeccion = Object.values(secciones).some(Boolean);
   const docente = usuario?.nombre ?? '';
-  const trabajo = { formato, examen, docente, secciones, tamano, versiones: impresas?.versiones, diseno };
+  // Lo que sale impreso: las preguntas de cada versión guardada (con una selección, aunque sea una sola)
+  const versionesTrabajo = impresas?.versiones?.length > 1 || seleccionGuardada ? impresas.versiones : null;
+  const trabajo = { formato, examen, docente, secciones, tamano, versiones: versionesTrabajo, diseno };
+  // Para contar las páginas mientras se elige (aún sin guardar)
+  const porId = new Map(preguntas.map((p) => [p.id, p]));
+  const examenElegido = seleccionActual?.length ? { ...examen, preguntas_json: seleccionActual.map((c) => porId.get(c)) } : examen;
   // Diseños por medir: el elegido y los que resultan de cambiar uno solo de sus aspectos
   const alternativas = [
     ...LETRAS.map((op) => ({ ...diseno, letra: op.valor })),
@@ -206,7 +248,7 @@ function DialogoImprimir({ examen, cerrar }) {
             <legend className="text-sm font-bold text-gray-700 dark:text-gray-200 px-1">Diseño del examen</legend>
             {!cargando && (
               <ContarPaginas
-                examen={examen}
+                examen={examenElegido}
                 formato={formato}
                 docente={docente}
                 tamano={tamano}
@@ -219,10 +261,22 @@ function DialogoImprimir({ examen, cerrar }) {
             <OpcionesDiseno titulo="Opciones de respuesta" opciones={ACOMODOS_OPCIONES} valor={diseno.opciones} elegir={(v) => cambiarDiseno('opciones', v)} paginas={paginasCon('opciones')} />
             <p className="text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
               Cada examen ocupa <strong className="text-gray-800 dark:text-gray-100">{textoPaginas(paginasExamen)}</strong>
-              {impresas?.versiones?.length > 1 ? ' (versión A)' : ''}, sin contar la hoja de respuestas ni la clave.
+              {impresas?.versiones?.length > 1 ? ' (versión A)' : ''}{seleccionActual?.length ? ` con ${seleccionActual.length} de ${preguntas.length} preguntas` : ''}, sin contar la hoja de respuestas ni la clave.
               La letra grande sirve para alumnos con baja visión. La hoja de respuestas no cambia: la calificación con foto necesita su tamaño.
               {(examen.preguntas_json ?? []).some(esCorta) && ' El espacio para cada respuesta corta (renglones o recuadro) se ajusta al editar el examen.'}
             </p>
+          </fieldset>
+        )}
+
+        {/* PREGUNTAS A IMPRIMIR (5.7) */}
+        {sePuedeElegir && (
+          <fieldset className="mb-5 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
+            <legend className="text-sm font-bold text-gray-700 dark:text-gray-200 px-1">Preguntas a imprimir</legend>
+            {!impresas ? (
+              <p className="text-sm text-gray-500 dark:text-gray-400">Cargando...</p>
+            ) : (
+              <SeleccionPreguntas preguntas={preguntas} seleccion={seleccion} alCambiar={setSeleccion} />
+            )}
           </fieldset>
         )}
 
@@ -263,22 +317,28 @@ function DialogoImprimir({ examen, cerrar }) {
                 La A es siempre el examen original. Cada versión sale con su examen, su hoja de respuestas (la versión ya va marcada y la reconoce
                 la calificación con foto) y su clave. Reimprimir da las mismas versiones.
               </p>
-              {versionesPendientes && (
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <Boton onClick={crearVersiones} cargando={creando} textoCargando="Creando...">
-                    {eleccion.cantidad === 1 ? 'Quitar las versiones' : guardada.cantidad > 1 ? 'Crear versiones nuevas' : 'Crear versiones'}
-                  </Boton>
-                  {guardada.cantidad > 1 && (
-                    <span className="text-xs text-amber-700 dark:text-amber-400 flex-1 min-w-[14rem]">
-                      Reemplaza las versiones actuales: las hojas B, C y D que ya imprimiste dejarán de coincidir al calificarlas.
-                    </span>
-                  )}
-                </div>
-              )}
-              {errorVersiones && <p className="mt-2 text-sm font-bold text-red-600 dark:text-red-400" role="alert">{errorVersiones}</p>}
             </>
           )}
         </fieldset>
+
+        {/* La selección y las versiones elegidas se guardan antes de imprimir */}
+        {versionesPendientes && (
+          <div className="mb-5 -mt-2 flex flex-wrap items-center gap-3">
+            <Boton onClick={crearVersiones} cargando={creando} textoCargando="Guardando..." disabled={sinPreguntas}>
+              {textoGuardar}
+            </Boton>
+            {sinPreguntas ? (
+              <span className="text-xs text-amber-700 dark:text-amber-400">Elige al menos una pregunta para imprimir.</span>
+            ) : (guardada.cantidad > 1 || (seleccionGuardada && cambioSeleccion)) && (
+              <span className="text-xs text-amber-700 dark:text-amber-400 flex-1 min-w-[14rem]">
+                {guardada.cantidad > 1
+                  ? 'Reemplaza las versiones actuales: las hojas B, C y D que ya imprimiste dejarán de coincidir al calificarlas.'
+                  : 'Las hojas de respuestas que ya imprimiste con la selección anterior dejarán de coincidir al calificarlas con foto.'}
+              </span>
+            )}
+          </div>
+        )}
+        {errorVersiones && <p className="-mt-2 mb-5 text-sm font-bold text-red-600 dark:text-red-400" role="alert">{errorVersiones}</p>}
 
         <fieldset className="mb-5 flex flex-wrap items-center gap-4">
           <legend className="sr-only">Tamaño de hoja</legend>
@@ -300,7 +360,7 @@ function DialogoImprimir({ examen, cerrar }) {
           <Boton
             icono="preview"
             disabled={!algunaSeccion || imprimiendo || cargando || !impresas || versionesPendientes}
-            title={versionesPendientes ? 'Primero crea las versiones que elegiste' : undefined}
+            title={versionesPendientes ? 'Primero guarda las preguntas o las versiones que elegiste' : undefined}
             onClick={() => setPrevia(true)}
             className="flex-1"
           >

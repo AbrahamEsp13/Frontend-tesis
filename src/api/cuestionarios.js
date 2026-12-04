@@ -237,8 +237,8 @@ export const registrarHoja = (id, { estudianteId, respuestas, cortas = {}, versi
 export const versionesImpresas = (id) => request(`/api/cuestionarios/${id}/versiones-impresas`);
 
 /** Docente: crea versiones nuevas (reemplaza las anteriores). cantidad = 1 las quita. Devuelve lo mismo que arriba. */
-export const crearVersionesImpresas = (id, { cantidad, barajarPreguntas, barajarOpciones, equivalentes }) =>
+export const crearVersionesImpresas = (id, { cantidad, barajarPreguntas, barajarOpciones, equivalentes, seleccion = null }) =>
   request(`/api/cuestionarios/${id}/versiones-impresas`, {
     method: 'PUT',
-    body: { cantidad, barajar_preguntas: barajarPreguntas, barajar_opciones: barajarOpciones, equivalentes },
+    body: { cantidad, barajar_preguntas: barajarPreguntas, barajar_opciones: barajarOpciones, equivalentes, seleccion },
   });
