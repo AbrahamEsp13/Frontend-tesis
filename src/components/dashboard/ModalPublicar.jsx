@@ -5,6 +5,7 @@ import Campo from '../ui/Campo';
 import { listarClases, crearClase } from '../../api/clases';
 import { clasesDeCuestionario } from '../../api/cuestionarios';
 
+import { EsqueletoRenglones } from '../ui/Esqueleto';
 /**
  * Publicar y asignar en un paso: el docente marca las clases que verán el examen.
  * Las que ya tenía asignadas aparecen marcadas; desmarcar una la quita al publicar.
@@ -79,9 +80,7 @@ function ModalPublicar({ cuestionarioId, onPublicar, onCancelar }) {
       </p>
 
       {cargando ? (
-        <p className="flex items-center justify-center gap-2 text-sm text-gray-500 dark:text-gray-400 py-6">
-          <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span> Cargando tus clases...
-        </p>
+        <EsqueletoRenglones texto="Cargando tus clases..." className="py-2" />
       ) : (
         <>
           {clases.length > 0 && (

@@ -3,6 +3,7 @@ import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
 import { APROBATORIA, formatearFecha, formatearTiempo } from '../../utils/estadisticas';
 
+import { EsqueletoLista } from '../ui/Esqueleto';
 const colorCalificacion = (c) => (c >= APROBATORIA ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400');
 
 function VistaMisResultados({ porExamen, cargando, error, revisar, irAEvaluaciones }) {
@@ -26,9 +27,7 @@ function VistaMisResultados({ porExamen, cargando, error, revisar, irAEvaluacion
       </Tarjeta>
 
       {cargando && !porExamen.length ? (
-        <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando tus resultados...
-        </Tarjeta>
+        <EsqueletoLista texto="Cargando tus resultados..." />
       ) : error ? (
         <Tarjeta relleno="ninguno" className="p-10 text-center text-red-600 dark:text-red-400 font-bold">{error}</Tarjeta>
       ) : !porExamen.length ? (

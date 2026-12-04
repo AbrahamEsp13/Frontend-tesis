@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import DocumentoExamen from './DocumentoExamen';
-import { TAMANOS } from '../../utils/formatos';
+import { MARGENES, papelDe, textosMargen } from '../../utils/impresion';
 
 /** Texto seguro dentro de content: "..." en CSS. */
 const cadenaCss = (texto) => `"${String(texto ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\s+/g, ' ')}"`;
@@ -10,17 +10,16 @@ const cadenaCss = (texto) => `"${String(texto ?? '').replace(/\\/g, '\\\\').repl
  * Reglas de página: tamaño, márgenes y, desde la segunda hoja, un encabezado compacto
  * (escuela y título) y "Página N de M". Los recuadros de margen (@top-left, @bottom-right...)
  * los dibujan Chrome y Edge; en otros navegadores simplemente no aparecen.
+ * La vista previa (VistaPreviaImpresion) dibuja lo mismo.
  */
 function reglasDePagina({ tamano, formato, examen }) {
-  const papel = TAMANOS.find((t) => t.valor === tamano)?.css ?? 'letter';
-  const titulo = examen.nombre_examen || examen.nombre_documento || '';
-  const compacto = [formato?.datos?.escuela, titulo].filter(Boolean).join(' · ');
-  const pie = formato?.datos?.pie ?? '';
+  const { compacto, pie } = textosMargen({ formato, examen });
+  const m = MARGENES;
   const estilo = 'font-family: sans-serif; font-size: 8pt; color: #555;';
   return `
 @page {
-  size: ${papel};
-  margin: 14mm 14mm 16mm 14mm;
+  size: ${papelDe(tamano).css};
+  margin: ${m.arriba}mm ${m.derecha}mm ${m.abajo}mm ${m.izquierda}mm;
   @top-left { content: ${cadenaCss(compacto)}; ${estilo} }
   @bottom-left { content: ${cadenaCss(pie)}; ${estilo} }
   @bottom-right { content: "Página " counter(page) " de " counter(pages); ${estilo} }
@@ -31,7 +30,7 @@ function reglasDePagina({ tamano, formato, examen }) {
 /**
  * Monta el documento fuera de la app (en <body>) y abre el diálogo de impresión del navegador;
  * desde ahí también se guarda como PDF. Las reglas de index.css ocultan todo lo demás al imprimir.
- * trabajo = { formato, examen, docente, secciones, tamano, versiones }; alTerminar se llama al cerrar el diálogo.
+ * trabajo = { formato, examen, docente, secciones, tamano, versiones, diseno }; alTerminar se llama al cerrar el diálogo.
  */
 function ZonaImpresion({ trabajo, alTerminar }) {
   const [contenedor] = useState(() => {
@@ -69,7 +68,7 @@ function ZonaImpresion({ trabajo, alTerminar }) {
   return createPortal(
     <>
       <style>{reglasDePagina(trabajo)}</style>
-      <DocumentoExamen formato={trabajo.formato} examen={trabajo.examen} docente={trabajo.docente} secciones={trabajo.secciones} versiones={trabajo.versiones} />
+      <DocumentoExamen formato={trabajo.formato} examen={trabajo.examen} docente={trabajo.docente} secciones={trabajo.secciones} versiones={trabajo.versiones} diseno={trabajo.diseno} />
     </>,
     contenedor,
   );

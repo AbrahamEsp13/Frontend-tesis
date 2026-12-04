@@ -1,5 +1,7 @@
 import React from 'react';
 import { estadoCorta } from '../../utils/tipos';
+import { MAX_RENGLONES, espacioDe } from '../../utils/impresion';
+import Campo from './Campo';
 
 const MAX_TEXTO = 1000; // = respuestas_cortas.MAX_TEXTO en el backend
 
@@ -7,12 +9,45 @@ const MAX_TEXTO = 1000; // = respuestas_cortas.MAX_TEXTO en el backend
  * Pregunta de respuesta corta (4.2).
  * modo:
  * - 'responder': el estudiante escribe (onCambiar).
- * - 'editar': el docente edita la respuesta modelo (onCambiarModelo).
+ * - 'editar': el docente edita la respuesta modelo (onCambiarModelo) y el espacio para responder en
+ *   el examen impreso (onCambiarEspacio, 5.5).
  * - 'vista': el docente ve la respuesta modelo (vista previa).
  * - 'corregida': lo que escribió, cómo se calificó (corta = { puntaje, comentario, estado }) y la respuesta modelo.
  * - 'sin_correccion': solo lo que escribió (el docente no muestra las respuestas).
  */
-function RespuestaCorta({ id, pregunta, modo, valor = '', onCambiar, onCambiarModelo, corta, deshabilitado = false }) {
+/** Cuánto espacio tiene el alumno para responder en el examen impreso (5.5). */
+function EspacioImpreso({ id, pregunta, onCambiar }) {
+  const espacio = espacioDe(pregunta);
+  const cambiar = (campo, valor) => onCambiar({ ...espacio, [campo]: valor });
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-700 dark:text-gray-200">
+      <span className="flex items-center gap-1.5 font-bold">
+        <span className="material-symbols-outlined text-[18px] text-gray-400" aria-hidden="true">print</span>
+        Al imprimir:
+      </span>
+      <div className="w-40">
+        <Campo
+          como="select"
+          tamano="sm"
+          id={`${id}-renglones`}
+          aria-label="Alto del espacio para responder"
+          value={espacio.renglones}
+          onChange={(e) => cambiar('renglones', Number(e.target.value))}
+        >
+          {Array.from({ length: MAX_RENGLONES }, (_, i) => i + 1).map((n) => (
+            <option key={n} value={n}>{n} {n === 1 ? 'renglón' : 'renglones'}</option>
+          ))}
+        </Campo>
+      </div>
+      <label className="flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" checked={espacio.recuadro} onChange={(e) => cambiar('recuadro', e.target.checked)} className="accent-marca-600" />
+        Recuadro libre en lugar de renglones
+      </label>
+    </div>
+  );
+}
+
+function RespuestaCorta({ id, pregunta, modo, valor = '', onCambiar, onCambiarModelo, onCambiarEspacio, corta, deshabilitado = false }) {
   if (modo === 'responder') {
     return (
       <div>
@@ -42,6 +77,7 @@ function RespuestaCorta({ id, pregunta, modo, valor = '', onCambiar, onCambiarMo
           onChange={(e) => onCambiarModelo(e.target.value)}
           className="w-full p-3 rounded-xl border border-green-300 dark:border-green-700 bg-green-50/40 dark:bg-green-900/10 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-green-500 resize-y"
         />
+        {onCambiarEspacio && <EspacioImpreso id={id} pregunta={pregunta} onCambiar={onCambiarEspacio} />}
       </div>
     );
   }

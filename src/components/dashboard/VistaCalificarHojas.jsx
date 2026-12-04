@@ -8,6 +8,7 @@ import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
 import Campo from '../ui/Campo';
 import Insignia from '../ui/Insignia';
+import { EsqueletoLista } from '../ui/Esqueleto';
 
 const PUNTAJES_CORTA = [{ valor: 0, texto: '0' }, { valor: 0.5, texto: '½' }, { valor: 1, texto: '1' }];
 
@@ -15,6 +16,39 @@ const ESTADOS = {
   dudosa: { texto: 'Dudosa', color: 'amarillo' },
   multiple: { texto: 'Dos marcas', color: 'rojo' },
   vacia: { texto: 'En blanco', color: 'gris' },
+};
+
+/**
+ * 5.13: quién tiene ese número de lista (en la clase elegida, o en cualquiera si no hay una elegida).
+ * [{ estudiante, clase }]
+ */
+const conNumero = (estudiantes, numero, clase) => (estudiantes ?? []).flatMap((e) => (e.numeros ?? [])
+  .filter((n) => n.numero === numero && (!clase || n.clase === clase))
+  .map((n) => ({ estudiante: e, clase: n.clase })));
+
+/** Lo que se sabe del número de lista de la hoja, para mostrarlo bajo la elección del estudiante. */
+function avisoNumero(numeroLista, coincidencias, clase) {
+  if (!numeroLista) return null; // hoja impresa antes de 5.13
+  const { numero, estado } = numeroLista;
+  if (estado === 'vacia') return { tono: 'gris', texto: 'La hoja no tiene número de lista: elige al estudiante.' };
+  if (estado === 'multiple') return { tono: 'ambar', texto: 'El número de lista tiene dos marcas en un renglón: elige al estudiante.' };
+  if (estado !== 'ok') {
+    return { tono: 'ambar', texto: numero ? `No se leyó bien el número de lista (parece el ${numero}): elige al estudiante.` : 'No se leyó bien el número de lista: elige al estudiante.' };
+  }
+  if (coincidencias.length === 1) {
+    const { estudiante, clase: suClase } = coincidencias[0];
+    return { tono: 'verde', texto: `Reconocido por su número de lista: ${numero} (${estudiante.nombre}, ${suClase}). Revisa que sea correcto.` };
+  }
+  if (coincidencias.length === 0) {
+    return { tono: 'ambar', texto: `La hoja dice el número ${numero}, pero nadie lo tiene${clase ? ` en ${clase}` : ''}: elige al estudiante o revisa los números en Clases.` };
+  }
+  return { tono: 'ambar', texto: `Varios estudiantes tienen el número ${numero} (${coincidencias.map((c) => `${c.estudiante.nombre}, ${c.clase}`).join('; ')}): elige la clase de estas hojas arriba o al estudiante.` };
+}
+
+const TONOS_AVISO = {
+  verde: 'text-green-700 dark:text-green-400',
+  ambar: 'text-amber-700 dark:text-amber-400',
+  gris: 'text-gray-500 dark:text-gray-400',
 };
 
 /**
@@ -37,6 +71,9 @@ function VistaCalificarHojas({ examen, volver }) {
   const [registrando, setRegistrando] = useState(false);
   const [registrados, setRegistrados] = useState([]);
   const [errorRegistro, setErrorRegistro] = useState(null);
+  // 5.13: si el examen está en varias clases, de cuál son las hojas (los números de lista son por clase)
+  const [clase, setClase] = useState('');
+  const clases = [...new Set((estudiantes ?? []).flatMap((e) => e.clases))].sort();
 
   useEffect(() => {
     let vigente = true;
@@ -60,8 +97,13 @@ function VistaCalificarHojas({ examen, volver }) {
       const datos = await leerHoja(examen.id, await reducirFoto(archivo), version);
       setRespuestas(Object.fromEntries(datos.lectura.map((r) => [r.pregunta, r.indice])));
       setCortas({});
+      // 5.13: con un número de lista bien leído y un solo estudiante con él, se elige solo (el docente lo confirma)
+      if (!version && datos.numero_lista?.estado === 'ok') {
+        const coincidencias = conNumero(estudiantes, datos.numero_lista.numero, clase);
+        if (coincidencias.length === 1) setEstudianteId(String(coincidencias[0].estudiante.id));
+      }
       setActual({
-        archivo, estado: 'listo', vista: datos.vista, lectura: datos.lectura,
+        archivo, estado: 'listo', vista: datos.vista, lectura: datos.lectura, numeroLista: datos.numero_lista ?? null,
         // Las preguntas como se imprimieron en su versión (en la A, las del examen)
         preguntas: datos.preguntas_json ?? preguntas, version: datos.version ?? 'A', versionSinLeer: !!datos.version_sin_leer,
       });
@@ -108,6 +150,9 @@ function VistaCalificarHojas({ examen, volver }) {
     : (respuestas[i] != null && p.opciones[respuestas[i]] === p.respuesta_correcta ? puntosDePregunta(p) : 0)), 0);
   const porRevisar = actual?.lectura?.filter((r, i) => r.estado !== 'ok' && !esCorta(enHoja[i])).length ?? 0;
   const elegido = estudiantes?.find((e) => e.id === Number(estudianteId));
+  const avisoDelNumero = actual?.estado === 'listo'
+    ? avisoNumero(actual.numeroLista, actual.numeroLista?.numero ? conNumero(estudiantes, actual.numeroLista.numero, clase) : [], clase)
+    : null;
 
   const encabezado = (
     <Tarjeta className="mb-6">
@@ -120,7 +165,7 @@ function VistaCalificarHojas({ examen, volver }) {
   );
 
   if (errorCarga) return <div className="max-w-5xl mx-auto">{encabezado}<Tarjeta como="p" relleno="ninguno" className="p-8 text-red-600 dark:text-red-400 font-bold">{errorCarga}</Tarjeta></div>;
-  if (!estudiantes) return <div className="max-w-5xl mx-auto">{encabezado}<Tarjeta como="p" relleno="ninguno" className="p-8 text-gray-500 dark:text-gray-400 font-bold">Cargando...</Tarjeta></div>;
+  if (!estudiantes) return <div className="max-w-5xl mx-auto">{encabezado}<EsqueletoLista texto="Cargando..." filas={2} /></div>;
 
   const aviso = !sePuedeLeer
     ? 'Este examen tiene demasiadas preguntas (más de 80) u opciones para calificarse con foto.'
@@ -157,6 +202,17 @@ function VistaCalificarHojas({ examen, volver }) {
             </Boton>
             <input id={`${id}-archivos`} type="file" accept="image/*" multiple onChange={agregarFotos} className="sr-only" />
             {cola.length > 0 && <span className="text-sm font-bold text-gray-500 dark:text-gray-400">{cola.length} {cola.length === 1 ? 'foto pendiente' : 'fotos pendientes'}</span>}
+            {/* 5.13: los números de lista son por clase */}
+            {clases.length > 1 && (
+              <label className="ml-auto flex items-center gap-2 text-sm font-bold text-gray-700 dark:text-gray-200">
+                Clase de estas hojas
+                <select value={clase} onChange={(e) => setClase(e.target.value)}
+                  className="p-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-marca-500/20 focus:border-marca-500">
+                  <option value="">Todas</option>
+                  {clases.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+            )}
           </Tarjeta>
 
           {/* FOTO ACTUAL */}
@@ -190,12 +246,14 @@ function VistaCalificarHojas({ examen, volver }) {
                 <Campo como="select" id={`${id}-estudiante`} etiqueta="Estudiante" value={estudianteId} onChange={(e) => setEstudianteId(e.target.value)}
                   className="mb-1">
                   <option value="">Elige al estudiante de esta hoja...</option>
-                  {estudiantes.map((e) => (
+                  {estudiantes.filter((e) => !clase || e.clases.includes(clase)).map((e) => (
                     <option key={e.id} value={e.id}>
-                      {e.nombre} ({e.clases.join(', ')}){e.intentos_en_papel ? ` · ya tiene ${e.intentos_en_papel} en papel` : ''}
+                      {e.nombre} ({(e.numeros ?? e.clases.map((c) => ({ clase: c }))).map((n) => (n.numero ? `${n.clase}, n.º ${n.numero}` : n.clase)).join('; ')})
+                      {e.intentos_en_papel ? ` · ya tiene ${e.intentos_en_papel} en papel` : ''}
                     </option>
                   ))}
                 </Campo>
+                {avisoDelNumero && <p className={`text-xs font-bold mb-2 ${TONOS_AVISO[avisoDelNumero.tono]}`} aria-live="polite">{avisoDelNumero.texto}</p>}
                 {elegido?.intentos_en_papel > 0 && (
                   <p className="text-xs font-bold text-amber-700 dark:text-amber-400 mb-2">Este estudiante ya tiene una hoja registrada; si la registras, contará como otro intento.</p>
                 )}

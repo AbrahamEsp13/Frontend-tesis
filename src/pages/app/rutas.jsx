@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Navigate, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useSesion } from '../../context/sesion';
-import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente, rutaCalificarHojas } from '../../rutas';
+import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente, rutaCalificarHojas, rutaGuia } from '../../rutas';
 import { usePractica } from '../../hooks/usePractica';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { useResultados } from '../../hooks/useResultados';
@@ -25,10 +25,14 @@ import VistaClases from '../../components/dashboard/VistaClases';
 import VistaMisResultados from '../../components/dashboard/VistaMisResultados';
 import VistaRevisionIntento from '../../components/dashboard/VistaRevisionIntento';
 import VistaPractica from '../../components/dashboard/VistaPractica';
+import VistaRepaso from '../../components/dashboard/VistaRepaso';
+import VistaGuia from '../../components/dashboard/VistaGuia';
+import { useRepaso } from '../../hooks/useRepaso';
 import VistaFormatos from '../../components/dashboard/VistaFormatos';
 import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
 import { useFormatos } from '../../hooks/useFormatos';
 
+import { EsqueletoPagina } from '../../components/ui/Esqueleto';
 // Cada ruta es un envoltorio delgado: toma lo que necesita del layout (useOutletContext)
 // y renderiza la vista correspondiente. La lógica vive en los hooks del layout.
 
@@ -162,9 +166,7 @@ export function RutaResultados() {
   if (!examen) {
     if (historial.cargando || !historial.cargado) {
       return (
-        <div className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando...
-        </div>
+        <EsqueletoPagina texto="Cargando el examen..." />
       );
     }
     return <Navigate to={RUTAS.historial} replace />; // no existe o es de otro docente
@@ -191,9 +193,7 @@ export function RutaCalificarHojas() {
   if (!examen) {
     if (historial.cargando || !historial.cargado) {
       return (
-        <div className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando...
-        </div>
+        <EsqueletoPagina texto="Cargando el examen..." />
       );
     }
     return <Navigate to={RUTAS.historial} replace />;
@@ -275,7 +275,33 @@ export function RutaMisEvaluaciones() {
       salir={conRecarga(clases.salir)}
       misResultados={porExamen}
       verMisResultados={() => navigate(RUTAS.mis_resultados)}
+      irARepaso={() => navigate(RUTAS.repaso)}
+      irAGuia={(examenId) => navigate(rutaGuia(examenId))}
       intentarIniciarExamen={(registro) => setModalConfirmarInicio({ abierto: true, registro })}
+    />
+  );
+}
+
+/** Estudiante: repaso espaciado de lo que falló (6.2). */
+export function RutaRepaso() {
+  const navigate = useNavigate();
+  const repaso = useRepaso();
+  return <VistaRepaso {...repaso} irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)} />;
+}
+
+/** 6.3 Guía de estudio: el estudiante (si el docente la activó) o el docente (vista previa). */
+export function RutaGuia() {
+  const { id } = useParams();
+  const { rol } = useSesion();
+  const navigate = useNavigate();
+  const esDocente = rol === 'docente';
+  return (
+    <VistaGuia
+      key={id}
+      examenId={id}
+      esDocente={esDocente}
+      volver={() => navigate(esDocente ? RUTAS.historial : RUTAS.panel_estudiante)}
+      textoVolver={esDocente ? 'Historial de exámenes' : 'Mis evaluaciones'}
     />
   );
 }
@@ -307,6 +333,7 @@ export function RutaRevisionPropia() {
       textoVolver="Mis Resultados"
       reportar={reportarPregunta}
       practicar
+      tutor
     />
   );
 }
@@ -388,6 +415,11 @@ export function RutaExamen() {
       adoptarVariantes={editor.adoptarVariantes}
       notificar={notificar}
       agregarPreguntaVacia={editor.agregarPregunta}
+      moverPregunta={editor.moverPregunta}
+      duplicarPregunta={editor.duplicarPregunta}
+      deshacer={editor.deshacerCambio}
+      claveMarcas={intento.inicio?.inicio_id ?? null}
+      ultimoCambio={editor.ultimoCambio}
       guardarEdicionEnBackend={editor.guardar}
       intentarEntregarEvaluacion={intentarEntregarEvaluacion}
       salirDelExamen={salirDelExamen}

@@ -4,13 +4,15 @@ import { puntosDePregunta } from '../../utils/calificar';
 import FuenteDocumento from '../ui/FuenteDocumento';
 import { EtiquetaSeguridad } from '../ui/SeguridadRespuesta';
 import ReportarPregunta from './ReportarPregunta';
+import TutorPregunta from './TutorPregunta';
 import BotonPracticar from '../ui/BotonPracticar';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
-import { enOrdenDelIntento, textoOpcion } from '../../utils/orden';
+import { enOrdenDelIntento, fuePresentada, textoOpcion } from '../../utils/orden';
 import { esCorta, fraccionDeAcierto, fraccionEnIntento } from '../../utils/tipos';
 import RespuestaCorta from '../ui/RespuestaCorta';
 import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
+import { EsqueletoPagina } from '../ui/Esqueleto';
 
 const PUNTAJES = [{ valor: 0, texto: '0' }, { valor: 0.5, texto: '½' }, { valor: 1, texto: '1' }];
 
@@ -52,9 +54,10 @@ function CorregirCorta({ corta, corregir }) {
  * Revisión de solo lectura de un intento entregado: respuestas elegidas, clave y retroalimentación.
  * `reportar(intentoId, { pregunta, motivo, comentario })`: solo el estudiante (muestra "Reportar pregunta").
  * `practicar`: solo el estudiante; muestra "Practicar lo que fallé" si falló alguna pregunta.
+ * `tutor`: solo el estudiante; "¿Por qué?" en cada pregunta (6.1), si el docente muestra las respuestas.
  * `corregirCorta(indice, puntaje)`: solo el docente; califica o corrige una respuesta corta (4.2).
  */
-function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, corregirCorta }) {
+function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, tutor = false, corregirCorta }) {
   if (error) {
     return (
       <Tarjeta relleno="ninguno" className="p-10 text-center">
@@ -65,15 +68,15 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
   }
   if (!revision) {
     return (
-      <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-        <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando revisión...
-      </Tarjeta>
+      <EsqueletoPagina texto="Cargando revisión..." bloques={3} className="max-w-4xl mx-auto" />
     );
   }
 
   const { intento, examen } = revision;
   const preguntas = examen.preguntas_json;
-  const aciertos = preguntas.filter((p, i) => fraccionEnIntento(p, intento, i) >= 1).length;
+  // 5.7: en un examen impreso con solo algunas preguntas, las demás no cuentan
+  const presentadas = preguntas.map((_, i) => i).filter((i) => fuePresentada(intento, i));
+  const aciertos = presentadas.filter((i) => fraccionEnIntento(preguntas[i], intento, i) >= 1).length;
   const aprobado = intento.calificacion >= APROBATORIA;
   const indicoSeguridad = Object.keys(intento.seguridad || {}).length > 0;
   const erroresSeguros = erroresConSeguridad(preguntas, intento);
@@ -99,7 +102,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
             </div>
             {visibles && (
               <div>
-                <div className="text-2xl font-bold text-gray-900 dark:text-white mt-2">{aciertos}/{preguntas.length}</div>
+                <div className="text-2xl font-bold text-gray-900 dark:text-white mt-2">{aciertos}/{presentadas.length}</div>
                 <div className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mt-1">Aciertos</div>
               </div>
             )}
@@ -139,7 +142,7 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
             {textoRespuestasOcultas(examen.configuracion)}
           </p>
         )}
-        {practicar && visibles && aciertos < preguntas.length && (
+        {practicar && visibles && aciertos < presentadas.length && (
           <BotonPracticar intentoId={intento.id} className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-700" />
         )}
       </Tarjeta>
@@ -224,6 +227,11 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
                 </div>
               )}
               {visibles && <FuenteDocumento fuente={pregunta.fuente} fallo={!acerto} className="mt-3" />}
+              {tutor && visibles && (
+                <div className="mt-3">
+                  <TutorPregunta intentoId={intento.id} indice={indice} corta={esCorta(pregunta)} acerto={acerto} />
+                </div>
+              )}
               {reportar && (
                 <div className="mt-3">
                   <ReportarPregunta

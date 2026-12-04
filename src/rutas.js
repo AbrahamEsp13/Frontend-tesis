@@ -10,6 +10,7 @@ export const RUTAS = {
   formatos: '/app/formatos',
   panel_estudiante: '/app/evaluaciones',
   mis_resultados: '/app/mis-resultados',
+  repaso: '/app/repaso', // 6.2
   perfil: '/app/perfil',
   configuracion: '/app/configuracion',
 };
@@ -23,6 +24,8 @@ export const rutaRevisionPropia = (intentoId) => `/app/mis-resultados/${intentoI
 export const rutaRevisionDocente = (examenId, intentoId) => `/app/resultados/${examenId}/intento/${intentoId}`;
 /** Práctica adaptativa del estudiante ("Practicar lo que fallé"). */
 export const rutaPractica = (practicaId) => `/app/practica/${practicaId}`;
+/** 6.3 Guía de estudio de un examen (estudiante, o vista previa del docente). */
+export const rutaGuia = (examenId) => `/app/guia/${examenId}`;
 
 /** Pantalla inicial de cada rol. */
 export const rutaInicio = (rol) => (rol === 'docente' ? RUTAS.inicio : RUTAS.panel_estudiante);
@@ -48,6 +51,7 @@ const TITULOS = {
   formatos: 'Formatos de impresión',
   panel_estudiante: 'Mis evaluaciones',
   mis_resultados: 'Mis resultados',
+  repaso: 'Repaso',
   perfil: 'Mi perfil',
   configuracion: 'Configuración',
 };
@@ -61,5 +65,6 @@ export function tituloDesdeRuta(pathname) {
   if (ruta.startsWith('/app/resultados/')) return 'Resultados';
   if (ruta.startsWith('/app/mis-resultados/')) return 'Revisión';
   if (ruta.startsWith('/app/practica/')) return 'Práctica';
+  if (ruta.startsWith('/app/guia/')) return 'Guía de estudio';
   return TITULOS[vistaDesdeRuta(ruta)] ?? null;
 }

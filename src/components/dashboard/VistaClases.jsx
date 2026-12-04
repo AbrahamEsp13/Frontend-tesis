@@ -6,6 +6,7 @@ import Campo from '../ui/Campo';
 import Insignia from '../ui/Insignia';
 import { useClases, useDetalleClase } from '../../hooks/useClases';
 
+import { EsqueletoLista, EsqueletoPagina } from '../ui/Esqueleto';
 function FormularioNuevaClase({ crear, cancelar }) {
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
@@ -59,17 +60,58 @@ function EditarClase({ clase, guardar, cancelar }) {
   );
 }
 
+/**
+ * 5.13: número de lista de un estudiante, editable. Se guarda al salir del campo o con Enter;
+ * vacío lo quita. El servidor rechaza los repetidos.
+ */
+function NumeroLista({ estudiante, guardar }) {
+  const [valor, setValor] = useState(estudiante.numero_lista ?? '');
+  const [previo, setPrevio] = useState(estudiante.numero_lista);
+  if (previo !== estudiante.numero_lista) { // llegó otro número del servidor
+    setPrevio(estudiante.numero_lista);
+    setValor(estudiante.numero_lista ?? '');
+  }
+  const confirmar = async () => {
+    const numero = valor === '' ? null : Number(valor);
+    if (numero === (estudiante.numero_lista ?? null)) return;
+    if (numero !== null && !(Number.isInteger(numero) && numero >= 1 && numero <= 99)) {
+      setValor(estudiante.numero_lista ?? '');
+      return;
+    }
+    if (!(await guardar(estudiante.id, numero))) setValor(estudiante.numero_lista ?? '');
+  };
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min="1"
+      max="99"
+      value={valor}
+      onChange={(e) => setValor(e.target.value)}
+      onBlur={confirmar}
+      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+      aria-label={`Número de lista de ${estudiante.nombre}`}
+      title="Número de lista: lo rellena en la hoja de respuestas"
+      placeholder="—"
+      className="w-14 shrink-0 p-1.5 text-center font-bold tabular-nums rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-white outline-none focus:border-marca-500 focus:ring-2 focus:ring-marca-500/20 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+    />
+  );
+}
+
+/** Por número de lista; los que no tienen, al final por nombre. */
+const porNumero = (a, b) => (a.numero_lista ?? 1000) - (b.numero_lista ?? 1000) || a.nombre.localeCompare(b.nombre, 'es');
+
 function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmacion, eliminarClase }) {
-  const { detalle, cargando, asignar, quitarExamen, quitarEstudiante, regenerarCodigo, editar } =
+  const { detalle, cargando, asignar, quitarExamen, quitarEstudiante, regenerarCodigo, editar, cambiarNumero, numerarAlfabeticamente } =
     useDetalleClase({ claseId, notificar, alCambiar });
   const [examenElegido, setExamenElegido] = useState('');
   const [editando, setEditando] = useState(false);
 
   if (!detalle) {
     return (
-      <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-        <span className="material-symbols-outlined animate-spin text-5xl">sync</span> {cargando ? 'Cargando clase...' : 'Sin datos'}
-      </Tarjeta>
+      cargando ? <EsqueletoPagina texto="Cargando clase..." /> : (
+        <Tarjeta relleno="ninguno" className="p-20 text-center text-gray-500 dark:text-gray-400 font-bold">Sin datos</Tarjeta>
+      )
     );
   }
 
@@ -194,18 +236,41 @@ function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmaci
 
       {/* ESTUDIANTES */}
       <Tarjeta>
-        <h4 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-          <span className="material-symbols-outlined text-marca-500">group</span> Estudiantes ({estudiantes.length})
-        </h4>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <h4 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <span className="material-symbols-outlined text-marca-500">group</span> Estudiantes ({estudiantes.length})
+          </h4>
+          {estudiantes.length > 1 && (
+            <Boton
+              variante="texto"
+              tamano="sm"
+              icono="sort_by_alpha"
+              onClick={() => pedirConfirmacion({
+                titulo: '¿Numerar por orden alfabético?',
+                mensaje: 'Cada estudiante recibe su número según el orden de los nombres (1, 2, 3...). Si ya imprimieron hojas de respuestas con su número anterior, al calificarlas con foto se reconocerá a otro estudiante.',
+                textoConfirmar: 'Numerar',
+                accion: numerarAlfabeticamente,
+              })}
+            >
+              Numerar por orden alfabético
+            </Boton>
+          )}
+        </div>
+        {estudiantes.length > 0 && (
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+            El número de lista lo rellenan en la hoja de respuestas impresa: con él, la calificación con foto reconoce a cada quien.
+            Al unirse, cada estudiante recibe el siguiente número; puedes cambiarlo aquí.
+          </p>
+        )}
         {estudiantes.length === 0 ? (
           <p className="text-gray-400 dark:text-gray-500 text-sm text-center py-4">
             Nadie se ha unido todavía. Comparte el código <strong className="font-mono">{clase.codigo}</strong> con tus estudiantes.
           </p>
         ) : (
           <ul className="divide-y divide-gray-100 dark:divide-gray-700">
-            {estudiantes.map((e) => (
+            {[...estudiantes].sort(porNumero).map((e) => (
               <li key={e.id} className="flex items-center gap-3 py-3">
-                <span className="material-symbols-outlined text-gray-400">account_circle</span>
+                <NumeroLista estudiante={e} guardar={cambiarNumero} />
                 <div className="flex-1">
                   <div className="font-bold text-gray-900 dark:text-white">{e.nombre}</div>
                   <div className="text-xs text-gray-500 dark:text-gray-400">{e.correo}</div>
@@ -281,9 +346,7 @@ function VistaClases({ examenes, notificar }) {
       )}
 
       {cargando && !clases.length ? (
-        <Tarjeta relleno="ninguno" className="flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-          <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando clases...
-        </Tarjeta>
+        <EsqueletoLista texto="Cargando clases..." />
       ) : !clases.length ? (
         !creando && (
           <Tarjeta relleno="ninguno" className="flex flex-col items-center text-center p-16">

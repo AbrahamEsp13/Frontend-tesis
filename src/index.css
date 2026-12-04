@@ -23,6 +23,13 @@
     --color-marca-800: oklch(41% 0.185 271);
     --color-marca-900: oklch(36% 0.14 271);
     --color-marca-950: oklch(27% 0.09 272);
+
+    /* Avisos de éxito (5.9): entran desde abajo */
+    --animate-aviso-entra: aviso-entra 200ms ease-out;
+    @keyframes aviso-entra {
+        from { opacity: 0; transform: translateY(0.75rem); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 }
 
 /* Magia para que la navegación sea suave */

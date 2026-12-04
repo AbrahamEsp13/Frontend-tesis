@@ -1,5 +1,6 @@
 // Cálculos para la vista de resultados del docente (a partir de los intentos del backend).
 import { esCorta, fraccionEnIntento } from './tipos';
+import { fuePresentada } from './orden';
 
 export const APROBATORIA = 6; // misma frontera que el color verde/rojo del examen
 
@@ -160,9 +161,13 @@ export function analisisDePreguntas(preguntas, estudiantes) {
 
   return preguntas.map((pregunta, indice) => {
     const clave = String(indice);
-    const tasa = (grupo) =>
-      grupo.reduce((suma, i) => suma + fraccionEnIntento(pregunta, i, indice), 0) / grupo.length;
-    const discriminacion = calcular ? tasa(superior) - tasa(inferior) : null;
+    // Solo los intentos en que se presentó (5.7: un examen impreso puede llevar solo algunas preguntas)
+    const tasa = (grupo) => {
+      const con = grupo.filter((i) => fuePresentada(i, indice));
+      return con.length ? con.reduce((suma, i) => suma + fraccionEnIntento(pregunta, i, indice), 0) / con.length : null;
+    };
+    const [arriba, abajo] = calcular ? [tasa(superior), tasa(inferior)] : [null, null];
+    const discriminacion = arriba !== null && abajo !== null ? arriba - abajo : null;
 
     const elegidas = mejores.map((i) => i.respuestas?.[clave]).filter((r) => r !== undefined);
     const distractoresMuertos = !esCorta(pregunta) && elegidas.length >= MIN_RESPUESTAS_DISTRACTOR

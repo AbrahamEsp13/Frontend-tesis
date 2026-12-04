@@ -5,6 +5,7 @@ import Campo, { Etiqueta } from '../ui/Campo';
 import { configurarCuestionario, estadoVariantes, generarVariantes } from '../../api/cuestionarios';
 import { useSesion } from '../../context/sesion';
 import { MODOS_RESPUESTAS, aValorFechaLocal, deValorFechaLocal } from '../../utils/configuracion';
+import { rutaGuia } from '../../rutas';
 
 const ayuda = 'text-xs text-gray-500 dark:text-gray-400 mt-1';
 
@@ -28,6 +29,7 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
   const [barajarPreguntas, setBarajarPreguntas] = useState(!!actual.barajar_preguntas);
   const [barajarOpciones, setBarajarOpciones] = useState(!!actual.barajar_opciones);
   const [equivalentes, setEquivalentes] = useState(!!actual.preguntas_equivalentes);
+  const [guiaEstudio, setGuiaEstudio] = useState(!!actual.guia_estudio); // 6.3
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(null);
 
@@ -73,6 +75,7 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
         barajarPreguntas,
         barajarOpciones,
         preguntasEquivalentes: equivalentes,
+        guiaEstudio,
       });
       notificar('Configuración guardada', 'Los cambios ya aplican para tus estudiantes.', 'exito');
       alGuardar?.(configuracion);
@@ -157,6 +160,22 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
               )}
             </div>
             <p className={ayuda}>Miden lo mismo con otros datos o redacción; se califican igual y cuentan como la misma pregunta en los resultados. Las preguntas sin versión se presentan siempre en su forma original. Revísalas en la vista del examen.</p>
+          </fieldset>
+
+          <fieldset>
+            <Etiqueta como="legend">Guía de estudio</Etiqueta>
+            <label className="flex items-start gap-3 cursor-pointer mt-2">
+              <input type="checkbox" checked={guiaEstudio} onChange={(e) => setGuiaEstudio(e.target.checked)} className="mt-1 accent-marca-600" />
+              <span className="text-sm text-gray-800 dark:text-gray-100">
+                Los estudiantes ven una <strong>guía de estudio</strong> antes de presentar: un resumen por temas del material, sin preguntas ni respuestas
+              </span>
+            </label>
+            <p className={ayuda}>
+              La escribe la IA con el material de donde salieron las preguntas (no gasta créditos).{' '}
+              <a href={rutaGuia(examen.id)} target="_blank" rel="noreferrer" className="font-bold text-marca-600 dark:text-marca-400 hover:underline">
+                Ver la guía<span className="sr-only"> (se abre en otra pestaña)</span>
+              </a>
+            </p>
           </fieldset>
 
           <fieldset>

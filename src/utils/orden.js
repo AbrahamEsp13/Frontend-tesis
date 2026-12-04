@@ -1,6 +1,13 @@
 // 2.6 Versiones del examen: cada intento puede ver las preguntas y las opciones en otro orden.
 // orden = { preguntas: [índices originales en el orden mostrado], opciones: { "<índice original>": [posiciones originales] } }
 
+/**
+ * 5.7: ¿se le presentó la pregunta en este intento? Un examen impreso con solo algunas preguntas
+ * deja un orden `parcial`: las demás no cuentan (ni como error) en la revisión ni en las estadísticas.
+ */
+export const fuePresentada = (intento, indice) =>
+  !intento?.orden?.parcial || (intento.orden.preguntas ?? []).includes(indice);
+
 const PREFIJO_LETRA = /^\s*\(?[a-zA-Z]\s*[).:-]\s*/;
 
 /**

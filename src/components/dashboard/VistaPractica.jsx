@@ -6,6 +6,7 @@ import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
 import { esCorta, nombreTipo } from '../../utils/tipos';
 
+import { EsqueletoPagina } from '../ui/Esqueleto';
 /** El estudiante está escribiendo o hay un diálogo abierto: los atajos no deben actuar. */
 const atajosBloqueados = (evento) =>
   ['INPUT', 'TEXTAREA', 'SELECT'].includes(evento.target?.tagName) || !!document.querySelector('[role="dialog"]');
@@ -127,9 +128,7 @@ function VistaPractica({ datos, error, terminar, corregirCorta, volver }) {
   }
   if (!datos) {
     return (
-      <Tarjeta relleno="ninguno" className="max-w-3xl mx-auto flex flex-col items-center gap-4 text-gray-500 dark:text-gray-400 font-bold p-20">
-        <span className="material-symbols-outlined animate-spin text-5xl">sync</span> Cargando práctica...
-      </Tarjeta>
+      <EsqueletoPagina texto="Cargando práctica..." bloques={1} className="max-w-3xl mx-auto" />
     );
   }
 
