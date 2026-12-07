@@ -29,6 +29,7 @@ import VistaRepaso from '../../components/dashboard/VistaRepaso';
 import VistaGuia from '../../components/dashboard/VistaGuia';
 import VistaTemasDebiles from '../../components/dashboard/VistaTemasDebiles';
 import VistaProgreso from '../../components/dashboard/VistaProgreso';
+import VistaCalendario from '../../components/dashboard/VistaCalendario';
 import { useRepaso } from '../../hooks/useRepaso';
 import VistaFormatos from '../../components/dashboard/VistaFormatos';
 import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
@@ -278,6 +279,7 @@ export function RutaMisEvaluaciones() {
       misResultados={porExamen}
       verMisResultados={() => navigate(RUTAS.mis_resultados)}
       irARepaso={() => navigate(RUTAS.repaso)}
+      irACalendario={() => navigate(RUTAS.calendario)}
       irAGuia={(examenId) => navigate(rutaGuia(examenId))}
       intentarIniciarExamen={(registro) => setModalConfirmarInicio({ abierto: true, registro })}
     />
@@ -320,6 +322,23 @@ export function RutaTemasDebiles() {
       textoVolver="Mis Resultados"
       revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))}
       irAGuia={() => navigate(rutaGuia(id))}
+    />
+  );
+}
+
+/** 6.6 Estudiante: calendario de pendientes (vista de semana). */
+export function RutaCalendario() {
+  const { setModalConfirmarInicio } = useOutletContext();
+  const historial = useCargarHistorial();
+  const { porExamen, cargando } = useMisResultados();
+  const navigate = useNavigate();
+  return (
+    <VistaCalendario
+      lista={historial.lista}
+      porExamen={porExamen}
+      cargando={historial.cargando || cargando}
+      iniciar={(registro) => setModalConfirmarInicio({ abierto: true, registro })}
+      irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)}
     />
   );
 }

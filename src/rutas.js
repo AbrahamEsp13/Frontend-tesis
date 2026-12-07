@@ -12,6 +12,7 @@ export const RUTAS = {
   mis_resultados: '/app/mis-resultados',
   repaso: '/app/repaso', // 6.2
   progreso: '/app/progreso', // 6.5
+  calendario: '/app/calendario', // 6.6
   perfil: '/app/perfil',
   configuracion: '/app/configuracion',
 };
@@ -57,6 +58,7 @@ const TITULOS = {
   mis_resultados: 'Mis resultados',
   repaso: 'Repaso',
   progreso: 'Mi progreso',
+  calendario: 'Calendario',
   perfil: 'Mi perfil',
   configuracion: 'Configuración',
 };
