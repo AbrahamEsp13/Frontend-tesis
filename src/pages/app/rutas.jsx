@@ -28,6 +28,7 @@ import VistaPractica from '../../components/dashboard/VistaPractica';
 import VistaRepaso from '../../components/dashboard/VistaRepaso';
 import VistaGuia from '../../components/dashboard/VistaGuia';
 import VistaTemasDebiles from '../../components/dashboard/VistaTemasDebiles';
+import VistaProgreso from '../../components/dashboard/VistaProgreso';
 import { useRepaso } from '../../hooks/useRepaso';
 import VistaFormatos from '../../components/dashboard/VistaFormatos';
 import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
@@ -319,6 +320,21 @@ export function RutaTemasDebiles() {
       textoVolver="Mis Resultados"
       revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))}
       irAGuia={() => navigate(rutaGuia(id))}
+    />
+  );
+}
+
+/** 6.5 Estudiante: panel de progreso por materia. */
+export function RutaProgreso() {
+  const navigate = useNavigate();
+  const { intentos, cargando, error } = useMisResultados();
+  return (
+    <VistaProgreso
+      intentos={intentos}
+      cargando={cargando}
+      error={error}
+      revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))}
+      irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)}
     />
   );
 }

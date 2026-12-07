@@ -11,6 +11,7 @@ export const RUTAS = {
   panel_estudiante: '/app/evaluaciones',
   mis_resultados: '/app/mis-resultados',
   repaso: '/app/repaso', // 6.2
+  progreso: '/app/progreso', // 6.5
   perfil: '/app/perfil',
   configuracion: '/app/configuracion',
 };
@@ -55,6 +56,7 @@ const TITULOS = {
   panel_estudiante: 'Mis evaluaciones',
   mis_resultados: 'Mis resultados',
   repaso: 'Repaso',
+  progreso: 'Mi progreso',
   perfil: 'Mi perfil',
   configuracion: 'Configuración',
 };
