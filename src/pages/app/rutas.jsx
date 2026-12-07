@@ -96,7 +96,7 @@ export function RutaInicioDocente() {
       resumen={resumen}
       error={error}
       ir={(vista) => navigate(RUTAS[vista])}
-      verResultados={(id) => navigate(rutaResultados(id))}
+      verResultados={(id, seccion) => navigate(rutaResultados(id), seccion ? { state: { seccion } } : undefined)}
       revisarIntento={(examenId, intentoId) => navigate(rutaRevisionDocente(examenId, intentoId))}
       abrirBorrador={abrirBorrador}
       publicar={(id) => setModalPublicar({ abierto: true, id })}
@@ -226,7 +226,7 @@ export function RutaPractica() {
 export function RutaRevisionDocente() {
   const { id, intentoId } = useParams();
   const navigate = useNavigate();
-  const { revision, error, actualizarIntento } = useRevisionIntento(intentoId);
+  const { revision, error, actualizarIntento, recargar } = useRevisionIntento(intentoId);
   return (
     <VistaRevisionIntento
       revision={revision}
@@ -237,6 +237,8 @@ export function RutaRevisionDocente() {
       }}
       volver={() => navigate(rutaResultados(id))}
       textoVolver="Resultados del examen"
+      revisiones="resolver"
+      alCambiarCalificacion={recargar}
     />
   );
 }
@@ -396,6 +398,7 @@ export function RutaRevisionPropia() {
       practicar
       tutor
       notas
+      revisiones="pedir"
       verTemas={(examenId) => navigate(rutaTemasDebiles(examenId))}
     />
   );

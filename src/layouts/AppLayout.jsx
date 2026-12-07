@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useNavigate, useLocation, useBlocker, Navigate, Outlet } from 'react-router-dom';
 import { useSesion } from '../context/sesion';
-import { RUTAS, rutaExamen, rutaResultados, vistaDesdeRuta, tituloDesdeRuta } from '../rutas';
+import { RUTAS, rutaExamen, rutaResultados, rutaRevisionPropia, vistaDesdeRuta, tituloDesdeRuta } from '../rutas';
 import { useTituloPagina } from '../hooks/useTituloPagina';
 
 // --- LÓGICA (hooks y utilidades) ---
@@ -142,6 +142,10 @@ function AppLayout() {
     notificaciones.marcarLeida(n.id);
     if (n.tipo === 'entregas') {
       navigate(rutaResultados(n.cuestionario_id));
+    } else if (n.tipo === 'revision_pedida') { // 6.8
+      navigate(rutaResultados(n.cuestionario_id), { state: { seccion: 'revisiones' } });
+    } else if (n.tipo === 'revision_resuelta') {
+      navigate(n.revision?.intento_id ? rutaRevisionPropia(n.revision.intento_id) : RUTAS.mis_resultados);
     } else {
       historial.cargar({ silencioso: true });
       navigate(RUTAS.panel_estudiante, { state: { examen: n.cuestionario_id } });

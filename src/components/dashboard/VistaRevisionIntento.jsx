@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { APROBATORIA, formatearFecha, formatearTiempo, erroresConSeguridad } from '../../utils/estadisticas';
 import { puntosDePregunta } from '../../utils/calificar';
 import FuenteDocumento from '../ui/FuenteDocumento';
@@ -7,10 +7,13 @@ import ReportarPregunta from './ReportarPregunta';
 import TutorPregunta from './TutorPregunta';
 import NotaPersonal from '../ui/NotaPersonal';
 import { guardarNota, notasDelIntento } from '../../api/notas';
+import { pedirRevision as apiPedirRevision, resolverRevision, retirarRevision, revisionesDelIntento } from '../../api/revisiones';
+import PedirRevision, { ResultadoSolicitud } from './PedirRevision';
+import ResolverRevision from './ResolverRevision';
 import BotonPracticar from '../ui/BotonPracticar';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { enOrdenDelIntento, fuePresentada, textoOpcion } from '../../utils/orden';
-import { esCorta, fraccionDeAcierto, fraccionEnIntento } from '../../utils/tipos';
+import { esCorta, fraccionEnIntento } from '../../utils/tipos';
 import RespuestaCorta from '../ui/RespuestaCorta';
 import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
@@ -76,6 +79,24 @@ function useNotasDelIntento(intentoId, activo) {
   return { notas: estado.id === intentoId ? estado.notas : {}, cargadas: estado.id === intentoId, guardar };
 }
 
+/** 6.8: las solicitudes de revisión del intento ({ "<índice>": solicitud }) y lo que se puede hacer con ellas. */
+function useRevisionesDelIntento(intentoId, activo) {
+  const [estado, setEstado] = useState({ id: null, datos: null });
+  const cargar = useCallback(() => revisionesDelIntento(intentoId)
+    .then((datos) => setEstado({ id: intentoId, datos }))
+    .catch(() => { /* sin las solicitudes la revisión sigue funcionando */ }), [intentoId]);
+  useEffect(() => {
+    if (activo && intentoId != null) cargar();
+  }, [intentoId, activo, cargar]);
+  const datos = estado.id === intentoId ? estado.datos : null;
+  return {
+    datos,
+    pedir: async (indice, argumento) => { await apiPedirRevision(intentoId, indice, argumento); await cargar(); },
+    retirar: async (indice) => { await retirarRevision(intentoId, indice); await cargar(); },
+    resolver: async (solicitudId, decision) => { await resolverRevision(solicitudId, decision); await cargar(); },
+  };
+}
+
 /**
  * Revisión de solo lectura de un intento entregado: respuestas elegidas, clave y retroalimentación.
  * `reportar(intentoId, { pregunta, motivo, comentario })`: solo el estudiante (muestra "Reportar pregunta").
@@ -84,9 +105,12 @@ function useNotasDelIntento(intentoId, activo) {
  * `corregirCorta(indice, puntaje)`: solo el docente; califica o corrige una respuesta corta (4.2).
  * `verTemas(examenId)`: solo el estudiante; enlace al mapa de temas débiles del examen (6.4).
  * `notas`: solo el estudiante; nota personal en cada pregunta (6.7).
+ * `revisiones`: 'pedir' (el estudiante pide revisar la calificación de una pregunta) o 'resolver' (el docente
+ *   acepta o rechaza las solicitudes del intento) (6.8). `alCambiarCalificacion()`: después de resolver una.
  */
-function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, tutor = false, corregirCorta, verTemas, notas: conNotas = false }) {
+function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, tutor = false, corregirCorta, verTemas, notas: conNotas = false, revisiones: modoRevisiones = null, alCambiarCalificacion }) {
   const notas = useNotasDelIntento(revision?.intento?.id, conNotas);
+  const solicitudes = useRevisionesDelIntento(revision?.intento?.id, !!modoRevisiones && revision?.respuestas_visibles !== false);
   if (error) {
     return (
       <Tarjeta relleno="ninguno" className="p-10 text-center">
@@ -187,7 +211,8 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
         {enOrdenDelIntento(preguntas, intento.orden).map(({ pregunta, indice, opciones, barajadas }, posicion) => {
           const elegida = intento.respuestas[String(indice)];
           const corta = intento.respuestas_cortas?.[String(indice)];
-          const fraccion = fraccionDeAcierto(pregunta, elegida, corta);
+          const fraccion = fraccionEnIntento(pregunta, intento, indice); // 6.8: con las revisiones aceptadas
+          const solicitud = solicitudes.datos?.solicitudes?.[String(indice)];
           const acerto = fraccion >= 1;
           const parcial = fraccion > 0 && fraccion < 1;
           return (
@@ -264,6 +289,30 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
               {tutor && visibles && (
                 <div className="mt-3">
                   <TutorPregunta intentoId={intento.id} indice={indice} corta={esCorta(pregunta)} acerto={acerto} />
+                </div>
+              )}
+              {modoRevisiones === 'pedir' && visibles && solicitudes.datos && (
+                <div className="mt-3">
+                  <PedirRevision
+                    solicitud={solicitud}
+                    puede={fraccion < 1 && fuePresentada(intento, indice) && !(esCorta(pregunta) && corta?.estado === 'pendiente')}
+                    restantes={solicitudes.datos.restantes}
+                    minimo={solicitudes.datos.min_caracteres}
+                    maximo={solicitudes.datos.max_caracteres}
+                    puntos={puntosDePregunta(pregunta)}
+                    enviar={(argumento) => solicitudes.pedir(indice, argumento)}
+                    retirar={() => solicitudes.retirar(indice)}
+                  />
+                </div>
+              )}
+              {modoRevisiones === 'resolver' && solicitud && (
+                <div className="mt-3">
+                  {solicitud.estado === 'pendiente' ? (
+                    <ResolverRevision solicitud={solicitud} puntos={puntosDePregunta(pregunta)} puntajeActual={fraccion}
+                      resolver={async (decision) => { await solicitudes.resolver(solicitud.id, decision); alCambiarCalificacion?.(); }} />
+                  ) : (
+                    <ResultadoSolicitud solicitud={solicitud} puntos={puntosDePregunta(pregunta)} paraDocente />
+                  )}
                 </div>
               )}
               {conNotas && notas.cargadas && (

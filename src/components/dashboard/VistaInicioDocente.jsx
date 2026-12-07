@@ -68,14 +68,14 @@ function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultado
     );
   }
 
-  const { entregas_recientes: entregas, borradores, publicados_sin_clase: sinClase, clases, reportes } = resumen;
+  const { entregas_recientes: entregas, borradores, publicados_sin_clase: sinClase, clases, reportes, revisiones = [] } = resumen;
   // 5.10 (un servidor anterior puede no mandarlos)
   const examenes = resumen.examenes ?? [];
   const enRiesgo = resumen.en_riesgo ?? [];
   const totalEnRiesgo = resumen.total_en_riesgo ?? enRiesgo.length;
   const vencimientos = resumen.proximos_vencimientos ?? [];
   const clasesVacias = clases.filter((c) => c.num_estudiantes === 0);
-  const hayPendientes = sinClase.length || reportes.length || borradores.length || clasesVacias.length;
+  const hayPendientes = sinClase.length || reportes.length || revisiones.length || borradores.length || clasesVacias.length;
 
   return (
     <div>
@@ -123,6 +123,12 @@ function VistaInicioDocente({ nombre, creditos, resumen, error, ir, verResultado
                   <Pendiente key={`sc-${ex.id}`} icono="visibility_off" color="rojo"
                     accion={<Boton variante="texto" tamano="sm" onClick={() => publicar(ex.id)}>Asignar a una clase</Boton>}>
                     <strong>{ex.nombre_examen}</strong> está publicado pero no está asignado a ninguna clase: ningún estudiante lo ve.
+                  </Pendiente>
+                ))}
+                {revisiones.map((r) => (
+                  <Pendiente key={`rv-${r.cuestionario_id}`} icono="rate_review" color="ambar"
+                    accion={<Boton variante="texto" tamano="sm" onClick={() => verResultados(r.cuestionario_id, 'revisiones')}>Responder</Boton>}>
+                    {r.pendientes === 1 ? '1 solicitud de revisión de calificación' : `${r.pendientes} solicitudes de revisión de calificación`} en <strong>{r.nombre_examen}</strong>.
                   </Pendiente>
                 ))}
                 {reportes.map((r) => (
