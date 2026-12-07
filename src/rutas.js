@@ -26,6 +26,8 @@ export const rutaRevisionDocente = (examenId, intentoId) => `/app/resultados/${e
 export const rutaPractica = (practicaId) => `/app/practica/${practicaId}`;
 /** 6.3 Guía de estudio de un examen (estudiante, o vista previa del docente). */
 export const rutaGuia = (examenId) => `/app/guia/${examenId}`;
+/** 6.4 Mapa de temas débiles del estudiante en un examen. */
+export const rutaTemasDebiles = (examenId) => `/app/temas/${examenId}`;
 
 /** Pantalla inicial de cada rol. */
 export const rutaInicio = (rol) => (rol === 'docente' ? RUTAS.inicio : RUTAS.panel_estudiante);
@@ -37,6 +39,7 @@ export function vistaDesdeRuta(pathname) {
   if (ruta.startsWith('/app/resultados/')) return 'historial'; // se resalta "Historial" en el menú
   if (ruta.startsWith('/app/mis-resultados/')) return 'mis_resultados';
   if (ruta.startsWith('/app/practica/')) return 'mis_resultados'; // se resalta "Mis resultados"
+  if (ruta.startsWith('/app/temas/')) return 'mis_resultados';
   return Object.keys(RUTAS).find((vista) => RUTAS[vista] === ruta) ?? null;
 }
 
@@ -66,5 +69,6 @@ export function tituloDesdeRuta(pathname) {
   if (ruta.startsWith('/app/mis-resultados/')) return 'Revisión';
   if (ruta.startsWith('/app/practica/')) return 'Práctica';
   if (ruta.startsWith('/app/guia/')) return 'Guía de estudio';
+  if (ruta.startsWith('/app/temas/')) return 'Temas débiles';
   return TITULOS[vistaDesdeRuta(ruta)] ?? null;
 }

@@ -6,7 +6,7 @@ import { APROBATORIA, formatearFecha, formatearTiempo } from '../../utils/estadi
 import { EsqueletoLista } from '../ui/Esqueleto';
 const colorCalificacion = (c) => (c >= APROBATORIA ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400');
 
-function VistaMisResultados({ porExamen, cargando, error, revisar, irAEvaluaciones }) {
+function VistaMisResultados({ porExamen, cargando, error, revisar, verTemas, irAEvaluaciones }) {
   const totalIntentos = porExamen.reduce((suma, g) => suma + g.intentos.length, 0);
   const promedioMejores = porExamen.length
     ? porExamen.reduce((suma, g) => suma + g.mejor.calificacion, 0) / porExamen.length
@@ -51,6 +51,9 @@ function VistaMisResultados({ porExamen, cargando, error, revisar, irAEvaluacion
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                     {grupo.materia || 'Materia General'} · {grupo.intentos.length} {grupo.intentos.length === 1 ? 'intento' : 'intentos'}
                   </p>
+                  <Boton variante="texto" tamano="sm" icono="insights" className="mt-2 -ml-3" onClick={() => verTemas(grupo.cuestionarioId)}>
+                    Temas débiles
+                  </Boton>
                 </div>
                 <div className="text-right">
                   <div className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Mejor calificación</div>

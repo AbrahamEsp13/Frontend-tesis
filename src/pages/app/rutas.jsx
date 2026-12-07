@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Navigate, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useSesion } from '../../context/sesion';
-import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente, rutaCalificarHojas, rutaGuia } from '../../rutas';
+import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente, rutaCalificarHojas, rutaGuia, rutaTemasDebiles } from '../../rutas';
 import { usePractica } from '../../hooks/usePractica';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { useResultados } from '../../hooks/useResultados';
@@ -27,6 +27,7 @@ import VistaRevisionIntento from '../../components/dashboard/VistaRevisionIntent
 import VistaPractica from '../../components/dashboard/VistaPractica';
 import VistaRepaso from '../../components/dashboard/VistaRepaso';
 import VistaGuia from '../../components/dashboard/VistaGuia';
+import VistaTemasDebiles from '../../components/dashboard/VistaTemasDebiles';
 import { useRepaso } from '../../hooks/useRepaso';
 import VistaFormatos from '../../components/dashboard/VistaFormatos';
 import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
@@ -306,6 +307,22 @@ export function RutaGuia() {
   );
 }
 
+/** 6.4 Estudiante: mapa de temas débiles de un examen. */
+export function RutaTemasDebiles() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  return (
+    <VistaTemasDebiles
+      key={id}
+      examenId={id}
+      volver={() => navigate(RUTAS.mis_resultados)}
+      textoVolver="Mis Resultados"
+      revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))}
+      irAGuia={() => navigate(rutaGuia(id))}
+    />
+  );
+}
+
 export function RutaMisResultados() {
   const navigate = useNavigate();
   const { porExamen, cargando, error } = useMisResultados();
@@ -315,6 +332,7 @@ export function RutaMisResultados() {
       cargando={cargando}
       error={error}
       revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))}
+      verTemas={(examenId) => navigate(rutaTemasDebiles(examenId))}
       irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)}
     />
   );
@@ -334,6 +352,7 @@ export function RutaRevisionPropia() {
       reportar={reportarPregunta}
       practicar
       tutor
+      verTemas={(examenId) => navigate(rutaTemasDebiles(examenId))}
     />
   );
 }

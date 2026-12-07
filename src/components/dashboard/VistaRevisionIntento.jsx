@@ -56,8 +56,9 @@ function CorregirCorta({ corta, corregir }) {
  * `practicar`: solo el estudiante; muestra "Practicar lo que fallé" si falló alguna pregunta.
  * `tutor`: solo el estudiante; "¿Por qué?" en cada pregunta (6.1), si el docente muestra las respuestas.
  * `corregirCorta(indice, puntaje)`: solo el docente; califica o corrige una respuesta corta (4.2).
+ * `verTemas(examenId)`: solo el estudiante; enlace al mapa de temas débiles del examen (6.4).
  */
-function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, tutor = false, corregirCorta }) {
+function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, tutor = false, corregirCorta, verTemas }) {
   if (error) {
     return (
       <Tarjeta relleno="ninguno" className="p-10 text-center">
@@ -144,6 +145,11 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
         )}
         {practicar && visibles && aciertos < presentadas.length && (
           <BotonPracticar intentoId={intento.id} className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-700" />
+        )}
+        {verTemas && visibles && (
+          <Boton variante="texto" tamano="sm" icono="insights" className="mt-3 -ml-3" onClick={() => verTemas(examen.id)}>
+            Ver mis temas débiles en este examen
+          </Boton>
         )}
       </Tarjeta>
 
