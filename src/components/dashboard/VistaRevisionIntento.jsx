@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { APROBATORIA, formatearFecha, formatearTiempo, erroresConSeguridad } from '../../utils/estadisticas';
 import { puntosDePregunta } from '../../utils/calificar';
 import FuenteDocumento from '../ui/FuenteDocumento';
 import { EtiquetaSeguridad } from '../ui/SeguridadRespuesta';
 import ReportarPregunta from './ReportarPregunta';
 import TutorPregunta from './TutorPregunta';
+import NotaPersonal from '../ui/NotaPersonal';
+import { guardarNota, notasDelIntento } from '../../api/notas';
 import BotonPracticar from '../ui/BotonPracticar';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { enOrdenDelIntento, fuePresentada, textoOpcion } from '../../utils/orden';
@@ -50,6 +52,30 @@ function CorregirCorta({ corta, corregir }) {
   );
 }
 
+/** 6.7: las notas del estudiante en las preguntas del intento ({ "<índice>": { texto, fecha } }) y cómo guardarlas. */
+function useNotasDelIntento(intentoId, activo) {
+  const [estado, setEstado] = useState({ id: null, notas: {} });
+  useEffect(() => {
+    if (!activo || intentoId == null) return undefined;
+    let vigente = true;
+    notasDelIntento(intentoId)
+      .then(({ notas }) => { if (vigente) setEstado({ id: intentoId, notas }); })
+      .catch(() => { /* sin las notas la revisión sigue funcionando */ });
+    return () => { vigente = false; };
+  }, [intentoId, activo]);
+
+  const guardar = async (indice, texto) => {
+    const { nota } = await guardarNota(intentoId, indice, texto);
+    setEstado((previo) => {
+      const notas = { ...(previo.id === intentoId ? previo.notas : {}) };
+      if (nota) notas[String(indice)] = nota;
+      else delete notas[String(indice)];
+      return { id: intentoId, notas };
+    });
+  };
+  return { notas: estado.id === intentoId ? estado.notas : {}, cargadas: estado.id === intentoId, guardar };
+}
+
 /**
  * Revisión de solo lectura de un intento entregado: respuestas elegidas, clave y retroalimentación.
  * `reportar(intentoId, { pregunta, motivo, comentario })`: solo el estudiante (muestra "Reportar pregunta").
@@ -57,8 +83,10 @@ function CorregirCorta({ corta, corregir }) {
  * `tutor`: solo el estudiante; "¿Por qué?" en cada pregunta (6.1), si el docente muestra las respuestas.
  * `corregirCorta(indice, puntaje)`: solo el docente; califica o corrige una respuesta corta (4.2).
  * `verTemas(examenId)`: solo el estudiante; enlace al mapa de temas débiles del examen (6.4).
+ * `notas`: solo el estudiante; nota personal en cada pregunta (6.7).
  */
-function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, tutor = false, corregirCorta, verTemas }) {
+function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, tutor = false, corregirCorta, verTemas, notas: conNotas = false }) {
+  const notas = useNotasDelIntento(revision?.intento?.id, conNotas);
   if (error) {
     return (
       <Tarjeta relleno="ninguno" className="p-10 text-center">
@@ -236,6 +264,11 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
               {tutor && visibles && (
                 <div className="mt-3">
                   <TutorPregunta intentoId={intento.id} indice={indice} corta={esCorta(pregunta)} acerto={acerto} />
+                </div>
+              )}
+              {conNotas && notas.cargadas && (
+                <div className="mt-3">
+                  <NotaPersonal nota={notas.notas[String(indice)]} guardar={(texto) => notas.guardar(indice, texto)} />
                 </div>
               )}
               {reportar && (

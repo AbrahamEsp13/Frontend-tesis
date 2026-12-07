@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import FuenteDocumento from '../ui/FuenteDocumento';
+import { TextoNota } from '../ui/NotaPersonal';
 import RespuestaCorta from '../ui/RespuestaCorta';
 import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
@@ -262,6 +263,7 @@ function VistaRepaso({ datos, error, repasar, recargar, irAEvaluaciones }) {
               </div>
             )}
             <FuenteDocumento fuente={pregunta.fuente} fallo={!bien} />
+            {tarjeta.nota && <TextoNota texto={tarjeta.nota} />}
           </div>
         )}
       </Tarjeta>

@@ -6,7 +6,7 @@ import { APROBATORIA, formatearFecha, formatearTiempo } from '../../utils/estadi
 import { EsqueletoLista } from '../ui/Esqueleto';
 const colorCalificacion = (c) => (c >= APROBATORIA ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400');
 
-function VistaMisResultados({ porExamen, cargando, error, revisar, verTemas, irAEvaluaciones }) {
+function VistaMisResultados({ porExamen, cargando, error, revisar, verTemas, verNotas, irAEvaluaciones }) {
   const totalIntentos = porExamen.reduce((suma, g) => suma + g.intentos.length, 0);
   const promedioMejores = porExamen.length
     ? porExamen.reduce((suma, g) => suma + g.mejor.calificacion, 0) / porExamen.length
@@ -15,7 +15,10 @@ function VistaMisResultados({ porExamen, cargando, error, revisar, verTemas, irA
   return (
     <div>
       <Tarjeta className="mb-8">
-        <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-1">Mis Resultados</h2>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-1">Mis Resultados</h2>
+          {verNotas && <Boton variante="secundario" tamano="sm" icono="edit_note" onClick={verNotas}>Mis notas</Boton>}
+        </div>
         <p className="text-gray-500 dark:text-gray-400">Tus calificaciones por evaluación. Abre cualquier intento para revisar tus respuestas y la retroalimentación.</p>
         {porExamen.length > 0 && (
           <div className="flex flex-wrap gap-6 mt-5 text-sm">

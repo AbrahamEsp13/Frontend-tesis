@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Navigate, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useSesion } from '../../context/sesion';
-import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente, rutaCalificarHojas, rutaGuia, rutaTemasDebiles } from '../../rutas';
+import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente, rutaCalificarHojas, rutaGuia, rutaTemasDebiles, RUTA_NOTAS } from '../../rutas';
 import { usePractica } from '../../hooks/usePractica';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { useResultados } from '../../hooks/useResultados';
@@ -30,6 +30,7 @@ import VistaGuia from '../../components/dashboard/VistaGuia';
 import VistaTemasDebiles from '../../components/dashboard/VistaTemasDebiles';
 import VistaProgreso from '../../components/dashboard/VistaProgreso';
 import VistaCalendario from '../../components/dashboard/VistaCalendario';
+import VistaNotas from '../../components/dashboard/VistaNotas';
 import { useRepaso } from '../../hooks/useRepaso';
 import VistaFormatos from '../../components/dashboard/VistaFormatos';
 import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
@@ -326,6 +327,12 @@ export function RutaTemasDebiles() {
   );
 }
 
+/** 6.7 Estudiante: todas sus notas personales. */
+export function RutaNotas() {
+  const navigate = useNavigate();
+  return <VistaNotas volver={() => navigate(RUTAS.mis_resultados)} revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))} />;
+}
+
 /** 6.6 Estudiante: calendario de pendientes (vista de semana). */
 export function RutaCalendario() {
   const { setModalConfirmarInicio } = useOutletContext();
@@ -368,6 +375,7 @@ export function RutaMisResultados() {
       error={error}
       revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))}
       verTemas={(examenId) => navigate(rutaTemasDebiles(examenId))}
+      verNotas={() => navigate(RUTA_NOTAS)}
       irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)}
     />
   );
@@ -387,6 +395,7 @@ export function RutaRevisionPropia() {
       reportar={reportarPregunta}
       practicar
       tutor
+      notas
       verTemas={(examenId) => navigate(rutaTemasDebiles(examenId))}
     />
   );
