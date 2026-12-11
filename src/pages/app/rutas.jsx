@@ -33,6 +33,7 @@ import VistaCalendario from '../../components/dashboard/VistaCalendario';
 import VistaNotas from '../../components/dashboard/VistaNotas';
 import VistaUnirse from '../../components/dashboard/VistaUnirse';
 import { useRepaso } from '../../hooks/useRepaso';
+import { useLogros } from '../../hooks/useLogros';
 import VistaFormatos from '../../components/dashboard/VistaFormatos';
 import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
 import { useFormatos } from '../../hooks/useFormatos';
@@ -321,7 +322,7 @@ export function RutaUnirse() {
 export function RutaRepaso() {
   const navigate = useNavigate();
   const repaso = useRepaso();
-  return <VistaRepaso {...repaso} irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)} />;
+  return <VistaRepaso {...repaso} irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)} irAProgreso={() => navigate(RUTAS.progreso)} />;
 }
 
 /** 6.3 Guía de estudio: el estudiante (si el docente la activó) o el docente (vista previa). */
@@ -384,8 +385,11 @@ export function RutaCalendario() {
 export function RutaProgreso() {
   const navigate = useNavigate();
   const { intentos, cargando, error } = useMisResultados();
+  const { logros } = useLogros(); // 6.12
   return (
     <VistaProgreso
+      logros={logros}
+      irATemas={(examenId) => navigate(rutaTemasDebiles(examenId))}
       intentos={intentos}
       cargando={cargando}
       error={error}

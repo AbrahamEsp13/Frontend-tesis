@@ -4,6 +4,7 @@ import Tarjeta from '../ui/Tarjeta';
 import { EsqueletoLista } from '../ui/Esqueleto';
 import GraficaPromedios from './GraficaPromedios';
 import GraficaEvolucion from './GraficaEvolucion';
+import PanelLogros from './PanelLogros';
 import { APROBATORIA } from '../../utils/estadisticas';
 import { progresoPorMateria, textoTendencia } from '../../utils/progreso';
 
@@ -40,8 +41,9 @@ const idMateria = (materia) => `materia-${encodeURIComponent(materia).replace(/%
 /**
  * 6.5 Panel de progreso del estudiante: promedio y tendencia generales, promedio por materia y la evolución
  * de cada materia (cada evaluación con su mejor calificación). Se calcula con sus intentos.
+ * 6.12: arriba, su racha de práctica y sus logros.
  */
-function VistaProgreso({ intentos, cargando, error, revisar, irAEvaluaciones }) {
+function VistaProgreso({ intentos, cargando, error, revisar, irAEvaluaciones, logros = null, irATemas }) {
   const { materias, general } = progresoPorMateria(intentos);
 
   const encabezado = (
@@ -69,15 +71,17 @@ function VistaProgreso({ intentos, cargando, error, revisar, irAEvaluaciones }) 
       )}
     </Tarjeta>
   );
+  // 6.12: la constancia va siempre (también sin calificaciones: puede estar repasando)
+  const cabecera = <>{encabezado}<PanelLogros logros={logros} irATemas={irATemas} /></>;
 
-  if (cargando && !intentos.length) return <>{encabezado}<EsqueletoLista texto="Cargando tu progreso..." /></>;
+  if (cargando && !intentos.length) return <>{cabecera}<EsqueletoLista texto="Cargando tu progreso..." /></>;
   if (error) {
-    return <>{encabezado}<Tarjeta relleno="ninguno" className="p-10 text-center text-red-600 dark:text-red-400 font-bold">{error}</Tarjeta></>;
+    return <>{cabecera}<Tarjeta relleno="ninguno" className="p-10 text-center text-red-600 dark:text-red-400 font-bold">{error}</Tarjeta></>;
   }
   if (!materias.length) {
     return (
       <>
-        {encabezado}
+        {cabecera}
         <Tarjeta relleno="ninguno" className="flex flex-col items-center text-center p-16">
           <span className="material-symbols-outlined text-6xl text-gray-300 dark:text-gray-600 mb-4" aria-hidden="true">monitoring</span>
           <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Aún no hay calificaciones</h3>
@@ -92,7 +96,7 @@ function VistaProgreso({ intentos, cargando, error, revisar, irAEvaluaciones }) 
 
   return (
     <div className="pb-16">
-      {encabezado}
+      {cabecera}
 
       {materias.length > 1 && (
         <Tarjeta className="mb-6">
