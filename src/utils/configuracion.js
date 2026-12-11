@@ -37,7 +37,7 @@ export function formatearReloj(totalSegundos) {
 /** ¿Tiene algún límite o cambia cuándo se ven las respuestas? */
 export const tieneConfiguracion = (config) =>
   !!config && (config.fecha_limite || config.tiempo_limite || config.intentos_maximos
-    || config.barajar_preguntas || config.barajar_opciones || config.guia_estudio
+    || config.barajar_preguntas || config.barajar_opciones || config.guia_estudio || config.posicion_grupo
     || (config.mostrar_respuestas && config.mostrar_respuestas !== 'al_entregar'));
 
 /**
@@ -68,6 +68,7 @@ export function resumenConfiguracion(config, estado = null, ajustes = null) {
   }
   if (config.mostrar_respuestas === 'despues_del_cierre') chips.push({ icono: 'visibility_lock', texto: 'Respuestas después del cierre' });
   if (config.mostrar_respuestas === 'nunca') chips.push({ icono: 'visibility_off', texto: 'Sin mostrar respuestas' });
+  if (config.posicion_grupo) chips.push({ icono: 'groups', texto: 'Posición anónima en el grupo' }); // 6.13
   return chips;
 }
 

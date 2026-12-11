@@ -12,6 +12,7 @@ import PedirRevision, { ResultadoSolicitud } from './PedirRevision';
 import ResolverRevision from './ResolverRevision';
 import BotonPracticar from '../ui/BotonPracticar';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
+import PosicionGrupo from './PosicionGrupo';
 import { enOrdenDelIntento, fuePresentada, textoOpcion } from '../../utils/orden';
 import { esCorta, fraccionEnIntento } from '../../utils/tipos';
 import RespuestaCorta from '../ui/RespuestaCorta';
@@ -195,6 +196,8 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
             {textoRespuestasOcultas(examen.configuracion)}
           </p>
         )}
+        {/* 6.13: solo llega al estudiante, si el docente la activó */}
+        <PosicionGrupo posicion={revision.posicion} />
         {practicar && visibles && aciertos < presentadas.length && (
           <BotonPracticar intentoId={intento.id} className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-700" />
         )}
