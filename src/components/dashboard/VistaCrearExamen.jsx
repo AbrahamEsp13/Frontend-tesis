@@ -15,6 +15,7 @@ function VistaCrearExamen({
   archivo, setArchivo, 
   paginaInicio = '', setPaginaInicio,
   paginaFin = '', setPaginaFin,
+  tema = '', setTema,
   generarCuestionario, 
   cargando,
   creditos 
@@ -43,7 +44,7 @@ function VistaCrearExamen({
         </h2>
         
         <p className="text-gray-500 dark:text-gray-400 text-lg mb-10 leading-relaxed pr-4 transition-colors">
-          Sube tus apuntes, libros de texto o lecturas en PDF. La IA elige fragmentos de todo el documento (o solo de las páginas que indiques) y genera preguntas con su retroalimentación y la página de donde salió cada una.
+          Sube tus apuntes, libros de texto o lecturas en PDF. La IA elige fragmentos de todo el documento (o solo de las páginas o el tema que indiques) y genera preguntas con su retroalimentación y la página de donde salió cada una.
         </p>
         
         <div className="space-y-6">
@@ -279,6 +280,27 @@ function VistaCrearExamen({
                 {errorRango || 'Útil con libros o apuntes largos: indica las páginas del capítulo o tema (las del visor de PDF, no las impresas en el libro). Vacío = todo el documento.'}
               </p>
             </fieldset>
+          )}
+
+          {/* FILA 5: Tema o enfoque (documentos largos, fase 2) */}
+          {setTema && (
+            <div>
+              <Etiqueta htmlFor="crear-tema">Tema o enfoque (opcional):</Etiqueta>
+              <input
+                id="crear-tema"
+                type="text"
+                maxLength={200}
+                value={tema}
+                disabled={cargando}
+                onChange={(e) => setTema(e.target.value)}
+                placeholder="Ej. fotosíntesis, fase luminosa"
+                aria-describedby="crear-tema-ayuda"
+                className="w-full p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl outline-none focus:border-marca-500 dark:focus:border-marca-500 focus:ring-2 focus:ring-marca-100 dark:focus:ring-marca-900/40 transition-all font-medium text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
+              />
+              <p id="crear-tema-ayuda" className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+                La IA busca en el documento los fragmentos que hablan de ese tema y hace las preguntas solo sobre ellos. Si el tema no aparece, te avisa en lugar de inventar. Con un libro completo, combínalo con las páginas del capítulo.
+              </p>
+            </div>
           )}
 
           <Boton

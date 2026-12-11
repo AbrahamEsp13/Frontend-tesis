@@ -28,6 +28,8 @@ export function useGenerador({ notificar, onGenerado }) {
   // Documentos largos (fase 1): solo estas páginas del PDF. Texto del input; vacío = sin límite.
   const [paginaInicio, setPaginaInicio] = useState('');
   const [paginaFin, setPaginaFin] = useState('');
+  // Fase 2: tema o enfoque (opcional)
+  const [tema, setTema] = useState('');
   const [cargando, setCargando] = useState(false);
 
   const validar = () => {
@@ -49,11 +51,12 @@ export function useGenerador({ notificar, onGenerado }) {
       // Si el backend responde con error (p. ej. créditos agotados), api lanza su 'detail'
       const resultado = await api.generarCuestionario({
         archivo, numPreguntas, nombreExamen, materia, complejidad, tipos,
-        paginaInicio: Number(paginaInicio) || null, paginaFin: Number(paginaFin) || null,
+        paginaInicio: Number(paginaInicio) || null, paginaFin: Number(paginaFin) || null, tema,
       });
 
       const rango = textoRango(resultado);
-      notificar('¡Cuestionario Generado!', `La IA ha procesado ${rango || 'el PDF'}. Ve a tu historial para revisarlo y publicarlo.`, 'exito');
+      const sobre = resultado?.tema ? ` sobre «${resultado.tema}»` : '';
+      notificar('¡Cuestionario Generado!', `La IA ha procesado ${rango || 'el PDF'}${sobre}. Ve a tu historial para revisarlo y publicarlo.`, 'exito');
 
       // El backend devuelve el saldo restante; si no viene, descontamos uno localmente
       actualizarUsuario({ creditos_disponibles: resultado?.creditos_disponibles ?? creditos - 1 });
@@ -63,13 +66,16 @@ export function useGenerador({ notificar, onGenerado }) {
       setArchivo(null);
       setPaginaInicio('');
       setPaginaFin('');
+      setTema('');
       setComplejidad(null);
       onGenerado?.();
     } catch (err) {
       // 403 = créditos agotados: sincronizamos el saldo para que el formulario se bloquee
       if (err.status === 403) refrescarCreditos();
       const sinCreditos = err.message.includes('créditos');
-      notificar(sinCreditos ? 'Créditos Agotados' : 'Error en la Generación', err.message, sinCreditos ? 'warning' : 'error');
+      // 422 = algo del formulario (páginas que no existen, tema que no está): un aviso, no un fallo
+      const titulo = sinCreditos ? 'Créditos Agotados' : err.status === 422 ? 'Revisa los datos' : 'Error en la Generación';
+      notificar(titulo, err.message, sinCreditos || err.status === 422 ? 'warning' : 'error');
     } finally {
       setCargando(false);
     }
@@ -84,6 +90,7 @@ export function useGenerador({ notificar, onGenerado }) {
     archivo, setArchivo,
     paginaInicio, setPaginaInicio,
     paginaFin, setPaginaFin,
+    tema, setTema,
     cargando,
     generarCuestionario,
   };
