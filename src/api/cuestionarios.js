@@ -28,8 +28,14 @@ export const verExamenComunidad = (id) => request(`/api/comunidad/cuestionarios/
 export const valorarExamenComunidad = (id, estrellas) =>
   request(`/api/comunidad/cuestionarios/${id}/valoracion`, { method: 'PUT', body: { estrellas } });
 
-export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, materia, complejidad, tipos }) => {
+/**
+ * Genera un examen con la IA. `paginaInicio` y `paginaFin` (opcionales) limitan el PDF a esas páginas.
+ * Devuelve, entre otros, { creditos_disponibles, pagina_inicio, pagina_fin, paginas_totales }.
+ */
+export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, materia, complejidad, tipos, paginaInicio, paginaFin }) => {
   const formData = new FormData();
+  if (paginaInicio) formData.append('pagina_inicio', paginaInicio);
+  if (paginaFin) formData.append('pagina_fin', paginaFin);
   if (complejidad) formData.append('complejidad', complejidad);
   if (tipos?.length) formData.append('tipos', tipos.join(','));
   formData.append('nombre_examen', nombreExamen);

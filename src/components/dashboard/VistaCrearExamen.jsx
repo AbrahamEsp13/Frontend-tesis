@@ -4,6 +4,7 @@ import { TIPOS_PREGUNTA } from '../../utils/tipos';
 import Boton from '../ui/Boton';
 import Insignia from '../ui/Insignia';
 import { Etiqueta } from '../ui/Campo';
+import { problemaRango } from '../../utils/rangoPaginas';
 
 function VistaCrearExamen({
   nombreExamen, setNombreExamen,
@@ -12,12 +13,16 @@ function VistaCrearExamen({
   complejidad, setComplejidad,
   tipos = [], alternarTipo,
   archivo, setArchivo, 
+  paginaInicio = '', setPaginaInicio,
+  paginaFin = '', setPaginaFin,
   generarCuestionario, 
   cargando,
   creditos 
 }) {
   
   const sinCreditos = creditos <= 0;
+  const errorRango = problemaRango(paginaInicio, paginaFin);
+  const estiloPagina = 'w-28 p-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl outline-none focus:border-marca-500 focus:ring-2 focus:ring-marca-100 dark:focus:ring-marca-900/40 transition-all font-bold text-center text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500';
 
   const listaMaterias = [
     "Matemáticas", "Física", "Química", "Biología", 
@@ -38,7 +43,7 @@ function VistaCrearExamen({
         </h2>
         
         <p className="text-gray-500 dark:text-gray-400 text-lg mb-10 leading-relaxed pr-4 transition-colors">
-          Sube tus apuntes, libros de texto o lecturas en PDF. La IA elige fragmentos de todo el documento y genera preguntas con su retroalimentación y la página de donde salió cada una.
+          Sube tus apuntes, libros de texto o lecturas en PDF. La IA elige fragmentos de todo el documento (o solo de las páginas que indiques) y genera preguntas con su retroalimentación y la página de donde salió cada una.
         </p>
         
         <div className="space-y-6">
@@ -236,12 +241,52 @@ function VistaCrearExamen({
             )}
           </div>
 
+          {/* FILA 4: Rango de páginas (documentos largos, fase 1) */}
+          {setPaginaInicio && (
+            <fieldset>
+              <Etiqueta como="legend">Páginas a evaluar (opcional):</Etiqueta>
+              <div className="flex flex-wrap items-center gap-3">
+                <label htmlFor="crear-pagina-inicio" className="text-sm text-gray-600 dark:text-gray-300">Desde la página</label>
+                <input
+                  id="crear-pagina-inicio"
+                  type="number"
+                  min="1"
+                  inputMode="numeric"
+                  placeholder="1"
+                  value={paginaInicio}
+                  disabled={cargando}
+                  onChange={(e) => setPaginaInicio(e.target.value)}
+                  aria-invalid={Boolean(errorRango)}
+                  aria-describedby="crear-paginas-ayuda"
+                  className={estiloPagina}
+                />
+                <label htmlFor="crear-pagina-fin" className="text-sm text-gray-600 dark:text-gray-300">hasta la</label>
+                <input
+                  id="crear-pagina-fin"
+                  type="number"
+                  min="1"
+                  inputMode="numeric"
+                  placeholder="final"
+                  value={paginaFin}
+                  disabled={cargando}
+                  onChange={(e) => setPaginaFin(e.target.value)}
+                  aria-invalid={Boolean(errorRango)}
+                  aria-describedby="crear-paginas-ayuda"
+                  className={estiloPagina}
+                />
+              </div>
+              <p id="crear-paginas-ayuda" className={`text-xs mt-2 ${errorRango ? 'text-red-600 dark:text-red-400 font-bold' : 'text-gray-400 dark:text-gray-500'}`} role={errorRango ? 'alert' : undefined}>
+                {errorRango || 'Útil con libros o apuntes largos: indica las páginas del capítulo o tema (las del visor de PDF, no las impresas en el libro). Vacío = todo el documento.'}
+              </p>
+            </fieldset>
+          )}
+
           <Boton
             tamano="lg"
             anchoCompleto
             icono="auto_awesome"
             onClick={generarCuestionario}
-            disabled={sinCreditos || !archivo || !nombreExamen.trim() || !materia}
+            disabled={sinCreditos || !archivo || !nombreExamen.trim() || !materia || Boolean(errorRango)}
             cargando={cargando}
             textoCargando="Analizando estructura..."
             destacado
