@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import Dialogo from '../ui/Dialogo';
 import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
@@ -7,6 +7,7 @@ import Insignia from '../ui/Insignia';
 import { useClases, useDetalleClase } from '../../hooks/useClases';
 
 import { EsqueletoLista, EsqueletoPagina } from '../ui/Esqueleto';
+import DialogoQRClase from './DialogoQRClase';
 function FormularioNuevaClase({ crear, cancelar }) {
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
@@ -106,6 +107,8 @@ function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmaci
     useDetalleClase({ claseId, notificar, alCambiar });
   const [examenElegido, setExamenElegido] = useState('');
   const [editando, setEditando] = useState(false);
+  const [verQR, setVerQR] = useState(false); // 6.9
+  const cerrarQR = useCallback(() => setVerQR(false), []);
 
   if (!detalle) {
     return (
@@ -175,6 +178,9 @@ function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmaci
             <div className="text-3xl font-black tracking-[0.3em] text-marca-800 dark:text-marca-200 font-mono">{clase.codigo}</div>
           </div>
           <div className="flex-1" />
+          <Boton variante="secundario" icono="qr_code_2" onClick={() => setVerQR(true)} title="Mostrar el QR para que se unan con la cámara del celular">
+            Mostrar QR
+          </Boton>
           <Boton variante="secundario" icono="content_copy" onClick={copiarCodigo}>
             Copiar
           </Boton>
@@ -191,6 +197,7 @@ function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmaci
             Nuevo código
           </Boton>
         </div>
+        <DialogoQRClase abierto={verQR} clase={clase} cerrar={cerrarQR} notificar={notificar} />
       </Tarjeta>
 
       {/* EXÁMENES ASIGNADOS */}

@@ -8,6 +8,7 @@ import Insignia from '../ui/Insignia';
 import { EsqueletoLista } from '../ui/Esqueleto';
 import { useResumenRepaso } from '../../hooks/useRepaso';
 import { POR_HACER, esUrgente, evaluacionesDelCalendario, textoRestante } from '../../utils/calendario';
+import { codigoDesdeTexto } from '../../utils/unirse';
 
 /** 6.6: evaluaciones por hacer que cierran en menos de 24 horas, con enlace al calendario. */
 function AvisoCierres({ lista, misResultados, irACalendario }) {
@@ -70,10 +71,10 @@ function UnirseAClase({ unirse }) {
     <form onSubmit={enviar} className="flex gap-3">
       <Campo
         value={codigo}
-        onChange={(e) => setCodigo(e.target.value.toUpperCase())}
+        // 6.9: si pega el enlace del QR, se queda solo con el código
+        onChange={(e) => setCodigo(codigoDesdeTexto(e.target.value).toUpperCase().slice(0, 20))}
         placeholder="Código de la clase"
         aria-label="Código de la clase"
-        maxLength={20}
         className="flex-1 min-w-0 font-mono tracking-widest"
       />
       <Boton type="submit" disabled={!codigo.trim()} cargando={enviando} textoCargando="Uniendo...">
@@ -107,7 +108,7 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
           <span className="material-symbols-outlined text-marca-500">school</span> Mis clases
         </h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Pide a tu docente el código de su clase para ver sus evaluaciones.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Pide a tu docente el código de su clase para ver sus evaluaciones, o escanea con la cámara del celular el QR que te muestre.</p>
         <UnirseAClase unirse={unirse} />
 
         {!cargandoClases && clases.length > 0 && (

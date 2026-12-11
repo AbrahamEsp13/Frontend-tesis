@@ -10,7 +10,7 @@ import {
   RutaInicioDocente, RutaComunidad, RutaCrearExamen, RutaHistorial, RutaBanco, RutaClases,
   RutaMisEvaluaciones, RutaConfiguracion, RutaExamen, RutaResultados,
   RutaMisResultados, RutaRevisionPropia, RutaRevisionDocente, RutaPractica, RutaFormatos, RutaCalificarHojas, RutaRepaso, RutaGuia,
-  RutaTemasDebiles, RutaProgreso, RutaCalendario, RutaNotas,
+  RutaTemasDebiles, RutaProgreso, RutaCalendario, RutaNotas, RutaUnirse,
 } from './pages/app/rutas';
 
 // createBrowserRouter (en lugar de <BrowserRouter>) habilita useBlocker,
@@ -59,6 +59,7 @@ const router = createBrowserRouter([
       { path: 'configuracion', element: <RutaConfiguracion /> },
       { path: 'examen/:id', element: <RutaExamen /> },
       { path: 'guia/:id', element: <RutaGuia /> },
+      { path: 'unirse/:codigo', element: <RutaUnirse /> }, // 6.9 enlace del QR de la clase
 
       // Cualquier otra subruta: pantalla inicial del rol
       { path: '*', element: <InicioSegunRol /> },

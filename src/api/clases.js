@@ -31,7 +31,6 @@ export const quitarCuestionario = (claseId, cuestionarioId) =>
 export const quitarEstudiante = (claseId, estudianteId) =>
   request(`/api/clases/${claseId}/estudiantes/${estudianteId}`, { method: 'DELETE' });
 
-/** Estudiante. Devuelve { mensaje, clase }. */
 /** 5.13: cambia números de lista: { id del estudiante: número (1 a 99) o null }. Devuelve el detalle. */
 export const cambiarNumerosLista = (claseId, numeros) =>
   request(`/api/clases/${claseId}/numeros`, { method: 'PUT', body: { numeros } });
@@ -40,8 +39,12 @@ export const cambiarNumerosLista = (claseId, numeros) =>
 export const numerarAlfabeticamente = (claseId) =>
   request(`/api/clases/${claseId}/numeros/alfabetico`, { method: 'POST' });
 
+/** Estudiante. Devuelve { mensaje, clase }. */
 export const unirseAClase = (codigo) =>
   request('/api/clases/unirse', { method: 'POST', body: { codigo } });
+
+/** 6.9 Estudiante: la clase que abre un código (enlace del QR). Devuelve { clase, ya_inscrito }. */
+export const claseConCodigo = (codigo) => request(`/api/clases/codigo/${encodeURIComponent(codigo)}`);
 
 /** Estudiante. */
 export const salirDeClase = (id) => request(`/api/clases/${id}/salir`, { method: 'DELETE' });

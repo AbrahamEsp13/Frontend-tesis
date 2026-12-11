@@ -31,6 +31,7 @@ import VistaTemasDebiles from '../../components/dashboard/VistaTemasDebiles';
 import VistaProgreso from '../../components/dashboard/VistaProgreso';
 import VistaCalendario from '../../components/dashboard/VistaCalendario';
 import VistaNotas from '../../components/dashboard/VistaNotas';
+import VistaUnirse from '../../components/dashboard/VistaUnirse';
 import { useRepaso } from '../../hooks/useRepaso';
 import VistaFormatos from '../../components/dashboard/VistaFormatos';
 import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
@@ -285,6 +286,33 @@ export function RutaMisEvaluaciones() {
       irACalendario={() => navigate(RUTAS.calendario)}
       irAGuia={(examenId) => navigate(rutaGuia(examenId))}
       intentarIniciarExamen={(registro) => setModalConfirmarInicio({ abierto: true, registro })}
+    />
+  );
+}
+
+/**
+ * 6.9 Enlace del QR de una clase. El docente que lo abre vuelve a su inicio con un aviso
+ * (el enlace es para sus estudiantes).
+ */
+export function RutaUnirse() {
+  const { codigo } = useParams();
+  const { rol } = useSesion();
+  const { notificar } = useOutletContext();
+  const navigate = useNavigate();
+  const esDocente = rol === 'docente';
+
+  useEffect(() => {
+    if (esDocente) notificar('Este enlace es para estudiantes', 'Tus estudiantes lo abren con su cuenta para unirse a tu clase.', 'warning');
+  }, [esDocente, notificar]);
+
+  if (esDocente) return <Navigate to={rutaInicio(rol)} replace />;
+  return (
+    <VistaUnirse
+      key={codigo}
+      codigo={codigo}
+      notificar={notificar}
+      alUnirse={() => navigate(RUTAS.panel_estudiante, { replace: true })}
+      irAEvaluaciones={() => navigate(RUTAS.panel_estudiante, { replace: true })}
     />
   );
 }

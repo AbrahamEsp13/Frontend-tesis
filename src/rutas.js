@@ -44,6 +44,7 @@ export function vistaDesdeRuta(pathname) {
   if (ruta.startsWith('/app/mis-resultados/')) return 'mis_resultados';
   if (ruta.startsWith('/app/practica/')) return 'mis_resultados'; // se resalta "Mis resultados"
   if (ruta.startsWith('/app/temas/') || ruta === RUTA_NOTAS) return 'mis_resultados';
+  if (ruta.startsWith('/app/unirse/')) return 'panel_estudiante'; // 6.9
   return Object.keys(RUTAS).find((vista) => RUTAS[vista] === ruta) ?? null;
 }
 
@@ -77,5 +78,6 @@ export function tituloDesdeRuta(pathname) {
   if (ruta.startsWith('/app/guia/')) return 'Guía de estudio';
   if (ruta.startsWith('/app/temas/')) return 'Temas débiles';
   if (ruta === RUTA_NOTAS) return 'Mis notas';
+  if (ruta.startsWith('/app/unirse/')) return 'Unirte a una clase';
   return TITULOS[vistaDesdeRuta(ruta)] ?? null;
 }
