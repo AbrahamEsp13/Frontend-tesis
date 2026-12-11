@@ -1,6 +1,7 @@
 // 6.6 Calendario de pendientes del estudiante: sus evaluaciones por fecha de cierre, en vista de semana.
 // Usa lo que ya trae la lista de evaluaciones (configuración 4.1 y `mi_estado`) y sus intentos entregados.
 import { fechaUtc } from './configuracion';
+import { minutosConExtra } from './ajustes';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 export const URGENTE_HORAS = 24; // cierra en menos de un día
@@ -53,7 +54,7 @@ export function evaluacionesDelCalendario(lista, porExamen) {
       materia: registro.materia,
       clases: registro.clases || [],
       cierre: fechaUtc(config.fecha_limite),
-      tiempoLimite: config.tiempo_limite || null,
+      tiempoLimite: minutosConExtra(config.tiempo_limite, registro.mis_ajustes), // 6.10: con su tiempo extra
       restantes: registro.mi_estado?.intentos_restantes ?? null,
       maximos: config.intentos_maximos || null,
       estado: estadoEvaluacion(registro, !!grupo),

@@ -35,6 +35,10 @@ export const quitarEstudiante = (claseId, estudianteId) =>
 export const cambiarNumerosLista = (claseId, numeros) =>
   request(`/api/clases/${claseId}/numeros`, { method: 'PUT', body: { numeros } });
 
+/** 6.10: ajustes de un estudiante (tiempo extra, letra grande, lectura en voz alta) para todos los exámenes del docente. */
+export const guardarAjustes = (claseId, estudianteId, ajustes) =>
+  request(`/api/clases/${claseId}/estudiantes/${estudianteId}/ajustes`, { method: 'PUT', body: ajustes });
+
 /** 5.13: numera la lista por orden alfabético. Devuelve el detalle. */
 export const numerarAlfabeticamente = (claseId) =>
   request(`/api/clases/${claseId}/numeros/alfabetico`, { method: 'POST' });

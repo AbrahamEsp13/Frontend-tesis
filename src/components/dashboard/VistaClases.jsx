@@ -8,6 +8,8 @@ import { useClases, useDetalleClase } from '../../hooks/useClases';
 
 import { EsqueletoLista, EsqueletoPagina } from '../ui/Esqueleto';
 import DialogoQRClase from './DialogoQRClase';
+import AjustesEstudiante from './AjustesEstudiante';
+import { resumenAjustes } from '../../utils/ajustes';
 function FormularioNuevaClase({ crear, cancelar }) {
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
@@ -103,12 +105,13 @@ function NumeroLista({ estudiante, guardar }) {
 const porNumero = (a, b) => (a.numero_lista ?? 1000) - (b.numero_lista ?? 1000) || a.nombre.localeCompare(b.nombre, 'es');
 
 function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmacion, eliminarClase }) {
-  const { detalle, cargando, asignar, quitarExamen, quitarEstudiante, regenerarCodigo, editar, cambiarNumero, numerarAlfabeticamente } =
+  const { detalle, cargando, asignar, quitarExamen, quitarEstudiante, regenerarCodigo, editar, cambiarNumero, numerarAlfabeticamente, guardarAjustes } =
     useDetalleClase({ claseId, notificar, alCambiar });
   const [examenElegido, setExamenElegido] = useState('');
   const [editando, setEditando] = useState(false);
   const [verQR, setVerQR] = useState(false); // 6.9
   const cerrarQR = useCallback(() => setVerQR(false), []);
+  const [ajustando, setAjustando] = useState(null); // 6.10: id del estudiante cuyos ajustes se editan
 
   if (!detalle) {
     return (
@@ -276,12 +279,28 @@ function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmaci
         ) : (
           <ul className="divide-y divide-gray-100 dark:divide-gray-700">
             {[...estudiantes].sort(porNumero).map((e) => (
-              <li key={e.id} className="flex items-center gap-3 py-3">
+              <li key={e.id} className="py-3">
+                <div className="flex items-center gap-3">
                 <NumeroLista estudiante={e} guardar={cambiarNumero} />
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <div className="font-bold text-gray-900 dark:text-white">{e.nombre}</div>
                   <div className="text-xs text-gray-500 dark:text-gray-400">{e.correo}</div>
+                  {resumenAjustes(e.ajustes).length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {resumenAjustes(e.ajustes).map((chip) => (
+                        <Insignia key={chip.icono} color="morado" tamano="sm" icono={chip.icono}>{chip.texto}</Insignia>
+                      ))}
+                    </div>
+                  )}
                 </div>
+                <Boton
+                  variante="sutil"
+                  icono="accessibility_new"
+                  aria-expanded={ajustando === e.id}
+                  onClick={() => setAjustando(ajustando === e.id ? null : e.id)}
+                  title="Ajustes: tiempo extra, letra grande y lectura en voz alta"
+                  aria-label={`Ajustes de ${e.nombre}`}
+                />
                 <Boton
                   variante="sutilPeligro"
                   icono="person_remove"
@@ -294,6 +313,10 @@ function DetalleClase({ claseId, examenes, notificar, alCambiar, pedirConfirmaci
                   title="Quitar de la clase"
                   aria-label={`Quitar a ${e.nombre} de la clase`}
                 />
+                </div>
+                {ajustando === e.id && (
+                  <AjustesEstudiante estudiante={e} guardar={guardarAjustes} cerrar={() => setAjustando(null)} />
+                )}
               </li>
             ))}
           </ul>

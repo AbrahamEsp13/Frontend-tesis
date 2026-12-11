@@ -161,9 +161,9 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
               </p>
             )}
             {/* Condiciones del docente (4.1): cierre, tiempo, intentos, respuestas */}
-            {resumenConfiguracion(registro.configuracion, registro.mi_estado).length > 0 && (
+            {resumenConfiguracion(registro.configuracion, registro.mi_estado, registro.mis_ajustes).length > 0 && (
               <div className="flex flex-wrap gap-2 mb-4">
-                {resumenConfiguracion(registro.configuracion, registro.mi_estado).map((chip) => (
+                {resumenConfiguracion(registro.configuracion, registro.mi_estado, registro.mis_ajustes).map((chip) => (
                   <span key={chip.texto} className="flex items-center gap-1.5 text-sm bg-gray-50 dark:bg-gray-900/40 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1">
                     <span className="material-symbols-outlined text-[18px] text-marca-600 dark:text-marca-400" aria-hidden="true">{chip.icono}</span> {chip.texto}
                   </span>

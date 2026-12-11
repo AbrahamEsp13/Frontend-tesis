@@ -1,4 +1,5 @@
 // Configuración del examen (4.1): fecha límite, tiempo límite, intentos máximos y respuestas visibles.
+import { minutosConExtra } from './ajustes';
 
 export const MODOS_RESPUESTAS = [
   { valor: 'al_entregar', texto: 'Al entregar', detalle: 'El estudiante ve la clave, la retroalimentación y la cita al documento en cuanto entrega.' },
@@ -40,16 +41,20 @@ export const tieneConfiguracion = (config) =>
     || (config.mostrar_respuestas && config.mostrar_respuestas !== 'al_entregar'));
 
 /**
- * Resumen en chips: [{ icono, texto }]. `estado` (opcional, del estudiante) agrega los intentos usados.
+ * Resumen en chips: [{ icono, texto }]. `estado` (opcional, del estudiante) agrega los intentos usados;
+ * `ajustes` (6.10, del estudiante) suma su tiempo extra al tiempo para responder.
  */
-export function resumenConfiguracion(config, estado = null) {
+export function resumenConfiguracion(config, estado = null, ajustes = null) {
   if (!config) return [];
   const chips = [];
   if (config.fecha_limite) {
     const cerrado = fechaUtc(config.fecha_limite) < new Date();
     chips.push({ icono: cerrado ? 'event_busy' : 'event', texto: `${cerrado ? 'Cerró' : 'Cierra'} el ${formatearFechaLimite(config.fecha_limite)}` });
   }
-  if (config.tiempo_limite) chips.push({ icono: 'timer', texto: `${config.tiempo_limite} min para responder` });
+  if (config.tiempo_limite) {
+    const extra = ajustes?.tiempo_extra > 0 ? ` (con tu +${ajustes.tiempo_extra} %)` : '';
+    chips.push({ icono: 'timer', texto: `${minutosConExtra(config.tiempo_limite, ajustes)} min para responder${extra}` });
+  }
   if (config.intentos_maximos) {
     chips.push({
       icono: 'replay',

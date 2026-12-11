@@ -513,6 +513,7 @@ export function RutaExamen() {
       duplicarPregunta={editor.duplicarPregunta}
       deshacer={editor.deshacerCambio}
       claveMarcas={intento.inicio?.inicio_id ?? null}
+      ajustes={intento.inicio?.ajustes ?? null} // 6.10
       ultimoCambio={editor.ultimoCambio}
       guardarEdicionEnBackend={editor.guardar}
       intentarEntregarEvaluacion={intentarEntregarEvaluacion}

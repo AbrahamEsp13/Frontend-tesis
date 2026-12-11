@@ -19,6 +19,7 @@ import Navbar from '../components/layout/Navbar';
 import Sidebar from '../components/layout/Sidebar';
 import { guardarMenuContraido, menuContraidoGuardado } from '../utils/menuLateral';
 import { esRutaUnirse, recordarUnionPendiente } from '../utils/unirse';
+import { minutosConExtra } from '../utils/ajustes';
 import Dialogo from '../components/ui/Dialogo';
 import Avisos from '../components/ui/Avisos';
 import ModalPublicar from '../components/dashboard/ModalPublicar';
@@ -41,7 +42,9 @@ function CondicionesExamen({ registro }) {
     condiciones.push({ icono: 'replay', texto: `Al comenzar usarás 1 de tus ${restantes} ${restantes === 1 ? 'intento restante' : 'intentos restantes'}, aunque no la entregues.` });
   }
   if (config.tiempo_limite) {
-    condiciones.push({ icono: 'timer', texto: `Tendrás ${config.tiempo_limite} minutos. Al terminarse el tiempo, se entregará automáticamente.` });
+    // 6.10: con el tiempo extra que le asignó su docente
+    const extra = registro.mis_ajustes?.tiempo_extra > 0 ? ` (incluye tu tiempo extra de +${registro.mis_ajustes.tiempo_extra} %)` : '';
+    condiciones.push({ icono: 'timer', texto: `Tendrás ${minutosConExtra(config.tiempo_limite, registro.mis_ajustes)} minutos${extra}. Al terminarse el tiempo, se entregará automáticamente.` });
   }
   if (config.fecha_limite) {
     condiciones.push({ icono: 'event', texto: `Cierra el ${formatearFechaLimite(config.fecha_limite)}.` });
