@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Navigate, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useSesion } from '../../context/sesion';
-import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente, rutaCalificarHojas, rutaGuia } from '../../rutas';
+import { RUTAS, rutaInicio, rutaResultados, rutaRevisionPropia, rutaRevisionDocente, rutaCalificarHojas, rutaGuia, rutaTemasDebiles, RUTA_NOTAS } from '../../rutas';
 import { usePractica } from '../../hooks/usePractica';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
 import { useResultados } from '../../hooks/useResultados';
@@ -27,7 +27,13 @@ import VistaRevisionIntento from '../../components/dashboard/VistaRevisionIntent
 import VistaPractica from '../../components/dashboard/VistaPractica';
 import VistaRepaso from '../../components/dashboard/VistaRepaso';
 import VistaGuia from '../../components/dashboard/VistaGuia';
+import VistaTemasDebiles from '../../components/dashboard/VistaTemasDebiles';
+import VistaProgreso from '../../components/dashboard/VistaProgreso';
+import VistaCalendario from '../../components/dashboard/VistaCalendario';
+import VistaNotas from '../../components/dashboard/VistaNotas';
+import VistaUnirse from '../../components/dashboard/VistaUnirse';
 import { useRepaso } from '../../hooks/useRepaso';
+import { useLogros } from '../../hooks/useLogros';
 import VistaFormatos from '../../components/dashboard/VistaFormatos';
 import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
 import { useFormatos } from '../../hooks/useFormatos';
@@ -92,7 +98,7 @@ export function RutaInicioDocente() {
       resumen={resumen}
       error={error}
       ir={(vista) => navigate(RUTAS[vista])}
-      verResultados={(id) => navigate(rutaResultados(id))}
+      verResultados={(id, seccion) => navigate(rutaResultados(id), seccion ? { state: { seccion } } : undefined)}
       revisarIntento={(examenId, intentoId) => navigate(rutaRevisionDocente(examenId, intentoId))}
       abrirBorrador={abrirBorrador}
       publicar={(id) => setModalPublicar({ abierto: true, id })}
@@ -222,7 +228,7 @@ export function RutaPractica() {
 export function RutaRevisionDocente() {
   const { id, intentoId } = useParams();
   const navigate = useNavigate();
-  const { revision, error, actualizarIntento } = useRevisionIntento(intentoId);
+  const { revision, error, actualizarIntento, recargar } = useRevisionIntento(intentoId);
   return (
     <VistaRevisionIntento
       revision={revision}
@@ -233,6 +239,8 @@ export function RutaRevisionDocente() {
       }}
       volver={() => navigate(rutaResultados(id))}
       textoVolver="Resultados del examen"
+      revisiones="resolver"
+      alCambiarCalificacion={recargar}
     />
   );
 }
@@ -276,8 +284,36 @@ export function RutaMisEvaluaciones() {
       misResultados={porExamen}
       verMisResultados={() => navigate(RUTAS.mis_resultados)}
       irARepaso={() => navigate(RUTAS.repaso)}
+      irACalendario={() => navigate(RUTAS.calendario)}
       irAGuia={(examenId) => navigate(rutaGuia(examenId))}
       intentarIniciarExamen={(registro) => setModalConfirmarInicio({ abierto: true, registro })}
+    />
+  );
+}
+
+/**
+ * 6.9 Enlace del QR de una clase. El docente que lo abre vuelve a su inicio con un aviso
+ * (el enlace es para sus estudiantes).
+ */
+export function RutaUnirse() {
+  const { codigo } = useParams();
+  const { rol } = useSesion();
+  const { notificar } = useOutletContext();
+  const navigate = useNavigate();
+  const esDocente = rol === 'docente';
+
+  useEffect(() => {
+    if (esDocente) notificar('Este enlace es para estudiantes', 'Tus estudiantes lo abren con su cuenta para unirse a tu clase.', 'warning');
+  }, [esDocente, notificar]);
+
+  if (esDocente) return <Navigate to={rutaInicio(rol)} replace />;
+  return (
+    <VistaUnirse
+      key={codigo}
+      codigo={codigo}
+      notificar={notificar}
+      alUnirse={() => navigate(RUTAS.panel_estudiante, { replace: true })}
+      irAEvaluaciones={() => navigate(RUTAS.panel_estudiante, { replace: true })}
     />
   );
 }
@@ -286,7 +322,7 @@ export function RutaMisEvaluaciones() {
 export function RutaRepaso() {
   const navigate = useNavigate();
   const repaso = useRepaso();
-  return <VistaRepaso {...repaso} irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)} />;
+  return <VistaRepaso {...repaso} irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)} irAProgreso={() => navigate(RUTAS.progreso)} />;
 }
 
 /** 6.3 Guía de estudio: el estudiante (si el docente la activó) o el docente (vista previa). */
@@ -306,6 +342,63 @@ export function RutaGuia() {
   );
 }
 
+/** 6.4 Estudiante: mapa de temas débiles de un examen. */
+export function RutaTemasDebiles() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  return (
+    <VistaTemasDebiles
+      key={id}
+      examenId={id}
+      volver={() => navigate(RUTAS.mis_resultados)}
+      textoVolver="Mis Resultados"
+      revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))}
+      irAGuia={() => navigate(rutaGuia(id))}
+    />
+  );
+}
+
+/** 6.7 Estudiante: todas sus notas personales. */
+export function RutaNotas() {
+  const navigate = useNavigate();
+  return <VistaNotas volver={() => navigate(RUTAS.mis_resultados)} revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))} />;
+}
+
+/** 6.6 Estudiante: calendario de pendientes (vista de semana). */
+export function RutaCalendario() {
+  const { setModalConfirmarInicio } = useOutletContext();
+  const historial = useCargarHistorial();
+  const { porExamen, cargando } = useMisResultados();
+  const navigate = useNavigate();
+  return (
+    <VistaCalendario
+      lista={historial.lista}
+      porExamen={porExamen}
+      cargando={historial.cargando || cargando}
+      iniciar={(registro) => setModalConfirmarInicio({ abierto: true, registro })}
+      irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)}
+    />
+  );
+}
+
+/** 6.5 Estudiante: panel de progreso por materia. */
+export function RutaProgreso() {
+  const navigate = useNavigate();
+  const { intentos, cargando, error } = useMisResultados();
+  const { logros } = useLogros(); // 6.12
+  return (
+    <VistaProgreso
+      logros={logros}
+      irATemas={(examenId) => navigate(rutaTemasDebiles(examenId))}
+      intentos={intentos}
+      cargando={cargando}
+      error={error}
+      revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))}
+      irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)}
+    />
+  );
+}
+
 export function RutaMisResultados() {
   const navigate = useNavigate();
   const { porExamen, cargando, error } = useMisResultados();
@@ -315,6 +408,8 @@ export function RutaMisResultados() {
       cargando={cargando}
       error={error}
       revisar={(intentoId) => navigate(rutaRevisionPropia(intentoId))}
+      verTemas={(examenId) => navigate(rutaTemasDebiles(examenId))}
+      verNotas={() => navigate(RUTA_NOTAS)}
       irAEvaluaciones={() => navigate(RUTAS.panel_estudiante)}
     />
   );
@@ -334,6 +429,9 @@ export function RutaRevisionPropia() {
       reportar={reportarPregunta}
       practicar
       tutor
+      notas
+      revisiones="pedir"
+      verTemas={(examenId) => navigate(rutaTemasDebiles(examenId))}
     />
   );
 }
@@ -419,6 +517,7 @@ export function RutaExamen() {
       duplicarPregunta={editor.duplicarPregunta}
       deshacer={editor.deshacerCambio}
       claveMarcas={intento.inicio?.inicio_id ?? null}
+      ajustes={intento.inicio?.ajustes ?? null} // 6.10
       ultimoCambio={editor.ultimoCambio}
       guardarEdicionEnBackend={editor.guardar}
       intentarEntregarEvaluacion={intentarEntregarEvaluacion}

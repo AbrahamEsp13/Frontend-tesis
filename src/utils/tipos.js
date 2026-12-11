@@ -32,9 +32,15 @@ export function fraccionDeAcierto(pregunta, valor, corta) {
   return valor !== undefined && valor === pregunta.respuesta_correcta ? 1 : 0;
 }
 
-/** Atajo con el intento completo (índice = el de la pregunta en el examen). */
-export const fraccionEnIntento = (pregunta, intento, indice) =>
-  fraccionDeAcierto(pregunta, intento.respuestas?.[String(indice)], intento.respuestas_cortas?.[String(indice)]);
+/**
+ * Atajo con el intento completo (índice = el de la pregunta en el examen).
+ * 6.8: si el docente aceptó una revisión de una pregunta de opción, vale lo que él decidió (`intento.ajustes`).
+ */
+export function fraccionEnIntento(pregunta, intento, indice) {
+  const ajuste = intento.ajustes?.[String(indice)];
+  if (ajuste?.puntaje != null) return Math.min(1, Math.max(0, Number(ajuste.puntaje) || 0));
+  return fraccionDeAcierto(pregunta, intento.respuestas?.[String(indice)], intento.respuestas_cortas?.[String(indice)]);
+}
 
 /** Texto para el puntaje de una respuesta corta. */
 export function estadoCorta(corta) {

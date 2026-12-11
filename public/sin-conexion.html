@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3b56ef" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Sin conexión · QuizAI</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; background: #f9fafb; color: #111827; padding: 24px; box-sizing: border-box; }
+    main { max-width: 360px; text-align: center; }
+    img { width: 72px; height: 72px; }
+    h1 { font-size: 1.5rem; margin: 16px 0 8px; }
+    p { color: #4b5563; line-height: 1.5; }
+    button { margin-top: 16px; background: #3b56ef; color: #fff; border: 0; border-radius: 12px; padding: 12px 24px; font-weight: bold; font-size: 1rem; cursor: pointer; }
+    @media (prefers-color-scheme: dark) { body { background: #111827; color: #f9fafb; } p { color: #d1d5db; } }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/favicon.svg" alt="" />
+    <h1>No hay conexión</h1>
+    <p>QuizAI necesita internet para mostrar tus evaluaciones. Si estabas respondiendo un examen, tus respuestas guardadas siguen en el servidor.</p>
+    <button type="button" onclick="location.reload()">Reintentar</button>
+  </main>
+</body>
+</html>

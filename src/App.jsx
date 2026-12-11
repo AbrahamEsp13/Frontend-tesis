@@ -10,6 +10,7 @@ import {
   RutaInicioDocente, RutaComunidad, RutaCrearExamen, RutaHistorial, RutaBanco, RutaClases,
   RutaMisEvaluaciones, RutaConfiguracion, RutaExamen, RutaResultados,
   RutaMisResultados, RutaRevisionPropia, RutaRevisionDocente, RutaPractica, RutaFormatos, RutaCalificarHojas, RutaRepaso, RutaGuia,
+  RutaTemasDebiles, RutaProgreso, RutaCalendario, RutaNotas, RutaUnirse,
 } from './pages/app/rutas';
 
 // createBrowserRouter (en lugar de <BrowserRouter>) habilita useBlocker,
@@ -48,12 +49,17 @@ const router = createBrowserRouter([
       { path: 'mis-resultados/:intentoId', element: <SoloRol rol="estudiante"><RutaRevisionPropia /></SoloRol> },
       { path: 'practica/:practicaId', element: <SoloRol rol="estudiante"><RutaPractica /></SoloRol> },
       { path: 'repaso', element: <SoloRol rol="estudiante"><RutaRepaso /></SoloRol> },
+      { path: 'notas', element: <SoloRol rol="estudiante"><RutaNotas /></SoloRol> },
+      { path: 'calendario', element: <SoloRol rol="estudiante"><RutaCalendario /></SoloRol> },
+      { path: 'progreso', element: <SoloRol rol="estudiante"><RutaProgreso /></SoloRol> },
+      { path: 'temas/:id', element: <SoloRol rol="estudiante"><RutaTemasDebiles /></SoloRol> },
 
       // Ambos roles
       { path: 'perfil', element: <VistaPerfil /> },
       { path: 'configuracion', element: <RutaConfiguracion /> },
       { path: 'examen/:id', element: <RutaExamen /> },
       { path: 'guia/:id', element: <RutaGuia /> },
+      { path: 'unirse/:codigo', element: <RutaUnirse /> }, // 6.9 enlace del QR de la clase
 
       // Cualquier otra subruta: pantalla inicial del rol
       { path: '*', element: <InicioSegunRol /> },

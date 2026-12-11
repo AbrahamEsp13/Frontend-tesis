@@ -11,6 +11,8 @@ export const RUTAS = {
   panel_estudiante: '/app/evaluaciones',
   mis_resultados: '/app/mis-resultados',
   repaso: '/app/repaso', // 6.2
+  progreso: '/app/progreso', // 6.5
+  calendario: '/app/calendario', // 6.6
   perfil: '/app/perfil',
   configuracion: '/app/configuracion',
 };
@@ -26,6 +28,10 @@ export const rutaRevisionDocente = (examenId, intentoId) => `/app/resultados/${e
 export const rutaPractica = (practicaId) => `/app/practica/${practicaId}`;
 /** 6.3 Guía de estudio de un examen (estudiante, o vista previa del docente). */
 export const rutaGuia = (examenId) => `/app/guia/${examenId}`;
+/** 6.7 Mis notas: las notas personales del estudiante en las preguntas. */
+export const RUTA_NOTAS = '/app/notas';
+/** 6.4 Mapa de temas débiles del estudiante en un examen. */
+export const rutaTemasDebiles = (examenId) => `/app/temas/${examenId}`;
 
 /** Pantalla inicial de cada rol. */
 export const rutaInicio = (rol) => (rol === 'docente' ? RUTAS.inicio : RUTAS.panel_estudiante);
@@ -37,6 +43,8 @@ export function vistaDesdeRuta(pathname) {
   if (ruta.startsWith('/app/resultados/')) return 'historial'; // se resalta "Historial" en el menú
   if (ruta.startsWith('/app/mis-resultados/')) return 'mis_resultados';
   if (ruta.startsWith('/app/practica/')) return 'mis_resultados'; // se resalta "Mis resultados"
+  if (ruta.startsWith('/app/temas/') || ruta === RUTA_NOTAS) return 'mis_resultados';
+  if (ruta.startsWith('/app/unirse/')) return 'panel_estudiante'; // 6.9
   return Object.keys(RUTAS).find((vista) => RUTAS[vista] === ruta) ?? null;
 }
 
@@ -52,6 +60,8 @@ const TITULOS = {
   panel_estudiante: 'Mis evaluaciones',
   mis_resultados: 'Mis resultados',
   repaso: 'Repaso',
+  progreso: 'Mi progreso',
+  calendario: 'Calendario',
   perfil: 'Mi perfil',
   configuracion: 'Configuración',
 };
@@ -66,5 +76,8 @@ export function tituloDesdeRuta(pathname) {
   if (ruta.startsWith('/app/mis-resultados/')) return 'Revisión';
   if (ruta.startsWith('/app/practica/')) return 'Práctica';
   if (ruta.startsWith('/app/guia/')) return 'Guía de estudio';
+  if (ruta.startsWith('/app/temas/')) return 'Temas débiles';
+  if (ruta === RUTA_NOTAS) return 'Mis notas';
+  if (ruta.startsWith('/app/unirse/')) return 'Unirte a una clase';
   return TITULOS[vistaDesdeRuta(ruta)] ?? null;
 }

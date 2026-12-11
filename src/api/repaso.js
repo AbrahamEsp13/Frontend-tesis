@@ -8,6 +8,6 @@ export const resumenRepaso = () => request('/api/repaso/resumen');
 /** Las tarjetas de hoy: { tarjetas: [{ id, etapa, examen, materia, pregunta }], intervalos, ...resumen }. */
 export const tarjetasRepaso = () => request('/api/repaso');
 
-/** resultado: 'bien' | 'mal'. Devuelve { tarjeta: { id, etapa, dominada, proxima, dias } }. */
+/** resultado: 'bien' | 'mal'. Devuelve { tarjeta: { id, etapa, dominada, proxima, dias }, racha (6.12) }. */
 export const repasarTarjeta = (tarjetaId, resultado) =>
   request(`/api/repaso/${tarjetaId}`, { method: 'POST', body: { resultado } });

@@ -13,7 +13,9 @@ const OPCIONES = {
   ],
   estudiante: [
     { vista: 'panel_estudiante', icono: 'school', texto: 'Mis Evaluaciones' },
+    { vista: 'calendario', icono: 'calendar_month', texto: 'Calendario' },
     { vista: 'mis_resultados', icono: 'grading', texto: 'Mis Resultados' },
+    { vista: 'progreso', icono: 'monitoring', texto: 'Mi progreso' },
     { vista: 'repaso', icono: 'style', texto: 'Repaso' },
   ],
 };

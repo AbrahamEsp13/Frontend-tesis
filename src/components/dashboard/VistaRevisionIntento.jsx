@@ -1,14 +1,20 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { APROBATORIA, formatearFecha, formatearTiempo, erroresConSeguridad } from '../../utils/estadisticas';
 import { puntosDePregunta } from '../../utils/calificar';
 import FuenteDocumento from '../ui/FuenteDocumento';
 import { EtiquetaSeguridad } from '../ui/SeguridadRespuesta';
 import ReportarPregunta from './ReportarPregunta';
 import TutorPregunta from './TutorPregunta';
+import NotaPersonal from '../ui/NotaPersonal';
+import { guardarNota, notasDelIntento } from '../../api/notas';
+import { pedirRevision as apiPedirRevision, resolverRevision, retirarRevision, revisionesDelIntento } from '../../api/revisiones';
+import PedirRevision, { ResultadoSolicitud } from './PedirRevision';
+import ResolverRevision from './ResolverRevision';
 import BotonPracticar from '../ui/BotonPracticar';
 import { textoRespuestasOcultas } from '../../utils/configuracion';
+import PosicionGrupo from './PosicionGrupo';
 import { enOrdenDelIntento, fuePresentada, textoOpcion } from '../../utils/orden';
-import { esCorta, fraccionDeAcierto, fraccionEnIntento } from '../../utils/tipos';
+import { esCorta, fraccionEnIntento } from '../../utils/tipos';
 import RespuestaCorta from '../ui/RespuestaCorta';
 import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
@@ -50,14 +56,62 @@ function CorregirCorta({ corta, corregir }) {
   );
 }
 
+/** 6.7: las notas del estudiante en las preguntas del intento ({ "<índice>": { texto, fecha } }) y cómo guardarlas. */
+function useNotasDelIntento(intentoId, activo) {
+  const [estado, setEstado] = useState({ id: null, notas: {} });
+  useEffect(() => {
+    if (!activo || intentoId == null) return undefined;
+    let vigente = true;
+    notasDelIntento(intentoId)
+      .then(({ notas }) => { if (vigente) setEstado({ id: intentoId, notas }); })
+      .catch(() => { /* sin las notas la revisión sigue funcionando */ });
+    return () => { vigente = false; };
+  }, [intentoId, activo]);
+
+  const guardar = async (indice, texto) => {
+    const { nota } = await guardarNota(intentoId, indice, texto);
+    setEstado((previo) => {
+      const notas = { ...(previo.id === intentoId ? previo.notas : {}) };
+      if (nota) notas[String(indice)] = nota;
+      else delete notas[String(indice)];
+      return { id: intentoId, notas };
+    });
+  };
+  return { notas: estado.id === intentoId ? estado.notas : {}, cargadas: estado.id === intentoId, guardar };
+}
+
+/** 6.8: las solicitudes de revisión del intento ({ "<índice>": solicitud }) y lo que se puede hacer con ellas. */
+function useRevisionesDelIntento(intentoId, activo) {
+  const [estado, setEstado] = useState({ id: null, datos: null });
+  const cargar = useCallback(() => revisionesDelIntento(intentoId)
+    .then((datos) => setEstado({ id: intentoId, datos }))
+    .catch(() => { /* sin las solicitudes la revisión sigue funcionando */ }), [intentoId]);
+  useEffect(() => {
+    if (activo && intentoId != null) cargar();
+  }, [intentoId, activo, cargar]);
+  const datos = estado.id === intentoId ? estado.datos : null;
+  return {
+    datos,
+    pedir: async (indice, argumento) => { await apiPedirRevision(intentoId, indice, argumento); await cargar(); },
+    retirar: async (indice) => { await retirarRevision(intentoId, indice); await cargar(); },
+    resolver: async (solicitudId, decision) => { await resolverRevision(solicitudId, decision); await cargar(); },
+  };
+}
+
 /**
  * Revisión de solo lectura de un intento entregado: respuestas elegidas, clave y retroalimentación.
  * `reportar(intentoId, { pregunta, motivo, comentario })`: solo el estudiante (muestra "Reportar pregunta").
  * `practicar`: solo el estudiante; muestra "Practicar lo que fallé" si falló alguna pregunta.
  * `tutor`: solo el estudiante; "¿Por qué?" en cada pregunta (6.1), si el docente muestra las respuestas.
  * `corregirCorta(indice, puntaje)`: solo el docente; califica o corrige una respuesta corta (4.2).
+ * `verTemas(examenId)`: solo el estudiante; enlace al mapa de temas débiles del examen (6.4).
+ * `notas`: solo el estudiante; nota personal en cada pregunta (6.7).
+ * `revisiones`: 'pedir' (el estudiante pide revisar la calificación de una pregunta) o 'resolver' (el docente
+ *   acepta o rechaza las solicitudes del intento) (6.8). `alCambiarCalificacion()`: después de resolver una.
  */
-function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, tutor = false, corregirCorta }) {
+function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, practicar = false, tutor = false, corregirCorta, verTemas, notas: conNotas = false, revisiones: modoRevisiones = null, alCambiarCalificacion }) {
+  const notas = useNotasDelIntento(revision?.intento?.id, conNotas);
+  const solicitudes = useRevisionesDelIntento(revision?.intento?.id, !!modoRevisiones && revision?.respuestas_visibles !== false);
   if (error) {
     return (
       <Tarjeta relleno="ninguno" className="p-10 text-center">
@@ -142,8 +196,15 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
             {textoRespuestasOcultas(examen.configuracion)}
           </p>
         )}
+        {/* 6.13: solo llega al estudiante, si el docente la activó */}
+        <PosicionGrupo posicion={revision.posicion} />
         {practicar && visibles && aciertos < presentadas.length && (
           <BotonPracticar intentoId={intento.id} className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-700" />
+        )}
+        {verTemas && visibles && (
+          <Boton variante="texto" tamano="sm" icono="insights" className="mt-3 -ml-3" onClick={() => verTemas(examen.id)}>
+            Ver mis temas débiles en este examen
+          </Boton>
         )}
       </Tarjeta>
 
@@ -153,7 +214,8 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
         {enOrdenDelIntento(preguntas, intento.orden).map(({ pregunta, indice, opciones, barajadas }, posicion) => {
           const elegida = intento.respuestas[String(indice)];
           const corta = intento.respuestas_cortas?.[String(indice)];
-          const fraccion = fraccionDeAcierto(pregunta, elegida, corta);
+          const fraccion = fraccionEnIntento(pregunta, intento, indice); // 6.8: con las revisiones aceptadas
+          const solicitud = solicitudes.datos?.solicitudes?.[String(indice)];
           const acerto = fraccion >= 1;
           const parcial = fraccion > 0 && fraccion < 1;
           return (
@@ -230,6 +292,35 @@ function VistaRevisionIntento({ revision, error, volver, textoVolver, reportar, 
               {tutor && visibles && (
                 <div className="mt-3">
                   <TutorPregunta intentoId={intento.id} indice={indice} corta={esCorta(pregunta)} acerto={acerto} />
+                </div>
+              )}
+              {modoRevisiones === 'pedir' && visibles && solicitudes.datos && (
+                <div className="mt-3">
+                  <PedirRevision
+                    solicitud={solicitud}
+                    puede={fraccion < 1 && fuePresentada(intento, indice) && !(esCorta(pregunta) && corta?.estado === 'pendiente')}
+                    restantes={solicitudes.datos.restantes}
+                    minimo={solicitudes.datos.min_caracteres}
+                    maximo={solicitudes.datos.max_caracteres}
+                    puntos={puntosDePregunta(pregunta)}
+                    enviar={(argumento) => solicitudes.pedir(indice, argumento)}
+                    retirar={() => solicitudes.retirar(indice)}
+                  />
+                </div>
+              )}
+              {modoRevisiones === 'resolver' && solicitud && (
+                <div className="mt-3">
+                  {solicitud.estado === 'pendiente' ? (
+                    <ResolverRevision solicitud={solicitud} puntos={puntosDePregunta(pregunta)} puntajeActual={fraccion}
+                      resolver={async (decision) => { await solicitudes.resolver(solicitud.id, decision); alCambiarCalificacion?.(); }} />
+                  ) : (
+                    <ResultadoSolicitud solicitud={solicitud} puntos={puntosDePregunta(pregunta)} paraDocente />
+                  )}
+                </div>
+              )}
+              {conNotas && notas.cargadas && (
+                <div className="mt-3">
+                  <NotaPersonal nota={notas.notas[String(indice)]} guardar={(texto) => notas.guardar(indice, texto)} />
                 </div>
               )}
               {reportar && (

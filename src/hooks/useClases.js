@@ -113,7 +113,11 @@ export function useDetalleClase({ claseId, notificar, alCambiar }) {
   const numerarAlfabeticamente = () =>
     ejecutar(() => api.numerarAlfabeticamente(claseId), 'No se pudo numerar la lista');
 
-  return { detalle, cargando, asignar, quitarExamen, quitarEstudiante, regenerarCodigo, editar, cambiarNumero, numerarAlfabeticamente };
+  // 6.10: ajustes por alumno
+  const guardarAjustes = (estudianteId, ajustes) =>
+    ejecutar(() => api.guardarAjustes(claseId, estudianteId, ajustes), 'No se pudieron guardar los ajustes');
+
+  return { detalle, cargando, asignar, quitarExamen, quitarEstudiante, regenerarCodigo, editar, cambiarNumero, numerarAlfabeticamente, guardarAjustes };
 }
 
 export default useClases;

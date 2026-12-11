@@ -7,6 +7,32 @@ import Campo from '../ui/Campo';
 import Insignia from '../ui/Insignia';
 import { EsqueletoLista } from '../ui/Esqueleto';
 import { useResumenRepaso } from '../../hooks/useRepaso';
+import { POR_HACER, esUrgente, evaluacionesDelCalendario, textoRestante } from '../../utils/calendario';
+import { codigoDesdeTexto } from '../../utils/unirse';
+
+/** 6.6: evaluaciones por hacer que cierran en menos de 24 horas, con enlace al calendario. */
+function AvisoCierres({ lista, misResultados, irACalendario }) {
+  const ahora = new Date();
+  const urgentes = evaluacionesDelCalendario(lista, misResultados)
+    .filter((e) => POR_HACER.includes(e.estado) && e.cierre && esUrgente(e.cierre, ahora));
+  if (!urgentes.length) return null;
+  return (
+    <Tarjeta className="mb-8 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-red-500">
+      <div className="flex items-start gap-3 min-w-0">
+        <span className="material-symbols-outlined text-red-600 dark:text-red-400 text-[28px]" aria-hidden="true">alarm</span>
+        <div className="min-w-0">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+            {urgentes.length === 1 ? `${urgentes[0].nombre} cierra ${textoRestante(urgentes[0].cierre, ahora)}` : `${urgentes.length} evaluaciones cierran en menos de un día`}
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {urgentes.length === 1 ? 'Todavía no la entregas.' : urgentes.map((e) => e.nombre).join(', ')}
+          </p>
+        </div>
+      </div>
+      <Boton variante="secundario" icono="calendar_month" onClick={irACalendario}>Ver calendario</Boton>
+    </Tarjeta>
+  );
+}
 
 /** 6.2: si hoy le tocan tarjetas de repaso, un aviso con el botón para empezar. */
 function AvisoRepaso({ irARepaso }) {
@@ -45,10 +71,10 @@ function UnirseAClase({ unirse }) {
     <form onSubmit={enviar} className="flex gap-3">
       <Campo
         value={codigo}
-        onChange={(e) => setCodigo(e.target.value.toUpperCase())}
+        // 6.9: si pega el enlace del QR, se queda solo con el código
+        onChange={(e) => setCodigo(codigoDesdeTexto(e.target.value).toUpperCase().slice(0, 20))}
         placeholder="Código de la clase"
         aria-label="Código de la clase"
-        maxLength={20}
         className="flex-1 min-w-0 font-mono tracking-widest"
       />
       <Boton type="submit" disabled={!codigo.trim()} cargando={enviando} textoCargando="Uniendo...">
@@ -58,7 +84,7 @@ function UnirseAClase({ unirse }) {
   );
 }
 
-function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarIniciarExamen, clases, cargandoClases, unirse, salir, misResultados = [], verMisResultados, irARepaso, irAGuia }) {
+function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarIniciarExamen, clases, cargandoClases, unirse, salir, misResultados = [], verMisResultados, irARepaso, irAGuia, irACalendario }) {
   const [confirmarSalida, setConfirmarSalida] = useState(null);
   const resultadoDe = (examenId) => misResultados.find((g) => g.cuestionarioId === examenId);
 
@@ -74,6 +100,7 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
       <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">Evaluaciones Disponibles</h2>
       <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-xl">A continuación encontrarás las evaluaciones que tus docentes publicaron en tus clases. Selecciona una para comenzar. ¡Mucho éxito!</p>
 
+      {irACalendario && !cargandoHistorial && <AvisoCierres lista={listaHistorial} misResultados={misResultados} irACalendario={irACalendario} />}
       {irARepaso && <AvisoRepaso irARepaso={irARepaso} />}
 
       {/* MIS CLASES */}
@@ -81,7 +108,7 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
           <span className="material-symbols-outlined text-marca-500">school</span> Mis clases
         </h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Pide a tu docente el código de su clase para ver sus evaluaciones.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Pide a tu docente el código de su clase para ver sus evaluaciones, o escanea con la cámara del celular el QR que te muestre.</p>
         <UnirseAClase unirse={unirse} />
 
         {!cargandoClases && clases.length > 0 && (
@@ -134,9 +161,9 @@ function VistaPanelEstudiante({ listaHistorial, cargandoHistorial, intentarInici
               </p>
             )}
             {/* Condiciones del docente (4.1): cierre, tiempo, intentos, respuestas */}
-            {resumenConfiguracion(registro.configuracion, registro.mi_estado).length > 0 && (
+            {resumenConfiguracion(registro.configuracion, registro.mi_estado, registro.mis_ajustes).length > 0 && (
               <div className="flex flex-wrap gap-2 mb-4">
-                {resumenConfiguracion(registro.configuracion, registro.mi_estado).map((chip) => (
+                {resumenConfiguracion(registro.configuracion, registro.mi_estado, registro.mis_ajustes).map((chip) => (
                   <span key={chip.texto} className="flex items-center gap-1.5 text-sm bg-gray-50 dark:bg-gray-900/40 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1">
                     <span className="material-symbols-outlined text-[18px] text-marca-600 dark:text-marca-400" aria-hidden="true">{chip.icono}</span> {chip.texto}
                   </span>

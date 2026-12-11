@@ -11,6 +11,18 @@ export function textoNotificacion(n) {
     return { titulo: `${examen} cierra pronto`, detalle: `Cierra el ${formatearFechaLimite(n.fecha_limite)} y aún no la entregas.` };
   }
   const cantidad = n.cantidad || 1;
+  if (n.tipo === 'revision_resuelta') { // 6.8
+    return n.revision?.estado === 'aceptada'
+      ? { titulo: `Tu docente aceptó tu solicitud de revisión en ${examen}`, detalle: 'Se ajustó tu calificación. Ver la revisión' }
+      : { titulo: `Tu docente respondió tu solicitud de revisión en ${examen}`, detalle: 'Ver su respuesta' };
+  }
+  if (n.tipo === 'revision_pedida') {
+    const quien = n.estudiante || 'Un estudiante';
+    return {
+      titulo: cantidad === 1 ? `${quien} pidió revisar una calificación en ${examen}` : `${cantidad} solicitudes de revisión en ${examen}`,
+      detalle: 'Aceptar o rechazar',
+    };
+  }
   let titulo;
   if (!n.estudiante) titulo = cantidad === 1 ? `Entrega nueva en ${examen}` : `${cantidad} entregas nuevas en ${examen}`;
   else if (cantidad === 1) titulo = `${n.estudiante} entregó ${examen}`;
