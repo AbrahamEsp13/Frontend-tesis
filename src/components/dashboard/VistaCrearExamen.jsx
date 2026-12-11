@@ -4,7 +4,7 @@ import { TIPOS_PREGUNTA } from '../../utils/tipos';
 import Boton from '../ui/Boton';
 import Insignia from '../ui/Insignia';
 import { Etiqueta } from '../ui/Campo';
-import { problemaRango } from '../../utils/rangoPaginas';
+import { pareceEscaneado, problemaRango, textoPaginasCapitulo } from '../../utils/rangoPaginas';
 
 function VistaCrearExamen({
   nombreExamen, setNombreExamen,
@@ -13,6 +13,8 @@ function VistaCrearExamen({
   complejidad, setComplejidad,
   tipos = [], alternarTipo,
   archivo, setArchivo, 
+  documento = null, analizandoDocumento = false, errorAnalisis = null,
+  capitulosElegidos = [], alternarCapitulo, limpiarCapitulos,
   paginaInicio = '', setPaginaInicio,
   paginaFin = '', setPaginaFin,
   tema = '', setTema,
@@ -22,7 +24,9 @@ function VistaCrearExamen({
 }) {
   
   const sinCreditos = creditos <= 0;
-  const errorRango = problemaRango(paginaInicio, paginaFin);
+  const porCapitulos = capitulosElegidos.length > 0;
+  const errorRango = porCapitulos ? null : problemaRango(paginaInicio, paginaFin, documento?.paginas_totales);
+  const capitulos = documento?.capitulos || [];
   const estiloPagina = 'w-28 p-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl outline-none focus:border-marca-500 focus:ring-2 focus:ring-marca-100 dark:focus:ring-marca-900/40 transition-all font-bold text-center text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500';
 
   const listaMaterias = [
@@ -205,9 +209,41 @@ function VistaCrearExamen({
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2 truncate max-w-[280px]">{archivo.name}</h3>
                 
-                <Insignia color="azul" className="mb-8">
-                  {(archivo.size / (1024 * 1024)).toFixed(2)} MB
-                </Insignia>
+                <div className="flex flex-wrap justify-center gap-2 mb-4">
+                  <Insignia color="azul">{(archivo.size / (1024 * 1024)).toFixed(2)} MB</Insignia>
+                  {documento && (
+                    <Insignia color="azul">{documento.paginas_totales} página{documento.paginas_totales === 1 ? '' : 's'}</Insignia>
+                  )}
+                </div>
+
+                {/* Fase 3: el documento se lee al elegirlo */}
+                <div className="mb-6 text-sm max-w-md" aria-live="polite">
+                  {analizandoDocumento && (
+                    <p className="flex items-center justify-center gap-2 text-gray-600 dark:text-gray-300 m-0">
+                      <span className="material-symbols-outlined animate-spin text-[18px]" aria-hidden="true">progress_activity</span>
+                      Leyendo el documento y buscando sus capítulos...
+                    </p>
+                  )}
+                  {documento && !analizandoDocumento && (
+                    <p className="text-gray-600 dark:text-gray-300 m-0">
+                      {capitulos.length
+                        ? `Encontramos ${capitulos.length} capítulo${capitulos.length === 1 ? '' : 's'}: puedes elegir cuáles evaluar abajo.`
+                        : 'No encontramos capítulos: puedes indicar las páginas a evaluar abajo.'}
+                    </p>
+                  )}
+                  {pareceEscaneado(documento) && (
+                    <p className="text-amber-700 dark:text-amber-400 font-bold mt-2 m-0">
+                      {documento.paginas_sin_texto} de {documento.paginas_totales} páginas no tienen texto (¿es un escaneo?). Las preguntas solo pueden salir de las páginas con texto.
+                    </p>
+                  )}
+                  {errorAnalisis && !analizandoDocumento && (
+                    <p className="text-amber-700 dark:text-amber-400 m-0">
+                      {errorAnalisis.puedeGenerar
+                        ? `No se pudo analizar el documento: ${errorAnalisis.mensaje} Puedes generar igual con el PDF completo o un rango de páginas.`
+                        : errorAnalisis.mensaje}
+                    </p>
+                  )}
+                </div>
 
                 <Boton variante="textoPeligro" icono="delete" onClick={() => setArchivo(null)}>
                   Quitar archivo
@@ -242,9 +278,41 @@ function VistaCrearExamen({
             )}
           </div>
 
+          {/* FILA 3.5: Capítulos (documentos largos, fase 3) */}
+          {alternarCapitulo && capitulos.length > 0 && (
+            <fieldset>
+              <Etiqueta como="legend">Capítulos a evaluar (opcional):</Etiqueta>
+              <div className="max-h-72 overflow-y-auto rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700">
+                {capitulos.map((capitulo) => {
+                  const activo = capitulosElegidos.includes(capitulo.indice);
+                  return (
+                    <label key={capitulo.indice} className={`flex items-start gap-3 py-3 pr-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 ${capitulo.nivel > 1 ? 'pl-10' : 'pl-4'} ${activo ? 'bg-marca-50/60 dark:bg-marca-900/20' : ''}`}>
+                      <input type="checkbox" checked={activo} disabled={cargando} onChange={() => alternarCapitulo(capitulo.indice)} className="mt-1 accent-marca-600" />
+                      <span className="flex-1 min-w-0">
+                        <span className={`block text-gray-800 dark:text-gray-200 ${capitulo.nivel > 1 ? 'text-sm' : 'font-bold'}`}>{capitulo.titulo}</span>
+                        <span className="block text-xs text-gray-500 dark:text-gray-400">{textoPaginasCapitulo(capitulo)}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+                {documento.origen_capitulos === 'ia'
+                  ? 'El PDF no trae índice de capítulos: la IA los detectó a partir de los títulos de cada página. Revisa que las páginas sean correctas o usa el rango de páginas.'
+                  : 'Capítulos tomados del índice del PDF.'}
+                {' '}Sin marcar ninguno se usa todo el documento (o el rango de páginas).
+              </p>
+              {porCapitulos && (
+                <Boton variante="texto" tamano="sm" icono="close" onClick={limpiarCapitulos} disabled={cargando} className="mt-1">
+                  Quitar selección ({capitulosElegidos.length})
+                </Boton>
+              )}
+            </fieldset>
+          )}
+
           {/* FILA 4: Rango de páginas (documentos largos, fase 1) */}
           {setPaginaInicio && (
-            <fieldset>
+            <fieldset disabled={porCapitulos} className={porCapitulos ? 'opacity-50' : ''}>
               <Etiqueta como="legend">Páginas a evaluar (opcional):</Etiqueta>
               <div className="flex flex-wrap items-center gap-3">
                 <label htmlFor="crear-pagina-inicio" className="text-sm text-gray-600 dark:text-gray-300">Desde la página</label>
@@ -277,7 +345,9 @@ function VistaCrearExamen({
                 />
               </div>
               <p id="crear-paginas-ayuda" className={`text-xs mt-2 ${errorRango ? 'text-red-600 dark:text-red-400 font-bold' : 'text-gray-400 dark:text-gray-500'}`} role={errorRango ? 'alert' : undefined}>
-                {errorRango || 'Útil con libros o apuntes largos: indica las páginas del capítulo o tema (las del visor de PDF, no las impresas en el libro). Vacío = todo el documento.'}
+                {porCapitulos
+                  ? 'Con capítulos marcados no se usa el rango de páginas.'
+                  : errorRango || `Útil con libros o apuntes largos: indica las páginas del capítulo o tema (las del visor de PDF, no las impresas en el libro). Vacío = todo el documento${documento ? ` (${documento.paginas_totales} páginas)` : ''}.`}
               </p>
             </fieldset>
           )}
@@ -298,7 +368,7 @@ function VistaCrearExamen({
                 className="w-full p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl outline-none focus:border-marca-500 dark:focus:border-marca-500 focus:ring-2 focus:ring-marca-100 dark:focus:ring-marca-900/40 transition-all font-medium text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
               />
               <p id="crear-tema-ayuda" className="text-xs text-gray-400 dark:text-gray-500 mt-2">
-                La IA busca en el documento los fragmentos que hablan de ese tema y hace las preguntas solo sobre ellos. Si el tema no aparece, te avisa en lugar de inventar. Con un libro completo, combínalo con las páginas del capítulo.
+                La IA busca en el documento los fragmentos que hablan de ese tema y hace las preguntas solo sobre ellos. Si el tema no aparece, te avisa en lugar de inventar. Con un libro completo, combínalo con un capítulo o un rango de páginas.
               </p>
             </div>
           )}
@@ -308,7 +378,7 @@ function VistaCrearExamen({
             anchoCompleto
             icono="auto_awesome"
             onClick={generarCuestionario}
-            disabled={sinCreditos || !archivo || !nombreExamen.trim() || !materia || Boolean(errorRango)}
+            disabled={sinCreditos || !archivo || !nombreExamen.trim() || !materia || Boolean(errorRango) || analizandoDocumento || errorAnalisis?.puedeGenerar === false}
             cargando={cargando}
             textoCargando="Analizando estructura..."
             destacado

@@ -31,10 +31,17 @@ export const valorarExamenComunidad = (id, estrellas) =>
 /**
  * Genera un examen con la IA. `paginaInicio` y `paginaFin` (opcionales) limitan el PDF a esas páginas;
  * `tema` (opcional) enfoca las preguntas en ese tema (422 si no aparece en el documento).
- * Devuelve, entre otros, { creditos_disponibles, pagina_inicio, pagina_fin, paginas_totales, tema }.
+ * Fase 3: en vez de `archivo`, `documentoId` de un documento ya analizado (api/documentos), con
+ * `capitulos` (índices) opcionales. 404 si el análisis caducó.
+ * Devuelve, entre otros, { creditos_disponibles, pagina_inicio, pagina_fin, paginas_totales, tema, capitulos }.
  */
-export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, materia, complejidad, tipos, paginaInicio, paginaFin, tema }) => {
+export const generarCuestionario = ({
+  archivo, documentoId, capitulos, numPreguntas, nombreExamen, materia, complejidad, tipos, paginaInicio, paginaFin, tema,
+}) => {
   const formData = new FormData();
+  if (documentoId) formData.append('documento_id', documentoId);
+  else formData.append('archivo', archivo);
+  if (capitulos?.length) formData.append('capitulos', capitulos.join(','));
   if (tema?.trim()) formData.append('tema', tema.trim());
   if (paginaInicio) formData.append('pagina_inicio', paginaInicio);
   if (paginaFin) formData.append('pagina_fin', paginaFin);
@@ -42,7 +49,6 @@ export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, mater
   if (tipos?.length) formData.append('tipos', tipos.join(','));
   formData.append('nombre_examen', nombreExamen);
   formData.append('materia', materia);
-  formData.append('archivo', archivo);
   formData.append('num_preguntas', numPreguntas);
   return request('/api/generar-cuestionario', { method: 'POST', body: formData });
 };
