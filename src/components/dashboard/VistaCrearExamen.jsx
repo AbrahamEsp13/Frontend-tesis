@@ -13,7 +13,7 @@ function VistaCrearExamen({
   complejidad, setComplejidad,
   tipos = [], alternarTipo,
   archivo, setArchivo, 
-  documento = null, analizandoDocumento = false, errorAnalisis = null,
+  documento = null, analizandoDocumento = false, paginasEnAnalisis = null, errorAnalisis = null,
   capitulosElegidos = [], alternarCapitulo, limpiarCapitulos,
   paginaInicio = '', setPaginaInicio,
   paginaFin = '', setPaginaFin,
@@ -221,7 +221,9 @@ function VistaCrearExamen({
                   {analizandoDocumento && (
                     <p className="flex items-center justify-center gap-2 text-gray-600 dark:text-gray-300 m-0">
                       <span className="material-symbols-outlined animate-spin text-[18px]" aria-hidden="true">progress_activity</span>
-                      Leyendo el documento y buscando sus capítulos...
+                      {paginasEnAnalisis > 1
+                        ? `Leyendo las ${paginasEnAnalisis} páginas del documento y buscando sus capítulos...`
+                        : 'Leyendo el documento y buscando sus capítulos...'}
                     </p>
                   )}
                   {documento && !analizandoDocumento && (
