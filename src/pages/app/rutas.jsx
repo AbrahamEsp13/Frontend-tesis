@@ -9,35 +9,19 @@ import { useClases } from '../../hooks/useClases';
 import { useMisResultados, useRevisionIntento } from '../../hooks/useMisResultados';
 import { reportarPregunta, corregirRespuestaCorta } from '../../api/cuestionarios';
 
-import VistaComunidad from '../../components/dashboard/VistaComunidad';
-import VistaBanco from '../../components/dashboard/VistaBanco';
 import { crearExamenDesdeBanco } from '../../api/banco';
 import { listarCuestionarios } from '../../api/cuestionarios';
-import VistaInicioDocente from '../../components/dashboard/VistaInicioDocente';
 import { useResumenDocente } from '../../hooks/useResumenDocente';
-import VistaCrearExamen from '../../components/dashboard/VistaCrearExamen';
-import VistaHistorialDocente from '../../components/dashboard/VistaHistorialDocente';
-import VistaPanelEstudiante from '../../components/dashboard/VistaPanelEstudiante';
-import VistaExamen from '../../components/dashboard/VistaExamen';
-import VistaConfiguracion from '../../components/dashboard/VistaConfiguracion';
-import VistaResultados from '../../components/dashboard/VistaResultados';
-import VistaClases from '../../components/dashboard/VistaClases';
-import VistaMisResultados from '../../components/dashboard/VistaMisResultados';
-import VistaRevisionIntento from '../../components/dashboard/VistaRevisionIntento';
-import VistaPractica from '../../components/dashboard/VistaPractica';
-import VistaRepaso from '../../components/dashboard/VistaRepaso';
-import VistaGuia from '../../components/dashboard/VistaGuia';
-import VistaTemasDebiles from '../../components/dashboard/VistaTemasDebiles';
-import VistaProgreso from '../../components/dashboard/VistaProgreso';
-import VistaCalendario from '../../components/dashboard/VistaCalendario';
-import VistaNotas from '../../components/dashboard/VistaNotas';
-import VistaUnirse from '../../components/dashboard/VistaUnirse';
 import { useRepaso } from '../../hooks/useRepaso';
 import { useLogros } from '../../hooks/useLogros';
-import VistaFormatos from '../../components/dashboard/VistaFormatos';
-import VistaCalificarHojas from '../../components/dashboard/VistaCalificarHojas';
 import { useFormatos } from '../../hooks/useFormatos';
 
+import {
+  VistaComunidad, VistaBanco, VistaInicioDocente, VistaCrearExamen, VistaHistorialDocente,
+  VistaPanelEstudiante, VistaExamen, VistaConfiguracion, VistaResultados, VistaClases,
+  VistaMisResultados, VistaRevisionIntento, VistaPractica, VistaRepaso, VistaGuia, VistaTemasDebiles,
+  VistaProgreso, VistaCalendario, VistaNotas, VistaUnirse, VistaFormatos, VistaCalificarHojas,
+} from './pantallas';
 import { EsqueletoPagina } from '../../components/ui/Esqueleto';
 // Cada ruta es un envoltorio delgado: toma lo que necesita del layout (useOutletContext)
 // y renderiza la vista correspondiente. La lógica vive en los hooks del layout.

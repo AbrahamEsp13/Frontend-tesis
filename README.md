@@ -38,7 +38,7 @@ npm run dev        # http://localhost:5173
 | `context/` | `SesionProvider`: usuario en sesión, token y créditos. |
 | `hooks/` | Lógica de cada pantalla (historial, editor de examen, intento, generador, resultados, clases). |
 | `layouts/AppLayout.jsx` | Estructura de la sección privada (`/app`): barra superior, menú lateral y diálogos. |
-| `pages/` | Página pública (`Home`) y las rutas de `/app` (`pages/app/rutas.jsx`). |
+| `pages/` | Página pública (`Home`) y las rutas de `/app` (`pages/app/rutas.jsx`). Cada pantalla se descarga al abrirla: se declaran en `pages/app/pantallas.js`. |
 | `components/dashboard/` | Vistas de la aplicación (crear examen, historial, resultados, clases, examen, perfil, configuración). |
 | `components/ui/` | Componentes reutilizables (`Modal`, `Dialogo`). |
 | `utils/` | Utilidades puras: estadísticas de resultados, exportaciones, niveles de complejidad. |

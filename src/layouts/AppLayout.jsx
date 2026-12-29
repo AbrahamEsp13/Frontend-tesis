@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { Suspense, useState, useCallback, useRef, useEffect } from 'react';
 import { useNavigate, useLocation, useBlocker, Navigate, Outlet } from 'react-router-dom';
 import { useSesion } from '../context/sesion';
 import { RUTAS, rutaExamen, rutaResultados, rutaRevisionPropia, vistaDesdeRuta, tituloDesdeRuta } from '../rutas';
@@ -23,6 +23,8 @@ import { minutosConExtra } from '../utils/ajustes';
 import Dialogo from '../components/ui/Dialogo';
 import Avisos from '../components/ui/Avisos';
 import ModalPublicar from '../components/dashboard/ModalPublicar';
+import { EsqueletoPagina } from '../components/ui/Esqueleto';
+import { cargarVistaExamen } from '../pages/app/pantallas';
 
 /**
  * Estructura de la sección privada (/app): Navbar + Sidebar + modales + <Outlet>.
@@ -213,10 +215,16 @@ function AppLayout() {
   // El servidor registra el inicio (4.1): mide el tiempo y consume un intento. Si el estudiante
   // ya tenía uno en curso (p. ej. recargó la página), lo retoma con el tiempo que le queda.
   const [iniciando, setIniciando] = useState(false);
+  // La pantalla del examen se descarga desde antes, para que al comenzar ya esté lista
+  useEffect(() => { if (rol === 'estudiante') cargarVistaExamen().catch(() => {}); }, [rol]);
   const confirmarInicioExamen = async () => {
     const registro = modalConfirmarInicio.registro;
     setIniciando(true);
     try {
+      // Antes de registrar el inicio: si la pantalla no se puede descargar, no se gasta un intento ni corre el tiempo
+      await cargarVistaExamen().catch(() => {
+        throw new Error('No se pudo descargar la pantalla del examen y no se usó ningún intento. Revisa tu conexión, recarga la página e inténtalo de nuevo.');
+      });
       const inicio = await iniciarIntento(registro.id);
       setModalConfirmarInicio({ abierto: false, registro: null });
       // El examen de este intento viene del servidor: sin clave y, si se baraja, en su orden (2.6)
@@ -515,7 +523,10 @@ function AppLayout() {
         <main className={`${modoExamenActivo ? 'ml-0 max-w-4xl' : menuContraido ? 'ml-0 md:ml-20' : 'ml-0 md:ml-64'} flex-1 overflow-y-auto p-4 sm:p-8 bg-[#f8f9fa] dark:bg-gray-900 min-h-[calc(100vh-64px)] transition-all duration-300`}>
           <div className={`${modoExamenActivo ? 'w-full' : 'max-w-6xl'} mx-auto`}>
             {/* La vista de la ruta actual (ver pages/app/rutas.jsx) */}
-            <Outlet context={contextoRutas} />
+            {/* key: al cambiar de pantalla se ve el esqueleto de inmediato, no la anterior hasta que descargue la nueva */}
+            <Suspense key={location.pathname} fallback={<EsqueletoPagina texto="Cargando la pantalla..." />}>
+              <Outlet context={contextoRutas} />
+            </Suspense>
           </div>
         </main>
       </div>
