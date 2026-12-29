@@ -1,24 +1,27 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
-import Home from './pages/Home';
-import Restablecer from './pages/Restablecer';
-import AppLayout from './layouts/AppLayout';
 import SesionProvider from './context/SesionProvider';
-import VistaPerfil from './components/dashboard/VistaPerfil';
+import PantallaError from './components/ui/PantallaError';
+import { VistaPerfil } from './pages/app/pantallas';
 import {
   InicioSegunRol, SoloRol,
   RutaInicioDocente, RutaComunidad, RutaCrearExamen, RutaHistorial, RutaBanco, RutaClases,
   RutaMisEvaluaciones, RutaConfiguracion, RutaExamen, RutaResultados,
   RutaMisResultados, RutaRevisionPropia, RutaRevisionDocente, RutaPractica, RutaFormatos, RutaCalificarHojas, RutaRepaso, RutaGuia,
+  RutaTemasDebiles, RutaProgreso, RutaCalendario, RutaNotas, RutaUnirse,
 } from './pages/app/rutas';
+
+const Home = lazy(() => import('./pages/Home'));
+const Restablecer = lazy(() => import('./pages/Restablecer'));
+const AppLayout = lazy(() => import('./layouts/AppLayout'));
 
 // createBrowserRouter (en lugar de <BrowserRouter>) habilita useBlocker,
 // que protege al estudiante de salir del examen con el botón Atrás.
 const router = createBrowserRouter([
   // Ruta pública: Landing Page
-  { path: '/', element: <Home /> },
+  { path: '/', element: <Home />, errorElement: <PantallaError completa /> },
   // 4.7: enlace del correo para elegir una contraseña nueva
-  { path: '/restablecer', element: <Restablecer /> },
+  { path: '/restablecer', element: <Restablecer />, errorElement: <PantallaError completa /> },
 
   // Enlace anterior a la aplicación
   { path: '/evaluaciones-ia', element: <Navigate to="/app" replace /> },
@@ -27,7 +30,9 @@ const router = createBrowserRouter([
   {
     path: '/app',
     element: <AppLayout />,
-    children: [
+    errorElement: <PantallaError completa />,
+    // Sin ruta propia: si una pantalla falla, el aviso sale en su lugar y el menú sigue funcionando
+    children: [{ errorElement: <PantallaError />, children: [
       { index: true, element: <InicioSegunRol /> },
 
       // Docente
@@ -48,16 +53,21 @@ const router = createBrowserRouter([
       { path: 'mis-resultados/:intentoId', element: <SoloRol rol="estudiante"><RutaRevisionPropia /></SoloRol> },
       { path: 'practica/:practicaId', element: <SoloRol rol="estudiante"><RutaPractica /></SoloRol> },
       { path: 'repaso', element: <SoloRol rol="estudiante"><RutaRepaso /></SoloRol> },
+      { path: 'notas', element: <SoloRol rol="estudiante"><RutaNotas /></SoloRol> },
+      { path: 'calendario', element: <SoloRol rol="estudiante"><RutaCalendario /></SoloRol> },
+      { path: 'progreso', element: <SoloRol rol="estudiante"><RutaProgreso /></SoloRol> },
+      { path: 'temas/:id', element: <SoloRol rol="estudiante"><RutaTemasDebiles /></SoloRol> },
 
       // Ambos roles
       { path: 'perfil', element: <VistaPerfil /> },
       { path: 'configuracion', element: <RutaConfiguracion /> },
       { path: 'examen/:id', element: <RutaExamen /> },
       { path: 'guia/:id', element: <RutaGuia /> },
+      { path: 'unirse/:codigo', element: <RutaUnirse /> }, // 6.9 enlace del QR de la clase
 
       // Cualquier otra subruta: pantalla inicial del rol
       { path: '*', element: <InicioSegunRol /> },
-    ],
+    ] }],
   },
 
   // Cualquier otra URL: landing
@@ -67,7 +77,9 @@ const router = createBrowserRouter([
 function App() {
   return (
     <SesionProvider>
-      <RouterProvider router={router} />
+      <Suspense fallback={<div className="min-h-screen bg-[#f8f9fa] dark:bg-gray-900" role="status"><span className="sr-only">Cargando QuizAI...</span></div>}>
+        <RouterProvider router={router} />
+      </Suspense>
     </SesionProvider>
   );
 }

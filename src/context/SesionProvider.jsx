@@ -3,6 +3,7 @@ import { SesionContext } from './sesion';
 import { obtenerCreditos } from '../api/usuarios';
 import { obtenerToken, guardarToken } from '../api/token';
 import { alExpirarSesion } from '../api/cliente';
+import { olvidarDispositivo } from '../utils/dispositivo';
 
 const CLAVE = 'usuarioQuizAI';
 
@@ -44,6 +45,7 @@ export function SesionProvider({ children }) {
   }, []);
 
   const cerrarSesion = useCallback(() => {
+    olvidarDispositivo(); // 6.11: deja de recibir los avisos de esta cuenta (toma el token antes de borrarlo)
     guardarToken(null);
     setUsuario(null);
   }, []);

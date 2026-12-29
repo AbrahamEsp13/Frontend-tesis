@@ -30,6 +30,7 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
   const [barajarOpciones, setBarajarOpciones] = useState(!!actual.barajar_opciones);
   const [equivalentes, setEquivalentes] = useState(!!actual.preguntas_equivalentes);
   const [guiaEstudio, setGuiaEstudio] = useState(!!actual.guia_estudio); // 6.3
+  const [posicionGrupo, setPosicionGrupo] = useState(!!actual.posicion_grupo); // 6.13
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(null);
 
@@ -76,6 +77,7 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
         barajarOpciones,
         preguntasEquivalentes: equivalentes,
         guiaEstudio,
+        posicionGrupo,
       });
       notificar('Configuración guardada', 'Los cambios ya aplican para tus estudiantes.', 'exito');
       alGuardar?.(configuracion);
@@ -175,6 +177,19 @@ function DialogoConfiguracion({ examen, cerrar, alGuardar, notificar }) {
               <a href={rutaGuia(examen.id)} target="_blank" rel="noreferrer" className="font-bold text-marca-600 dark:text-marca-400 hover:underline">
                 Ver la guía<span className="sr-only"> (se abre en otra pestaña)</span>
               </a>
+            </p>
+          </fieldset>
+
+          <fieldset>
+            <Etiqueta como="legend">Posición en el grupo</Etiqueta>
+            <label className="flex items-start gap-3 cursor-pointer mt-2">
+              <input type="checkbox" checked={posicionGrupo} onChange={(e) => setPosicionGrupo(e.target.checked)} className="mt-1 accent-marca-600" />
+              <span className="text-sm text-gray-800 dark:text-gray-100">
+                Cada estudiante ve, de forma <strong>anónima</strong>, si su mejor calificación está por encima, cerca o por debajo del promedio del grupo
+              </span>
+            </label>
+            <p className={ayuda}>
+              Sin nombres ni lugares: solo el promedio del grupo y si está entre el 25 % más alto. Se muestra cuando lo han entregado al menos 5 estudiantes y, si el examen tiene fecha límite, después del cierre.
             </p>
           </fieldset>
 

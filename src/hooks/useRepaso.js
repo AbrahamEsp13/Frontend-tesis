@@ -5,7 +5,8 @@ import { barajar } from '../utils/repaso';
 /**
  * 6.2 Las tarjetas de repaso de hoy. Cada tarjeta trae sus opciones ya barajadas (`opciones`), para que
  * no cambien de lugar mientras se responde.
- * `repasar(tarjetaId, 'bien' | 'mal')` devuelve { etapa, dominada, proxima, dias } (lanza error si falla).
+ * `repasar(tarjetaId, 'bien' | 'mal')` devuelve { etapa, dominada, proxima, dias, racha } (lanza error si falla);
+ * `racha` (6.12) = { actual, mejor, practico_hoy } después de este repaso.
  */
 export function useRepaso() {
   const [datos, setDatos] = useState(null); // { tarjetas, intervalos, pendientes, proximas, dominadas, siguiente }
@@ -25,7 +26,10 @@ export function useRepaso() {
     return () => { vigente = false; };
   }, [version]);
 
-  const repasar = async (tarjetaId, resultado) => (await api.repasarTarjeta(tarjetaId, resultado)).tarjeta;
+  const repasar = async (tarjetaId, resultado) => {
+    const respuesta = await api.repasarTarjeta(tarjetaId, resultado);
+    return { ...respuesta.tarjeta, racha: respuesta.racha ?? null };
+  };
 
   /** Vuelve a pedir las tarjetas (p. ej. después de terminar, por si quedaban más de las de una sesión). */
   const recargar = () => { setDatos(null); setError(null); setVersion((v) => v + 1); };

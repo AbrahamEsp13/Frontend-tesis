@@ -9,6 +9,7 @@ import * as apiUsuarios from '../../api/usuarios';
 import { useSesion } from '../../context/sesion';
 import { COMPLEJIDADES, COMPLEJIDAD_PREDETERMINADA } from '../../utils/complejidad';
 import CalidadGenerador from './CalidadGenerador';
+import AvisosDispositivo from './AvisosDispositivo';
 import { guardarTema } from '../../utils/tema';
 
 function PreferenciasIA({ usuario, notificar }) {
@@ -328,8 +329,11 @@ function VistaConfiguracion({ usuario, notificar, alEliminarCuenta }) {
           {pestanaActiva === 'notificaciones' && (
             <div className="animate-fade-in">
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Notificaciones</h3>
-              <p className="text-gray-500 dark:text-gray-400 mb-8">Los avisos siempre aparecen en la campana de la barra superior. Aquí eliges si también te llegan por correo a {usuario?.correo}.</p>
+              <p className="text-gray-500 dark:text-gray-400 mb-8">Los avisos siempre aparecen en la campana de la barra superior. Aquí eliges si también te llegan a este dispositivo y por correo a {usuario?.correo}.</p>
 
+              {/* 6.11: avisos aunque la app no esté abierta, e instalarla */}
+              <AvisosDispositivo notificar={notificar} docente={usuario?.rol === 'docente'} />
+              <div className="h-4" />
               <PreferenciasNotificaciones usuario={usuario} notificar={notificar} />
             </div>
           )}

@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import FuenteDocumento from '../ui/FuenteDocumento';
+import { textoRacha } from '../../utils/logros';
+import { TextoNota } from '../ui/NotaPersonal';
 import RespuestaCorta from '../ui/RespuestaCorta';
 import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
@@ -29,7 +31,7 @@ function Explicacion({ intervalos = [1, 3, 7] }) {
  * instante; en las de respuesta corta se piensa la respuesta, se muestra la modelo y el estudiante dice si la sabía.
  * Teclado: 1 a 4 eligen la opción; Enter pasa a la siguiente.
  */
-function VistaRepaso({ datos, error, repasar, recargar, irAEvaluaciones }) {
+function VistaRepaso({ datos, error, repasar, recargar, irAEvaluaciones, irAProgreso }) {
   const [actual, setActual] = useState(0);
   const [elegida, setElegida] = useState(null);
   const [revelada, setRevelada] = useState(false); // respuesta corta: ya vio la respuesta modelo
@@ -37,6 +39,7 @@ function VistaRepaso({ datos, error, repasar, recargar, irAEvaluaciones }) {
   const [enviando, setEnviando] = useState(null); // 'bien' | 'mal' mientras se guarda
   const [errorEnvio, setErrorEnvio] = useState(null);
   const [pendienteEnvio, setPendienteEnvio] = useState(null); // 'bien' | 'mal' si falló el envío
+  const [racha, setRacha] = useState(null); // 6.12: su racha después del último repaso
   const titulo = useRef(null);
 
   const tarjetas = datos?.tarjetas ?? [];
@@ -53,6 +56,7 @@ function VistaRepaso({ datos, error, repasar, recargar, irAEvaluaciones }) {
     try {
       const respuesta = await repasar(tarjeta.id, valor);
       setResultados((previos) => ({ ...previos, [tarjeta.id]: { bien: valor === 'bien', dias: respuesta.dias, dominada: respuesta.dominada } }));
+      if (respuesta.racha) setRacha(respuesta.racha);
       setPendienteEnvio(null);
     } catch (err) {
       setErrorEnvio(err.message);
@@ -137,6 +141,17 @@ function VistaRepaso({ datos, error, repasar, recargar, irAEvaluaciones }) {
                 {bien === valores.length ? 'Las recordaste todas.' : 'Las que fallaste vuelven mañana: repasa su retroalimentación.'}
                 {dominadasHoy > 0 && ` Dominaste ${dominadasHoy === 1 ? 'una pregunta' : `${dominadasHoy} preguntas`}: ya no volverán.`}
               </p>
+              {racha?.actual > 0 && (
+                <p className="flex items-center gap-2 text-sm font-bold text-amber-700 dark:text-amber-300 m-0">
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">local_fire_department</span>
+                  {textoRacha(racha).titulo}.
+                  {irAProgreso && (
+                    <button type="button" onClick={irAProgreso} className="font-bold text-marca-600 dark:text-marca-400 bg-transparent border-none cursor-pointer p-0 hover:underline">
+                      Ver mis logros
+                    </button>
+                  )}
+                </p>
+              )}
             </>
           ) : (
             <p className="text-gray-600 dark:text-gray-300">
@@ -262,6 +277,7 @@ function VistaRepaso({ datos, error, repasar, recargar, irAEvaluaciones }) {
               </div>
             )}
             <FuenteDocumento fuente={pregunta.fuente} fallo={!bien} />
+            {tarjeta.nota && <TextoNota texto={tarjeta.nota} />}
           </div>
         )}
       </Tarjeta>

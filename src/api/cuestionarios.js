@@ -28,13 +28,27 @@ export const verExamenComunidad = (id) => request(`/api/comunidad/cuestionarios/
 export const valorarExamenComunidad = (id, estrellas) =>
   request(`/api/comunidad/cuestionarios/${id}/valoracion`, { method: 'PUT', body: { estrellas } });
 
-export const generarCuestionario = ({ archivo, numPreguntas, nombreExamen, materia, complejidad, tipos }) => {
+/**
+ * Genera un examen con la IA. `paginaInicio` y `paginaFin` (opcionales) limitan el PDF a esas páginas;
+ * `tema` (opcional) enfoca las preguntas en ese tema (422 si no aparece en el documento).
+ * Fase 3: en vez de `archivo`, `documentoId` de un documento ya analizado (api/documentos), con
+ * `capitulos` (índices) opcionales. 404 si el análisis caducó.
+ * Devuelve, entre otros, { creditos_disponibles, pagina_inicio, pagina_fin, paginas_totales, tema, capitulos }.
+ */
+export const generarCuestionario = ({
+  archivo, documentoId, capitulos, numPreguntas, nombreExamen, materia, complejidad, tipos, paginaInicio, paginaFin, tema,
+}) => {
   const formData = new FormData();
+  if (documentoId) formData.append('documento_id', documentoId);
+  else formData.append('archivo', archivo);
+  if (capitulos?.length) formData.append('capitulos', capitulos.join(','));
+  if (tema?.trim()) formData.append('tema', tema.trim());
+  if (paginaInicio) formData.append('pagina_inicio', paginaInicio);
+  if (paginaFin) formData.append('pagina_fin', paginaFin);
   if (complejidad) formData.append('complejidad', complejidad);
   if (tipos?.length) formData.append('tipos', tipos.join(','));
   formData.append('nombre_examen', nombreExamen);
   formData.append('materia', materia);
-  formData.append('archivo', archivo);
   formData.append('num_preguntas', numPreguntas);
   return request('/api/generar-cuestionario', { method: 'POST', body: formData });
 };
@@ -101,7 +115,7 @@ export const guardarBorrador = (inicioId, { respuestas, seguridad }, { keepalive
  * Docente: fecha límite (ISO), tiempo límite (minutos), intentos máximos (null = sin límite) y
  * cuándo ve el estudiante las respuestas. Devuelve { configuracion }.
  */
-export const configurarCuestionario = (id, { fechaLimite, tiempoLimite, intentosMaximos, mostrarRespuestas, barajarPreguntas = false, barajarOpciones = false, preguntasEquivalentes = false, guiaEstudio = false }) =>
+export const configurarCuestionario = (id, { fechaLimite, tiempoLimite, intentosMaximos, mostrarRespuestas, barajarPreguntas = false, barajarOpciones = false, preguntasEquivalentes = false, guiaEstudio = false, posicionGrupo = false }) =>
   request(`/api/cuestionarios/${id}/configuracion`, {
     method: 'PUT',
     body: {
@@ -110,6 +124,7 @@ export const configurarCuestionario = (id, { fechaLimite, tiempoLimite, intentos
       barajar_preguntas: barajarPreguntas, barajar_opciones: barajarOpciones,
       preguntas_equivalentes: preguntasEquivalentes,
       guia_estudio: guiaEstudio, // 6.3
+      posicion_grupo: posicionGrupo, // 6.13
     },
   });
 

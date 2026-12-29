@@ -52,6 +52,7 @@ export function useIntentoExamen() {
   const [estadoGuardado, setEstadoGuardado] = useState(null);
   const [reintento, setReintento] = useState(0);
   const momentoInicio = useRef(0);
+  const momentoRecibido = useRef(0); // cuándo llegó `inicio` (su segundos_restantes se cuenta desde ahí)
   const preguntas = useRef([]);
   const pendiente = useRef(false); // hay cambios del estudiante sin guardar
   const ultimo = useRef({ inicio: null, respuestas: {}, seguridad: {}, terminado: false });
@@ -73,6 +74,21 @@ export function useIntentoExamen() {
     preguntas.current = preguntasExamen;
     pendiente.current = false;
     momentoInicio.current = Date.now() - (nuevoInicio?.segundos_transcurridos ?? 0) * 1000;
+    momentoRecibido.current = Date.now();
+  };
+
+  /**
+   * 6.10: si el servidor le da más tiempo del que cuenta el navegador (el docente le subió el tiempo
+   * extra mientras responde), se alarga la cuenta regresiva. Nunca se acorta desde aquí.
+   */
+  const ajustarTiempo = (inicioId, segundosServidor) => {
+    if (segundosServidor == null) return;
+    setInicio((actual) => {
+      if (!actual || actual.inicio_id !== inicioId || actual.segundos_restantes == null) return actual;
+      const segundosNavegador = actual.segundos_restantes - (Date.now() - momentoRecibido.current) / 1000;
+      const diferencia = Math.round(segundosServidor - segundosNavegador);
+      return diferencia >= 5 ? { ...actual, segundos_restantes: actual.segundos_restantes + diferencia } : actual;
+    });
   };
 
   /** Envía el borrador más reciente. keepalive: al cerrar la pestaña. */
@@ -82,10 +98,11 @@ export function useIntentoExamen() {
     pendiente.current = false;
     if (!keepalive) setEstadoGuardado('guardando');
     try {
-      await api.guardarBorrador(actual.inicio.inicio_id, {
+      const guardado = await api.guardarBorrador(actual.inicio.inicio_id, {
         respuestas: respuestasConIds(preguntas.current, actual.respuestas),
         seguridad: aIndicesOriginales(preguntas.current, actual.seguridad),
       }, { keepalive });
+      if (!keepalive) ajustarTiempo(actual.inicio.inicio_id, guardado?.segundos_restantes);
       if (!keepalive && !pendiente.current) setEstadoGuardado('guardado');
     } catch (err) {
       if (keepalive) return;

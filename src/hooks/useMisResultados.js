@@ -34,6 +34,7 @@ export function useRevisionIntento(intentoId) {
   // Se guarda junto con el id al que corresponde: al cambiar de intento, lo anterior
   // deja de mostrarse sin tener que limpiar el estado dentro del efecto.
   const [estado, setEstado] = useState({ id: null, revision: null, error: null });
+  const [version, setVersion] = useState(0); // recargar(): vuelve a pedir la revisión (p. ej. tras resolver una solicitud, 6.8)
 
   useEffect(() => {
     let vigente = true;
@@ -41,14 +42,17 @@ export function useRevisionIntento(intentoId) {
       .then((revision) => { if (vigente) setEstado({ id: intentoId, revision, error: null }); })
       .catch((err) => { if (vigente) setEstado({ id: intentoId, revision: null, error: err.message }); });
     return () => { vigente = false; };
-  }, [intentoId]);
+  }, [intentoId, version]);
 
   /** Reemplaza el intento (p. ej. después de que el docente corrige una respuesta corta). */
   const actualizarIntento = (intento) =>
     setEstado((previo) => (previo.revision ? { ...previo, revision: { ...previo.revision, intento } } : previo));
 
   const actual = estado.id === intentoId;
-  return { revision: actual ? estado.revision : null, error: actual ? estado.error : null, actualizarIntento };
+  return {
+    revision: actual ? estado.revision : null, error: actual ? estado.error : null, actualizarIntento,
+    recargar: () => setVersion((v) => v + 1),
+  };
 }
 
 export default useMisResultados;

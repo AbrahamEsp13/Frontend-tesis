@@ -5,6 +5,7 @@ import {
   formatearTiempo, formatearFecha, exportarResultadosCSV, cortasPorRevisar,
 } from '../../utils/estadisticas';
 import { textoMotivo } from '../../utils/reportes';
+import SolicitudesRevision from './SolicitudesRevision';
 import { esCorta } from '../../utils/tipos';
 import Boton from '../ui/Boton';
 import Tarjeta from '../ui/Tarjeta';
@@ -149,6 +150,9 @@ function VistaResultados({
           </p>
         </Tarjeta>
       )}
+
+      {/* 6.8: SOLICITUDES DE REVISIÓN DE CALIFICACIÓN */}
+      <SolicitudesRevision examenId={examen.id} alResolver={recargar} revisarIntento={revisarIntento} />
 
       {/* FILTRO POR CLASE */}
       {(clases.length > 0 || hayIntentosSinClase) && todosLosIntentos.length > 0 && (

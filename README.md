@@ -8,7 +8,7 @@ El backend está en el repositorio `Backend-tesis`.
 
 ## Puesta en marcha
 
-Requiere Node.js 20 o superior y el backend corriendo (por defecto en `http://localhost:8000`).
+Requiere Node.js 22.22.2 (o 24.15) o superior y el backend corriendo (por defecto en `http://localhost:8000`).
 
 ```bash
 npm install
@@ -21,6 +21,7 @@ npm run dev        # http://localhost:5173
 | `npm run build` | Compilación de producción en `dist/`. |
 | `npm run preview` | Sirve la compilación localmente. |
 | `npm run lint` | ESLint. |
+| `npm test` | Pruebas (Vitest) de `tests/`; no usan el backend ni la red. `npm run test:watch` las repite al guardar. |
 
 ## Configuración
 
@@ -38,7 +39,7 @@ npm run dev        # http://localhost:5173
 | `context/` | `SesionProvider`: usuario en sesión, token y créditos. |
 | `hooks/` | Lógica de cada pantalla (historial, editor de examen, intento, generador, resultados, clases). |
 | `layouts/AppLayout.jsx` | Estructura de la sección privada (`/app`): barra superior, menú lateral y diálogos. |
-| `pages/` | Página pública (`Home`) y las rutas de `/app` (`pages/app/rutas.jsx`). |
+| `pages/` | Página pública (`Home`) y las rutas de `/app` (`pages/app/rutas.jsx`). Cada pantalla se descarga al abrirla: se declaran en `pages/app/pantallas.js`. |
 | `components/dashboard/` | Vistas de la aplicación (crear examen, historial, resultados, clases, examen, perfil, configuración). |
 | `components/ui/` | Componentes reutilizables (`Modal`, `Dialogo`). |
 | `utils/` | Utilidades puras: estadísticas de resultados, exportaciones, niveles de complejidad. |

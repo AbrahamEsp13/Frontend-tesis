@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useSesion } from '../context/sesion';
 import { esperarServidor, servidorDespierto } from '../api/servidor';
+import { hayUnionPendiente, tomarUnionPendiente } from '../utils/unirse';
 
 const AuthModal = ({ isOpen, onClose, initialMode }) => {
     const [isLogin, setIsLogin] = useState(initialMode === 'login');
@@ -84,7 +85,8 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                 guardarSesion(data.usuario, data.token);
 
                 onClose();
-                navigate('/app');
+                // 6.9: si llegó por el QR de una clase, vuelve a ese enlace
+                navigate(tomarUnionPendiente() ?? '/app');
 
             } else {
                 // --- LÓGICA DE REGISTRO ---
@@ -149,6 +151,13 @@ const AuthModal = ({ isOpen, onClose, initialMode }) => {
                                 ? 'Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.'
                                 : isLogin ? 'Por favor, introduce tus datos para iniciar sesión.' : 'Comienza a transformar tus PDFs en cuestionarios hoy.'}
                         </p>
+
+                        {!recuperando && hayUnionPendiente() && (
+                            <p role="status" className="flex items-start gap-2 p-3 mb-6 text-sm rounded-xl border bg-marca-50 border-marca-200 text-marca-800">
+                                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_2</span>
+                                <span>Abriste el enlace de una clase. Inicia sesión con tu cuenta de estudiante (o créala) y después confirmas que te unes.</span>
+                            </p>
+                        )}
 
                         {/* --- CAJA DE MENSAJES DE FEEDBACK --- */}
                             {feedback.texto && (

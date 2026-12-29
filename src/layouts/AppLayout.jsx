@@ -1,7 +1,7 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { Suspense, useState, useCallback, useRef, useEffect } from 'react';
 import { useNavigate, useLocation, useBlocker, Navigate, Outlet } from 'react-router-dom';
 import { useSesion } from '../context/sesion';
-import { RUTAS, rutaExamen, rutaResultados, vistaDesdeRuta, tituloDesdeRuta } from '../rutas';
+import { RUTAS, rutaExamen, rutaResultados, rutaRevisionPropia, vistaDesdeRuta, tituloDesdeRuta } from '../rutas';
 import { useTituloPagina } from '../hooks/useTituloPagina';
 
 // --- LÓGICA (hooks y utilidades) ---
@@ -18,9 +18,13 @@ import { formatearFechaLimite, textoRespuestasOcultas } from '../utils/configura
 import Navbar from '../components/layout/Navbar';
 import Sidebar from '../components/layout/Sidebar';
 import { guardarMenuContraido, menuContraidoGuardado } from '../utils/menuLateral';
+import { esRutaUnirse, recordarUnionPendiente } from '../utils/unirse';
+import { minutosConExtra } from '../utils/ajustes';
 import Dialogo from '../components/ui/Dialogo';
 import Avisos from '../components/ui/Avisos';
 import ModalPublicar from '../components/dashboard/ModalPublicar';
+import { EsqueletoPagina } from '../components/ui/Esqueleto';
+import { cargarVistaExamen } from '../pages/app/pantallas';
 
 /**
  * Estructura de la sección privada (/app): Navbar + Sidebar + modales + <Outlet>.
@@ -40,7 +44,9 @@ function CondicionesExamen({ registro }) {
     condiciones.push({ icono: 'replay', texto: `Al comenzar usarás 1 de tus ${restantes} ${restantes === 1 ? 'intento restante' : 'intentos restantes'}, aunque no la entregues.` });
   }
   if (config.tiempo_limite) {
-    condiciones.push({ icono: 'timer', texto: `Tendrás ${config.tiempo_limite} minutos. Al terminarse el tiempo, se entregará automáticamente.` });
+    // 6.10: con el tiempo extra que le asignó su docente
+    const extra = registro.mis_ajustes?.tiempo_extra > 0 ? ` (incluye tu tiempo extra de +${registro.mis_ajustes.tiempo_extra} %)` : '';
+    condiciones.push({ icono: 'timer', texto: `Tendrás ${minutosConExtra(config.tiempo_limite, registro.mis_ajustes)} minutos${extra}. Al terminarse el tiempo, se entregará automáticamente.` });
   }
   if (config.fecha_limite) {
     condiciones.push({ icono: 'event', texto: `Cierra el ${formatearFechaLimite(config.fecha_limite)}.` });
@@ -142,6 +148,10 @@ function AppLayout() {
     notificaciones.marcarLeida(n.id);
     if (n.tipo === 'entregas') {
       navigate(rutaResultados(n.cuestionario_id));
+    } else if (n.tipo === 'revision_pedida') { // 6.8
+      navigate(rutaResultados(n.cuestionario_id), { state: { seccion: 'revisiones' } });
+    } else if (n.tipo === 'revision_resuelta') {
+      navigate(n.revision?.intento_id ? rutaRevisionPropia(n.revision.intento_id) : RUTAS.mis_resultados);
     } else {
       historial.cargar({ silencioso: true });
       navigate(RUTAS.panel_estudiante, { state: { examen: n.cuestionario_id } });
@@ -205,10 +215,16 @@ function AppLayout() {
   // El servidor registra el inicio (4.1): mide el tiempo y consume un intento. Si el estudiante
   // ya tenía uno en curso (p. ej. recargó la página), lo retoma con el tiempo que le queda.
   const [iniciando, setIniciando] = useState(false);
+  // La pantalla del examen se descarga desde antes, para que al comenzar ya esté lista
+  useEffect(() => { if (rol === 'estudiante') cargarVistaExamen().catch(() => {}); }, [rol]);
   const confirmarInicioExamen = async () => {
     const registro = modalConfirmarInicio.registro;
     setIniciando(true);
     try {
+      // Antes de registrar el inicio: si la pantalla no se puede descargar, no se gasta un intento ni corre el tiempo
+      await cargarVistaExamen().catch(() => {
+        throw new Error('No se pudo descargar la pantalla del examen y no se usó ningún intento. Revisa tu conexión, recarga la página e inténtalo de nuevo.');
+      });
       const inicio = await iniciarIntento(registro.id);
       setModalConfirmarInicio({ abierto: false, registro: null });
       // El examen de este intento viene del servidor: sin clave y, si se baraja, en su orden (2.6)
@@ -312,6 +328,11 @@ function AppLayout() {
 
   // Sin sesión no hay nada que mostrar: de vuelta a la página de inicio para iniciar sesión
   if (!usuario) {
+    // 6.9: el enlace del QR de una clase se retoma después de iniciar sesión
+    if (esRutaUnirse(location.pathname)) {
+      recordarUnionPendiente(location.pathname);
+      return <Navigate to="/?entrar=1" replace />;
+    }
     return <Navigate to="/" replace />;
   }
 
@@ -502,7 +523,10 @@ function AppLayout() {
         <main className={`${modoExamenActivo ? 'ml-0 max-w-4xl' : menuContraido ? 'ml-0 md:ml-20' : 'ml-0 md:ml-64'} flex-1 overflow-y-auto p-4 sm:p-8 bg-[#f8f9fa] dark:bg-gray-900 min-h-[calc(100vh-64px)] transition-all duration-300`}>
           <div className={`${modoExamenActivo ? 'w-full' : 'max-w-6xl'} mx-auto`}>
             {/* La vista de la ruta actual (ver pages/app/rutas.jsx) */}
-            <Outlet context={contextoRutas} />
+            {/* key: al cambiar de pantalla se ve el esqueleto de inmediato, no la anterior hasta que descargue la nueva */}
+            <Suspense key={location.pathname} fallback={<EsqueletoPagina texto="Cargando la pantalla..." />}>
+              <Outlet context={contextoRutas} />
+            </Suspense>
           </div>
         </main>
       </div>

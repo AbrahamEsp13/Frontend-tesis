@@ -16,6 +16,8 @@ import Boton from '../ui/Boton';
 import Insignia from '../ui/Insignia';
 import MapaPreguntas from './MapaPreguntas';
 import { borrarMarcas, guardarMarcas, leerMarcas } from '../../utils/marcas';
+import { useLecturaVoz } from '../../hooks/useLecturaVoz';
+import { textoParaLeer } from '../../utils/ajustes';
 
 /** Indicador del guardado automático de las respuestas en curso. */
 const ESTADOS_GUARDADO = {
@@ -83,6 +85,7 @@ function VistaExamen({
   deshacer,
   ultimoCambio = null, // descripción del último cambio que se puede deshacer
   claveMarcas = null, // 5.12 (estudiante): id del inicio, para recordar las marcas "para revisar" en este navegador
+  ajustes = null, // 6.10 (estudiante): { letra_grande, lectura_voz, tiempo_extra } que le asignó su docente
 }) {
   // --- 5.11: ARRASTRAR PARA REORDENAR ---
   const [agarrada, setAgarrada] = useState(null); // la tarjeta se vuelve arrastrable solo desde su agarradera
@@ -191,6 +194,23 @@ function VistaExamen({
     respuestas: respuestasUsuario,
     seleccionar: seleccionarOpcion,
   });
+  // --- 6.10: AJUSTES DEL ESTUDIANTE ---
+  // Letra grande: todo el texto escala (Tailwind usa rem) mientras responde; puede apagarla si le estorba.
+  const [letraGrande, setLetraGrande] = useState(!!ajustes?.letra_grande);
+  const agrandar = letraGrande && modoExamenActivo;
+  useEffect(() => {
+    if (!agrandar) return undefined;
+    const raiz = document.documentElement;
+    const previo = raiz.style.fontSize;
+    raiz.style.fontSize = '125%';
+    return () => { raiz.style.fontSize = previo; };
+  }, [agrandar]);
+  // Lectura en voz alta con la voz del navegador
+  const voz = useLecturaVoz();
+  const conVoz = !!ajustes?.lectura_voz && voz.disponible && modoExamenActivo;
+  const { detener: detenerVoz } = voz;
+  useEffect(() => { if (examenTerminado) detenerVoz(); }, [examenTerminado, detenerVoz]);
+
   // Cuenta regresiva: al agotarse el tiempo se entrega lo que haya (el servidor tiene la última palabra)
   const restante = segundosLimite == null ? null : segundosLimite - tiempoSegundos;
   const agotado = respondiendo && restante !== null && restante <= 0;
@@ -269,6 +289,19 @@ function VistaExamen({
               {/* Aviso único para lectores de pantalla */}
               <span className="sr-only" aria-live="assertive">{pocoTiempo ? 'Queda menos de un minuto.' : ''}</span>
             </div>
+          )}
+
+          {/* 6.10: el estudiante con letra grande puede apagarla o volver a encenderla */}
+          {modoExamenActivo && ajustes?.letra_grande && (
+            <Boton
+              variante="secundario"
+              icono="format_size"
+              aria-pressed={letraGrande}
+              onClick={() => setLetraGrande((v) => !v)}
+              title={letraGrande ? 'Volver al tamaño normal' : 'Agrandar la letra'}
+            >
+              {letraGrande ? 'Letra normal' : 'Letra grande'}
+            </Boton>
           )}
 
           {rol === 'docente' && !modoExamenActivo && (
@@ -498,6 +531,19 @@ function VistaExamen({
                     <h3 id={`enunciado-${index}`} className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mt-1">
                       <span className="sr-only">Pregunta {index + 1} de {preguntas.length}: </span>{pregunta.pregunta}
                     </h3>
+                  )}
+                  {/* 6.10: lectura en voz alta (enunciado y opciones) */}
+                  {conVoz && !modoEdicion && (
+                    <Boton
+                      variante="texto"
+                      tamano="sm"
+                      icono={voz.leyendo === index ? 'stop_circle' : 'volume_up'}
+                      className="mt-2 -ml-2"
+                      aria-pressed={voz.leyendo === index}
+                      onClick={() => voz.leer(index, textoParaLeer(pregunta, index, preguntas.length, { conOpciones: !esCorta(pregunta) }))}
+                    >
+                      {voz.leyendo === index ? 'Detener lectura' : 'Escuchar la pregunta'}
+                    </Boton>
                   )}
                 </div>
               </div>
